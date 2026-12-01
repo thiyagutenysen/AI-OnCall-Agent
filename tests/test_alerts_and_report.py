@@ -131,5 +131,10 @@ def test_eval_report_table():
     }
     text = report.eval_markdown(results)
     assert "| root cause right (service and kind of fault) | 100% (1/1) |" in text
+    assert "| llm calls / tool calls per incident | 5.0 / 8.0 |" in text
     row = "| payment_failure | paymentFailure=50% | payment/errors | 95s | payment/errors | 1/1 |"
     assert row + " 50s | $0.0020 |" in text
+    # more than one right kind of fault, without a | that would split the table's cell
+    results["scenarios"][0]["expect"]["fault"] = ["errors", "unreachable"]
+    text = report.eval_markdown(results)
+    assert "| payment/errors, unreachable |" in text

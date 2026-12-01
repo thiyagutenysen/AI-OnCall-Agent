@@ -1,0 +1,1027 @@
+{
+ "llm_calls": [
+  {
+   "request_hash": "c49039af4a033608",
+   "took_s": 1.558,
+   "message": {
+    "type": "ai",
+    "data": {
+     "content": "I'll start with the alert and the runbook's checks in parallel.",
+     "additional_kwargs": {
+      "refusal": null,
+      "reasoning_content": ""
+     },
+     "response_metadata": {
+      "token_usage": {
+       "completion_tokens": 204,
+       "prompt_tokens": 4041,
+       "total_tokens": 4245,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 0,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 256,
+        "image_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_cache_hit_tokens": 256,
+       "prompt_cache_miss_tokens": 3785
+      },
+      "model_provider": "deepseek",
+      "model_name": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "id": "681e7178-602b-4da8-a77b-b87536c77dea",
+      "finish_reason": "tool_calls",
+      "logprobs": null,
+      "normalized_finish_reason": "tool_call"
+     },
+     "type": "ai",
+     "name": null,
+     "id": "lc_run--01a2319a-e3cf-717a-8b43-e698e76227fc-0",
+     "tool_calls": [
+      {
+       "name": "firing_alerts",
+       "args": {},
+       "id": "call_00_ET_dsxX6PhKzgfoSTbtN3w32107",
+       "type": "tool_call"
+      },
+      {
+       "name": "instant_query",
+       "args": {
+        "promql": "sum by (service_name, span_name) (rate(traces_span_metrics_calls_total{span_kind=\"SPAN_KIND_SERVER\"}[2m]))"
+       },
+       "id": "call_01_ET_Bm6rBOK17a1QyWg8xLVA7213",
+       "type": "tool_call"
+      },
+      {
+       "name": "instant_query",
+       "args": {
+        "promql": "sum by (service_name, span_name) (rate(traces_span_metrics_calls_total{span_kind=\"SPAN_KIND_SERVER\"}[2m] offset 15m))"
+       },
+       "id": "call_02_ET_enXIeOKs7iht7OHoyrcX9912",
+       "type": "tool_call"
+      },
+      {
+       "name": "list_pods",
+       "args": {
+        "namespace": "otel-demo"
+       },
+       "id": "call_03_ET_SCsKiSIRtQzqsv4fIXOp0650",
+       "type": "tool_call"
+      }
+     ],
+     "invalid_tool_calls": [],
+     "usage_metadata": {
+      "input_tokens": 4041,
+      "output_tokens": 204,
+      "total_tokens": 4245,
+      "input_token_details": {
+       "cache_read": 256
+      },
+      "output_token_details": {
+       "reasoning": 0
+      }
+     }
+    }
+   }
+  },
+  {
+   "request_hash": "3304761666719978",
+   "took_s": 2.933,
+   "message": {
+    "type": "ai",
+    "data": {
+     "content": "",
+     "additional_kwargs": {
+      "refusal": null,
+      "reasoning_content": "Interesting: frontend \"GET /\" went from 7.35 to 30.05. Also frontend-proxy \"GET\" went from 15.02 to 29.87 \u2014 that's the entry point traffic nearly doubling. Also load-generator likely sends the traffic. Let's check load-generator's request rate and logs.\n\nNote pods are 36m old \u2014 cluster/pods younger than ~30 min? Pods are 36m, so 15m ago they existed. Hmm, runbook says on a cluster younger than about half an hour... 36m > 30m. So not that.\n\nBut wait: frontend-proxy GET went 15 -> 29.87. That suggests real traffic increase at the ingress (load-generator). And frontend GET / went 7.35 -> 30.05 (4x). Hmm, frontend GET / increased more than proxy GET. Could be retries? Actually the frontend GET / increase is disproportionate. Let's check load-generator client spans.\n\nLet me look at load-generator logs and its rate."
+     },
+     "response_metadata": {
+      "token_usage": {
+       "completion_tokens": 545,
+       "prompt_tokens": 6156,
+       "total_tokens": 6701,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 228,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 4224,
+        "image_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_cache_hit_tokens": 4224,
+       "prompt_cache_miss_tokens": 1932
+      },
+      "model_provider": "deepseek",
+      "model_name": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "id": "26c3ff40-9e1c-48ad-af0b-af5e9385133b",
+      "finish_reason": "tool_calls",
+      "logprobs": null,
+      "normalized_finish_reason": "tool_call"
+     },
+     "type": "ai",
+     "name": null,
+     "id": "lc_run--01a2319a-ee0e-737c-b835-d2714124b040-0",
+     "tool_calls": [
+      {
+       "name": "instant_query",
+       "args": {
+        "promql": "sum by (service_name, span_name) (rate(traces_span_metrics_calls_total{service_name=\"load-generator\"}[2m]))"
+       },
+       "id": "call_00_gcKcflCOULu8pqAX2eux4294",
+       "type": "tool_call"
+      },
+      {
+       "name": "instant_query",
+       "args": {
+        "promql": "sum by (service_name, span_name) (rate(traces_span_metrics_calls_total{service_name=\"load-generator\"}[2m] offset 15m))"
+       },
+       "id": "call_01_NYoHpiMcf2rRxFk5XTNq7228",
+       "type": "tool_call"
+      },
+      {
+       "name": "query_logs",
+       "args": {
+        "logql": "{service_name=\"load-generator\"}",
+        "minutes": 20,
+        "limit": 50
+       },
+       "id": "call_02_kkgIAbpP0AXStN6G2aDi7574",
+       "type": "tool_call"
+      },
+      {
+       "name": "range_query",
+       "args": {
+        "promql": "sum by (service_name, span_name) (rate(traces_span_metrics_calls_total{span_kind=\"SPAN_KIND_SERVER\", service_name=~\"frontend|frontend-proxy\"}[2m]))",
+        "minutes": 40,
+        "step_seconds": 120
+       },
+       "id": "call_03_aIyLZwxz2Q8Zcyadui2g3845",
+       "type": "tool_call"
+      }
+     ],
+     "invalid_tool_calls": [],
+     "usage_metadata": {
+      "input_tokens": 6156,
+      "output_tokens": 545,
+      "total_tokens": 6701,
+      "input_token_details": {
+       "cache_read": 4224
+      },
+      "output_token_details": {
+       "reasoning": 228
+      }
+     }
+    }
+   }
+  },
+  {
+   "request_hash": "292411905ac6ccae",
+   "took_s": 3.71,
+   "message": {
+    "type": "ai",
+    "data": {
+     "content": "",
+     "additional_kwargs": {
+      "refusal": null,
+      "reasoning_content": "The story: load-generator \"user_flood_home\" span appeared \u2014 \"User flooding homepage 100 times\". The GET span at 14/s (was 0.48/s) \u2014 that's the flood. So load-generator started flooding the homepage deliberately (a chaos/test scenario). Only the homepage is flooded: frontend \"GET /\" jumped 0.43 -> 30 while other frontend endpoints are flat. frontend-proxy GET up 17 -> 29.87 correspondingly.\n\nSo root cause: load-generator misbehaving client sending a burst on GET / to frontend. Per runbook: \"a misbehaving client: none, stop or fix the client. Name it.\"\n\nNeed to check whether frontend is struggling (cpu, latency, errors) \u2014 if it's struggling maybe scale. Let's check frontend errors/latency and cpu. Also check frontend pods cpu usage, and whether it's a stress scenario. Also check if it's actually traffic beyond what frontend can handle.\n\nAlso check \"user_flood_home\" appearing \u2014 where did it come from? Maybe a config change in load-generator deployment (env var LOCUST? or a flag). Check load-generator deployment / rollout history, and logs earlier for baseline.\n\nLet's query:\n- frontend latency: traces_span_metrics duration, http server duration metric.\n- frontend cpu: container_cpu usage.\n- errors: traces span status or errors metric.\n\nFind metrics names."
+     },
+     "response_metadata": {
+      "token_usage": {
+       "completion_tokens": 551,
+       "prompt_tokens": 9073,
+       "total_tokens": 9624,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 308,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 6656,
+        "image_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_cache_hit_tokens": 6656,
+       "prompt_cache_miss_tokens": 2417
+      },
+      "model_provider": "deepseek",
+      "model_name": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "id": "88d724ee-a317-4e03-a129-77554c40c1a6",
+      "finish_reason": "tool_calls",
+      "logprobs": null,
+      "normalized_finish_reason": "tool_call"
+     },
+     "type": "ai",
+     "name": null,
+     "id": "lc_run--01a2319a-f9ff-7170-86d1-937f134e8caf-0",
+     "tool_calls": [
+      {
+       "name": "find_metrics",
+       "args": {
+        "search": "duration"
+       },
+       "id": "call_00_q8ZUK2pPeFvqIqPVp8L66442",
+       "type": "tool_call"
+      },
+      {
+       "name": "instant_query",
+       "args": {
+        "promql": "sum by (service_name) (rate(container_cpu_usage_seconds_total{namespace=\"otel-demo\", pod=~\"frontend.*\"}[2m]))"
+       },
+       "id": "call_01_kLZTyU420HQwuOqqtYw00363",
+       "type": "tool_call"
+      },
+      {
+       "name": "range_query",
+       "args": {
+        "promql": "sum by (service_name, span_name) (rate(traces_span_metrics_calls_total{service_name=\"load-generator\", span_name=~\"user_flood_home|GET\"}[2m]))",
+        "minutes": 40,
+        "step_seconds": 120
+       },
+       "id": "call_02_Sqms09puv9eZKpRNhVjj8827",
+       "type": "tool_call"
+      },
+      {
+       "name": "list_deployments",
+       "args": {
+        "namespace": "otel-demo"
+       },
+       "id": "call_03_jxxJbfPbC0DqoTD8VSeV2888",
+       "type": "tool_call"
+      }
+     ],
+     "invalid_tool_calls": [],
+     "usage_metadata": {
+      "input_tokens": 9073,
+      "output_tokens": 551,
+      "total_tokens": 9624,
+      "input_token_details": {
+       "cache_read": 6656
+      },
+      "output_token_details": {
+       "reasoning": 308
+      }
+     }
+    }
+   }
+  },
+  {
+   "request_hash": "02aca15616f82298",
+   "took_s": 2.211,
+   "message": {
+    "type": "ai",
+    "data": {
+     "content": "",
+     "additional_kwargs": {
+      "refusal": null,
+      "reasoning_content": "load-generator: only \"GET\" span rate jumped from ~0.5 to 8.3-14/s, and a new span \"user_flood_home\" appeared. Wait, \"user_flood_home\" rate is 0.06667 \u2014 that's the span that performs 100 requests? Interesting. So load-generator is now flooding the homepage with 100 requests per invocation.\n\nSo the extra traffic comes from load-generator, which is the client. Question: is frontend struggling? CPU 0.26 cores total for frontend pods (1 replica). Latency and errors? Let's check frontend latency and error rates, plus http server duration metrics.\n\nLet's find span metrics duration metric name."
+     },
+     "response_metadata": {
+      "token_usage": {
+       "completion_tokens": 340,
+       "prompt_tokens": 12212,
+       "total_tokens": 12552,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 150,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 9600,
+        "image_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_cache_hit_tokens": 9600,
+       "prompt_cache_miss_tokens": 2612
+      },
+      "model_provider": "deepseek",
+      "model_name": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "id": "24ff7922-0f82-41d4-9d10-9df7022dc6db",
+      "finish_reason": "tool_calls",
+      "logprobs": null,
+      "normalized_finish_reason": "tool_call"
+     },
+     "type": "ai",
+     "name": null,
+     "id": "lc_run--01a2319b-08fc-7093-b81f-788e7327eff8-0",
+     "tool_calls": [
+      {
+       "name": "find_metrics",
+       "args": {
+        "search": "traces span metrics"
+       },
+       "id": "call_00_Ivv6I6NJelhwL3FQWGGz9119",
+       "type": "tool_call"
+      },
+      {
+       "name": "instant_query",
+       "args": {
+        "promql": "sum by (service_name, span_name) (rate(traces_span_metrics_calls_total{service_name=\"frontend\", status_code!=\"STATUS_CODE_UNSET\"}[5m]))"
+       },
+       "id": "call_01_OLomMtmazGif3PNDqju13254",
+       "type": "tool_call"
+      },
+      {
+       "name": "query_logs",
+       "args": {
+        "logql": "{service_name=\"frontend\"} | detected_level=~\"error|warn\"",
+        "minutes": 15,
+        "limit": 50
+       },
+       "id": "call_02_QKLuU2ulp7njoxO2s8eb2334",
+       "type": "tool_call"
+      }
+     ],
+     "invalid_tool_calls": [],
+     "usage_metadata": {
+      "input_tokens": 12212,
+      "output_tokens": 340,
+      "total_tokens": 12552,
+      "input_token_details": {
+       "cache_read": 9600
+      },
+      "output_token_details": {
+       "reasoning": 150
+      }
+     }
+    }
+   }
+  },
+  {
+   "request_hash": "6348f153ca512b63",
+   "took_s": 4.67,
+   "message": {
+    "type": "ai",
+    "data": {
+     "content": "",
+     "additional_kwargs": {
+      "refusal": null,
+      "reasoning_content": "No errors, and latency? Let's check duration for frontend GET / before/after.\n\nAlso check frontend pod CPU and restarts \u2014 nothing restarted, no errors. So the frontend is handling it fine (30 req/s on a Next.js app is fine, cpu 0.26 cores).\n\nWait \u2014 but the frontend \"GET /\" rate 30/s while frontend-proxy GET is 29.87/s. And frontend \"GET\" (8/s) is the frontend's outbound HTTP? Actually frontend \"GET\" is client spans to its own API? Hmm the frontend \"GET\" span kind is server maybe for API routes? Anyway.\n\nSo: root cause = load-generator deliberately flooding homepage (a load test / client gone wrong). Per runbook fix for \"misbehaving client\": none \u2014 stop or fix the client.\n\nLet's verify load-generator logs show flooding starting recently and check whether it's continuous or periodic. Also check if there's a config change in load-generator \u2014 maybe env var or a flag. Deployment revision 1, so no rollout. Maybe the load-generator does a random \"flood\" scenario (in otel-demo, load-generator has a \"user_flood_home\" task? Actually the upstream load-generator has tasks like \"user_view_cart\", \"user_flood_home\" maybe randomly selected). Hmm.\n\nLet's check the logs over time for \"User flooding homepage\" count per minute, and check frontend latency for GET /.\n\nAlso check frontend CPU 0.26 cores \u2014 but frontend may have limits. Let's check describe_pod for frontend to see resource limits and whether it's near limits. Also to be thorough, verify that this isn't a genuine user burst \u2014 but load-generator is the only user in this cluster, and its GET span rate jumped 20x, and a new \"user_flood_home\" span appeared. That points to client-side flood, not real users.\n\nCheck log timing of flood start and whether it's repeating."
+     },
+     "response_metadata": {
+      "token_usage": {
+       "completion_tokens": 779,
+       "prompt_tokens": 12998,
+       "total_tokens": 13777,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 430,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 12544,
+        "image_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_cache_hit_tokens": 12544,
+       "prompt_cache_miss_tokens": 454
+      },
+      "model_provider": "deepseek",
+      "model_name": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "id": "6831617b-e1bb-486d-95ab-977295be5fa3",
+      "finish_reason": "tool_calls",
+      "logprobs": null,
+      "normalized_finish_reason": "tool_call"
+     },
+     "type": "ai",
+     "name": null,
+     "id": "lc_run--01a2319b-11cd-746d-b6d1-21bd736d1c65-0",
+     "tool_calls": [
+      {
+       "name": "log_metric_query",
+       "args": {
+        "logql": "sum(count_over_time({service_name=\"load-generator\"} |= \"flooding homepage\" [1m]))"
+       },
+       "id": "call_00_YWddHuA575JCoWPHSXaN3921",
+       "type": "tool_call"
+      },
+      {
+       "name": "instant_query",
+       "args": {
+        "promql": "sum by (service_name, span_name) (rate(traces_span_metrics_duration_milliseconds_sum{service_name=\"frontend\", span_name=\"GET /\"}[2m])) / sum by (service_name, span_name) (rate(traces_span_metrics_duration_milliseconds_count{service_name=\"frontend\", span_name=\"GET /\"}[2m]))"
+       },
+       "id": "call_01_zQ06yz3XvY5R7nNNyztb0657",
+       "type": "tool_call"
+      },
+      {
+       "name": "instant_query",
+       "args": {
+        "promql": "sum by (service_name, span_name) (rate(traces_span_metrics_duration_milliseconds_sum{service_name=\"frontend\", span_name=\"GET /\"}[2m] offset 15m)) / sum by (service_name, span_name) (rate(traces_span_metrics_duration_milliseconds_count{service_name=\"frontend\", span_name=\"GET /\"}[2m] offset 15m))"
+       },
+       "id": "call_02_J96lMYiwzbMJn7vwKJLz4466",
+       "type": "tool_call"
+      },
+      {
+       "name": "describe_pod",
+       "args": {
+        "namespace": "otel-demo",
+        "name": "frontend-665fcd8896"
+       },
+       "id": "call_03_WDqNKEFqVtPGqdissAXu8681",
+       "type": "tool_call"
+      }
+     ],
+     "invalid_tool_calls": [],
+     "usage_metadata": {
+      "input_tokens": 12998,
+      "output_tokens": 779,
+      "total_tokens": 13777,
+      "input_token_details": {
+       "cache_read": 12544
+      },
+      "output_token_details": {
+       "reasoning": 430
+      }
+     }
+    }
+   }
+  },
+  {
+   "request_hash": "fefa6cb2b9b93f4c",
+   "took_s": 4.206,
+   "message": {
+    "type": "ai",
+    "data": {
+     "content": "",
+     "additional_kwargs": {
+      "refusal": null,
+      "reasoning_content": "Interesting: frontend GET / latency actually improved (7.05ms -> 4.0ms avg). So no harm. No errors, no restarts, no OOM.\n\nSo the story: load-generator, the cluster's simulated users, started a new \"user_flood_home\" behavior sending ~100 homepage requests repeatedly, raising GET / from ~0.4/s to 30/s. The frontend is coping fine: no errors, latency actually lower, CPU 0.26 cores, healthy pods.\n\nPer the runbook: misbehaving client \u2192 none, stop or fix the client, name it.\n\nShould I check the memory? frontend memory limit 250Mi \u2014 flooding homepage could pressure memory. Let's check memory usage / any OOM. Restarts 0. Let's check frontend memory rising.\n\nAlso confirm that the flood started ~12:34 and whether frontend-proxy also sees the same, and whether the load-generator's flood is ongoing (8 log lines per minute = repeated flood events).\n\nLet's quickly check memory trend and node status for capacity. Then submit proposal with fix=none, naming load-generator.\n\nActually consider: maybe the load-generator pod has a config (e.g., LOCUST / \"FLOOD\" env) that was changed. Deployment revision 1, created 36m ago \u2014 the deployment is 36m old, cluster new. So the flood behavior is presumably part of the config from start? But rate jumped only at 12:34, ~34 min after start. Hmm, the flood task might be scheduled to run periodically (e.g., every so often). Let's look at load-generator logs from earlier to see if flooding happened before. Query logs over 40 min for \"flooding homepage\".\n\nAlso check whether load-generator has envs indicating flood. describe_pod on load-generator may show envs? Usually describe shows env vars list. Let's do it."
+     },
+     "response_metadata": {
+      "token_usage": {
+       "completion_tokens": 637,
+       "prompt_tokens": 14221,
+       "total_tokens": 14858,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 405,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 13696,
+        "image_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_cache_hit_tokens": 13696,
+       "prompt_cache_miss_tokens": 525
+      },
+      "model_provider": "deepseek",
+      "model_name": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "id": "1c4a59ce-4c3b-42e7-8d58-860411b892ab",
+      "finish_reason": "tool_calls",
+      "logprobs": null,
+      "normalized_finish_reason": "tool_call"
+     },
+     "type": "ai",
+     "name": null,
+     "id": "lc_run--01a2319b-2468-74a2-b721-804c5ae271fa-0",
+     "tool_calls": [
+      {
+       "name": "range_query",
+       "args": {
+        "promql": "sum by (pod) (container_memory_working_set_bytes{namespace=\"otel-demo\", pod=~\"frontend.*\"})",
+        "minutes": 20,
+        "step_seconds": 120
+       },
+       "id": "call_00_w6eM35fB6deYGDNwQxOS9971",
+       "type": "tool_call"
+      },
+      {
+       "name": "query_logs",
+       "args": {
+        "limit": 30,
+        "logql": "{service_name=\"load-generator\"} |= \"flooding\"",
+        "minutes": 40
+       },
+       "id": "call_01_9HLQmntDZ1AR0FfpbeOG5935",
+       "type": "tool_call"
+      },
+      {
+       "name": "describe_pod",
+       "args": {
+        "name": "load-generator-6bb6c7847b",
+        "namespace": "otel-demo"
+       },
+       "id": "call_02_pkXYo67xf2quw9cwqZr57154",
+       "type": "tool_call"
+      }
+     ],
+     "invalid_tool_calls": [],
+     "usage_metadata": {
+      "input_tokens": 14221,
+      "output_tokens": 637,
+      "total_tokens": 14858,
+      "input_token_details": {
+       "cache_read": 13696
+      },
+      "output_token_details": {
+       "reasoning": 405
+      }
+     }
+    }
+   }
+  },
+  {
+   "request_hash": "eddd0a2a55e45345",
+   "took_s": 7.282,
+   "message": {
+    "type": "ai",
+    "data": {
+     "content": "",
+     "additional_kwargs": {
+      "refusal": null,
+      "reasoning_content": "Frontend memory climbing from 243Mi to 277Mi \u2014 above its limit of 250Mi? working set 277Mi > 250Mi limit. Hmm, working set can exceed limit if it includes inactive file-backed pages... Actually memory limit 250Mi and working set 277Mi is odd; maybe request/limit is 250Mi but working set includes cache. Not OOMKilled yet (0 restarts). But memory creeping up could lead to OOM. Though the flood is ongoing only ~4 min. Let's check memory trend in last 10 min at finer step and whether it's still rising after the flood started. Actually the rise from 251Mi at -6m to 277Mi at 0m correlates with flood start (~12:34, i.e., -2m). Wait alert started at 12:34:15 and now 12:36 \u2014 so flood began ~12:32. The 271Mi at -2m and 277Mi now.\n\nHmm, but was the rise starting before the flood? -8m 251Mi, -6m 251Mi, -2m 271Mi, 0m 277Mi. Increase starts at flood.\n\nBut frontend memory above limit could indicate risk of OOM. But since it's been only 4 minutes, unclear. Let's check memory in the last 10 min with finer resolution and also check the frontend's \"user_flood_home\" behavior\u2014but the key finding: client-side flood.\n\nIs the fix \"none\"? The flood is from load-generator, which is a load test generator. Options: scale frontend? Runbook: \"a misbehaving client: none, stop or fix the client. Name it.\" The load-generator is running a \"flood home\" task. Is that misbehavior or an intentional feature being exercised? In upstream otel-demo load-generator, there is a \"user_flood_home\" locust task? Hmm, I recall upstream load-generator has tasks: user_checkout_single, user_browse_product, user_add_to_cart, user_view_cart, user_empty_cart, user_change_currency, user_get_ads, user_get_recommendations, user_ask_product_ai, ... Not sure about flood home. There IS a \"flood_home\" in some chaos scenario. Either way, the traffic is client-driven.\n\nLet's double-check there's no other reason \u2014 e.g., retries from frontend-proxy. frontend-proxy GET went 17 -> 29.87; that's the ingress receiving the flood at proxy layer. frontend GET / = 30.05 ~ equals proxy. Consistent with the client flood reaching frontend directly, not retry multiplication (retries would show multiple frontend requests per proxy request).\n\nIs frontend healthy? no errors, latency down, cpu 0.26 cores, no restarts. Risk: memory near limit. Let's check memory more precisely in last 6 min and whether OOM risk. If memory is climbing steadily and above limit, we may need to check restart count again later. Let's do a range query with 60s step over 10 min for memory and also frontend cpu.\n\nActually, is the increased memory concerning enough to recommend scaling? Scaling frontend to 2 replicas would spread load and reduce per-pod memory, but the flood wouldn't stop. But if memory limit is exceeded, the container gets OOMKilled. Consider whether proposing scale is appropriate. The runbook says for misbehaving client: none. And \"real load and the service is struggling: scale it\". Frontend is not struggling (latency improved). So none.\n\nLet me do one more check on memory trend to be safe and check whether the frontend has been OOMKilled/OOM risk."
+     },
+     "response_metadata": {
+      "token_usage": {
+       "completion_tokens": 1076,
+       "prompt_tokens": 15561,
+       "total_tokens": 16637,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 802,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 14848,
+        "image_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_cache_hit_tokens": 14848,
+       "prompt_cache_miss_tokens": 713
+      },
+      "model_provider": "deepseek",
+      "model_name": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "id": "972ee99e-2c14-4690-9987-afd1f3cf2ba0",
+      "finish_reason": "tool_calls",
+      "logprobs": null,
+      "normalized_finish_reason": "tool_call"
+     },
+     "type": "ai",
+     "name": null,
+     "id": "lc_run--01a2319b-3507-7014-b3a3-31e898640608-0",
+     "tool_calls": [
+      {
+       "name": "range_query",
+       "args": {
+        "promql": "container_memory_working_set_bytes{namespace=\"otel-demo\", pod=\"frontend-665fcd8896-k5qfv\"} / 1024 / 1024",
+        "minutes": 10,
+        "step_seconds": 60
+       },
+       "id": "call_00_ikQJKzPur5fl9qSrNY4f8271",
+       "type": "tool_call"
+      },
+      {
+       "name": "range_query",
+       "args": {
+        "promql": "sum(rate(container_cpu_usage_seconds_total{namespace=\"otel-demo\", pod=\"frontend-665fcd8896-k5qfv\"}[1m]))",
+        "minutes": 10,
+        "step_seconds": 60
+       },
+       "id": "call_01_L7M9c53NRWWuWMOprqe68830",
+       "type": "tool_call"
+      },
+      {
+       "name": "list_events",
+       "args": {
+        "namespace": "otel-demo",
+        "minutes": 30,
+        "warnings_only": true
+       },
+       "id": "call_02_EbOrbMYrEhMDGFV7b99s9842",
+       "type": "tool_call"
+      }
+     ],
+     "invalid_tool_calls": [],
+     "usage_metadata": {
+      "input_tokens": 15561,
+      "output_tokens": 1076,
+      "total_tokens": 16637,
+      "input_token_details": {
+       "cache_read": 14848
+      },
+      "output_token_details": {
+       "reasoning": 802
+      }
+     }
+    }
+   }
+  },
+  {
+   "request_hash": "850ef181dcded9d8",
+   "took_s": 7.979,
+   "message": {
+    "type": "ai",
+    "data": {
+     "content": "All signals checked. Let me submit.",
+     "additional_kwargs": {
+      "refusal": null,
+      "reasoning_content": "Frontend memory used ~132Mi (the earlier 277Mi figure was including cache/inactive\u2014the container working set per container is 132Mi, well under 250Mi limit). CPU 0.19-0.26 cores. No warnings, no OOM, no errors.\n\nConclusion: load-generator started a \"flood home\" scenario, ~100 homepage requests per iteration, raising frontend GET / from ~0.4/s to 30/s. Frontend is coping. Fix: none \u2014 stop/fix the load-generator client (it's a test/load generator; someone should reduce/disable the flood task).\n\nWait \u2014 should I double check that only frontend GET / increased and not other services? Yes, from top-20 lists, other services roughly flat. Confirmed.\n\nShould I reconsider \"traffic_spike\" fault type? Yes: traffic_spike, root_cause_service = load-generator? The root cause service: \"the service where the problem starts, named as in the cluster\". The extra traffic starts at load-generator. Hmm, but the alert names frontend. The root cause is the client load-generator. The runbook says name the misbehaving client. So root_cause_service = load-generator, fault = traffic_spike.\n\nAlternatively root_cause_service could be frontend since that's the flooded service. But \"not a service that only passes on errors\" \u2014 here the frontend is the victim, and the origin is load-generator. I'll go with load-generator.\n\nFix: none \u2014 because a restart of load-generator would probably just restart the flood; scaling frontend won't fix the cause; the fix is to stop/disable the flooding client task (config in load-generator / whoever runs the load test). Also frontend is not struggling: latency actually improved (7.05ms \u2192 4.0ms), no errors, CPU 0.19 cores, memory 132Mi of 250Mi limit.\n\nLet me submit."
+     },
+     "response_metadata": {
+      "token_usage": {
+       "completion_tokens": 1286,
+       "prompt_tokens": 17258,
+       "total_tokens": 18544,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 416,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 16512,
+        "image_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_cache_hit_tokens": 16512,
+       "prompt_cache_miss_tokens": 746
+      },
+      "model_provider": "deepseek",
+      "model_name": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "id": "a7957eb6-c9ca-4a4f-93c2-2fc8d2694c11",
+      "finish_reason": "tool_calls",
+      "logprobs": null,
+      "normalized_finish_reason": "tool_call"
+     },
+     "type": "ai",
+     "name": null,
+     "id": "lc_run--01a2319b-5195-70d8-b35c-3ade1889179b-0",
+     "tool_calls": [
+      {
+       "name": "submit_proposal",
+       "args": {
+        "root_cause_service": "load-generator",
+        "fault": "traffic_spike",
+        "summary": "The cluster's simulated-user client, load-generator, began a new \"User flooding homepage 100 times\" behaviour around 12:32 UTC. Its own outbound request rate jumped from ~0.5/s to ~8-14/s and the new user_flood_home span appeared, which lifted frontend's GET / from ~0.4/s to 30/s (and frontend-proxy GET from 17/s to 29.9/s) while every other frontend endpoint stayed flat. The frontend itself is not degraded: no errors, no restarts, latency actually lower, low CPU and memory \u2014 so this is a client-side traffic burst, not a struggling service.",
+        "evidence": [
+         "TrafficSpike alert: service_name=frontend, span_name=GET / at 30.05 req/s, more than 3x usual, firing since 12:34:15Z",
+         "Server-span rate now vs 15m ago: frontend GET / 30.05/s vs 7.35/s; frontend-proxy GET 29.87/s vs 15.02/s; all other frontend endpoints (GET /api/cart, /api/recommendations, etc.) unchanged ~1.5-1.9/s \u2014 only the home page is flooded",
+         "load-generator client spans: GET 14/s now vs 0.48/s 15m ago, plus a new span user_flood_home (0.07/s) that did not exist 15m ago",
+         "load-generator logs: 'User flooding homepage 100 times' seen 30 times in the last 40m, ~8 lines/min, i.e. repeated deliberate floods of 100 homepage requests",
+         "frontend health is fine: traces_span_metrics_calls_total with non-UNSET status = 0 for all frontend spans (no error spans), 0 error/warn lines in frontend logs in last 15m",
+         "frontend GET / mean duration 4.0ms now vs 7.05ms 15m ago (faster, not slower); pod CPU 0.19-0.26 cores; container memory 132Mi vs 250Mi limit; 0 restarts, no OOM, no warning events in otel-demo in 30m",
+         "frontend and load-generator deployments: revision 1, rolled out 36m ago, images unchanged \u2014 no code/rollout change explains the burst, only the client's behaviour changed"
+        ],
+        "fix": {
+         "action": "none",
+         "namespace": "otel-demo",
+         "deployment": "load-generator",
+         "why": "The extra traffic is produced on purpose by the load generator, which started running a 'flood homepage' task (100 requests per iteration) at ~12:32 UTC; frontend is merely receiving it and is coping well (no errors, latency 4ms, 0.19-0.26 CPU cores, 132Mi of 250Mi memory, 0 restarts). Restarting frontend or load-generator would not stop the flood (a restarted load-generator would resume the same task), and scaling frontend would only spread traffic that the single pod already handles comfortably. A person should stop or reconfigure the flood task in load-generator \u2014 i.e., whoever owns the load-test/load-generator configuration should remove or rate-limit the 'user_flood_home' behaviour (or scale its user count back down) \u2014 and confirm whether this homepage flood was intentional before leaving it running."
+        },
+        "confidence": 0.82
+       },
+       "id": "call_00_7GrYn3Pn25taAgh0Vzsv3378",
+       "type": "tool_call"
+      }
+     ],
+     "invalid_tool_calls": [],
+     "usage_metadata": {
+      "input_tokens": 17258,
+      "output_tokens": 1286,
+      "total_tokens": 18544,
+      "input_token_details": {
+       "cache_read": 16512
+      },
+      "output_token_details": {
+       "reasoning": 416
+      }
+     }
+    }
+   }
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "instant_query",
+   "args": {
+    "promql": "sum by (service_name, span_name) (rate(traces_span_metrics_calls_total{span_kind=\"SPAN_KIND_SERVER\"}[2m]))"
+   },
+   "output": "48 series, top 20 by value\n30.05  {service_name=\"frontend\", span_name=\"GET /\"}\n29.87  {service_name=\"frontend-proxy\", span_name=\"GET\"}\n8.1  {service_name=\"frontend\", span_name=\"GET\"}\n4.833  {service_name=\"flagd\", span_name=\"resolveBoolean\"}\n4.833  {service_name=\"flagd\", span_name=\"flagd.evaluation.v2.Service/ResolveBo...\"}\n4.333  {service_name=\"product-catalog\", span_name=\"oteldemo.ProductCatalogService/GetPro...\"}\n3.1  {service_name=\"image-provider\", span_name=\"GET\"}\n1.867  {service_name=\"frontend\", span_name=\"GET /api/recommendations\"}\n1.867  {service_name=\"frontend\", span_name=\"GET /api/cart\"}\n1.133  {service_name=\"product-catalog\", span_name=\"oteldemo.ProductCatalogService/ListPr...\"}\n1.133  {service_name=\"cart\", span_name=\"POST /oteldemo.CartService/GetCart\"}\n0.9167  {service_name=\"currency\", span_name=\"oteldemo.CurrencyService/Convert\"}\n0.9167  {service_name=\"recommendation\", span_name=\"oteldemo.RecommendationService/ListRe...\"}\n0.8667  {service_name=\"frontend\", span_name=\"GET /api/products/[productId]/index\"}\n0.85  {service_name=\"frontend-proxy\", span_name=\"POST\"}\n0.6333  {service_name=\"frontend\", span_name=\"GET /api/currency\"}\n0.5667  {service_name=\"frontend\", span_name=\"GET /api/data\"}\n0.5  {service_name=\"frontend\", span_name=\"POST /api/cart\"}\n0.4833  {service_name=\"frontend\", span_name=\"GET /api/products/index\"}\n0.3333  {service_name=\"frontend\", span_name=\"GET /cart\"}",
+   "took_s": 0.043
+  },
+  {
+   "name": "firing_alerts",
+   "args": {},
+   "output": "ALERT         STATE   SEVERITY  ACTIVE FOR  LABELS                                        SUMMARY\nTrafficSpike  firing  page      110s        {service_name=\"frontend\", span_name=\"GET /\"}  GET / on frontend gets 30.05 requests a second, more than 3 times its usual",
+   "took_s": 0.045
+  },
+  {
+   "name": "instant_query",
+   "args": {
+    "promql": "sum by (service_name, span_name) (rate(traces_span_metrics_calls_total{span_kind=\"SPAN_KIND_SERVER\"}[2m] offset 15m))"
+   },
+   "output": "47 series, top 20 by value\n15.02  {service_name=\"frontend-proxy\", span_name=\"GET\"}\n7.35  {service_name=\"frontend\", span_name=\"GET\"}\n4.117  {service_name=\"flagd\", span_name=\"resolveBoolean\"}\n4.117  {service_name=\"flagd\", span_name=\"flagd.evaluation.v2.Service/ResolveBo...\"}\n3.983  {service_name=\"product-catalog\", span_name=\"oteldemo.ProductCatalogService/GetPro...\"}\n3.833  {service_name=\"image-provider\", span_name=\"GET\"}\n1.567  {service_name=\"frontend\", span_name=\"GET /api/cart\"}\n1.533  {service_name=\"frontend\", span_name=\"GET /api/recommendations\"}\n1.083  {service_name=\"product-catalog\", span_name=\"oteldemo.ProductCatalogService/ListPr...\"}\n1.083  {service_name=\"cart\", span_name=\"POST /oteldemo.CartService/GetCart\"}\n0.8667  {service_name=\"frontend\", span_name=\"GET /api/products/[productId]/index\"}\n0.8  {service_name=\"frontend-proxy\", span_name=\"POST\"}\n0.7833  {service_name=\"currency\", span_name=\"oteldemo.CurrencyService/Convert\"}\n0.7667  {service_name=\"recommendation\", span_name=\"oteldemo.RecommendationService/ListRe...\"}\n0.6667  {service_name=\"frontend\", span_name=\"GET /api/data\"}\n0.6667  {service_name=\"frontend\", span_name=\"GET /api/currency\"}\n0.4667  {service_name=\"frontend\", span_name=\"GET /api/products/index\"}\n0.4333  {service_name=\"frontend\", span_name=\"POST /api/cart\"}\n0.35  {service_name=\"currency\", span_name=\"oteldemo.CurrencyService/GetSupported...\"}\n0.3333  {service_name=\"ad\", span_name=\"oteldemo.AdService/GetAds\"}",
+   "took_s": 0.044
+  },
+  {
+   "name": "list_pods",
+   "args": {
+    "namespace": "otel-demo"
+   },
+   "output": "29 pods in otel-demo\nNAME                              READY  STATUS   RESTARTS  AGE  NODE                  LAST TERMINATION\naccounting-66484d64d9-j4ljc       1/1    Running  0         36m  oncall-control-plane  -\nad-5865b74fd6-ksj54               1/1    Running  0         36m  oncall-control-plane  -\nagent-644bcbccb-fj458             1/1    Running  0         36m  oncall-control-plane  -\nastronomy-db-66888d6c94-45m8j     1/1    Running  0         36m  oncall-control-plane  -\ncart-78b65d6ccb-s7fwv             1/1    Running  0         33m  oncall-control-plane  -\nchatbot-5b4df75677-phjkr          1/1    Running  0         36m  oncall-control-plane  -\ncheckout-569b84bdf9-jffpb         1/1    Running  0         36m  oncall-control-plane  -\ncurrency-7498f8bc56-f2zj8         1/1    Running  0         36m  oncall-control-plane  -\nemail-765655fdfd-pvj4x            1/1    Running  0         36m  oncall-control-plane  -\nflagd-857cf4d6d6-rdlqx            2/2    Running  0         36m  oncall-control-plane  -\nfraud-detection-574c674d44-4spzg  1/1    Running  0         36m  oncall-control-plane  -\nfrontend-665fcd8896-k5qfv         1/1    Running  0         36m  oncall-control-plane  -\nfrontend-proxy-69b668c477-jqmgd   1/1    Running  0         36m  oncall-control-plane  -\ngrafana-79689d5884-dpg7d          4/4    Running  0         36m  oncall-control-plane  -\nimage-provider-7c67bc954b-t8mvl   1/1    Running  0         36m  oncall-control-plane  -\njaeger-79dcd6b75-snf4w            1/1    Running  0         36m  oncall-control-plane  -\nkafka-5678b59797-6l4mj            1/1    Running  0         36m  oncall-control-plane  -\nload-generator-6bb6c7847b-4qm7m   1/1    Running  0         36m  oncall-control-plane  -\nmcp-869b4f4bc-lmdpp               1/1    Running  0         36m  oncall-control-plane  -\nopamp-server-655d8485c8-b96lg     1/1    Running  0         36m  oncall-control-plane  -\notel-collector-agent-8gt5j        1/1    Running  0         36m  oncall-control-plane  -\npayment-5c6cb879c5-pjtkw          1/1    Running  0         36m  oncall-control-plane  -\nproduct-catalog-764bd5546f-cbx4w  1/1    Running  0         36m  oncall-control-plane  -\nprometheus-74bdfdb976-hmjkh       1/1    Running  0         36m  oncall-control-plane  -\nquote-59db7f4d97-5wdmd            1/1    Running  0         36m  oncall-control-plane  -\nrecommendation-854f9cf6d9-zvznh   1/1    Running  0         36m  oncall-control-plane  -\nshipping-6cd458879-tzhht          1/1    Running  0         36m  oncall-control-plane  -\ntelemetry-docs-676d69f64-mjj5p    1/1    Running  0         36m  oncall-control-plane  -\nvalkey-cart-77bd684f89-mnr2s      1/1    Running  0         36m  oncall-control-plane  -",
+   "took_s": 1.057
+  },
+  {
+   "name": "instant_query",
+   "args": {
+    "promql": "sum by (service_name, span_name) (rate(traces_span_metrics_calls_total{service_name=\"load-generator\"}[2m]))"
+   },
+   "output": "14 series\nsame on all of them: {service_name=\"load-generator\"}\n14  {span_name=\"GET\"}\n0.4167  {span_name=\"POST\"}\n0.2143  {span_name=\"user_flood_home\"}\n0.1833  {span_name=\"user_browse_product\"}\n0.15  {span_name=\"browser_change_currency\"}\n0.15  {span_name=\"user_add_to_cart\"}\n0.1333  {span_name=\"user_get_recommendations\"}\n0.1  {span_name=\"browser_add_to_cart\"}\n0.08333  {span_name=\"user_view_cart\"}\n0.06667  {span_name=\"user_get_ads\"}\n0.06667  {span_name=\"user_ask_agent\"}\n0.05  {span_name=\"user_checkout_single\"}\n0.05  {span_name=\"user_index\"}\n0.01667  {span_name=\"user_checkout_multi\"}",
+   "took_s": 0.026
+  },
+  {
+   "name": "range_query",
+   "args": {
+    "promql": "sum by (service_name, span_name) (rate(traces_span_metrics_calls_total{span_kind=\"SPAN_KIND_SERVER\", service_name=~\"frontend|frontend-proxy\"}[2m]))",
+    "minutes": 40,
+    "step_seconds": 120
+   },
+   "output": "14 series\n{service_name=\"frontend\", span_name=\"GET /\"}  min 0.2  avg 2.176  max 30.05  last 30.05\n  -30m 0.3 | -26m 0.3 | -22m 0.3667 | -18m 0.2333 | -12m 0.2667 | -8m 0.2333 | -4m 0.4333 | -0m 30.05\n{service_name=\"frontend-proxy\", span_name=\"GET\"}  min 2.654  avg 15.41  max 29.87  last 29.87\n  -32m 2.654 | -28m 14.22 | -22m 15.52 | -18m 13.15 | -14m 15.4 | -10m 15.98 | -4m 17.2 | -0m 29.87\n{service_name=\"frontend\", span_name=\"GET\"}  min 6.683  avg 7.668  max 8.483  last 8.1\n  -30m 6.683 | -26m 7.283 | -22m 8.483 | -18m 7.433 | -12m 7.567 | -8m 6.933 | -4m 8.017 | -0m 8.1\n{service_name=\"frontend\", span_name=\"GET /api/cart\"}  min 1.467  avg 1.648  max 1.867  last 1.867\n  -30m 1.467 | -26m 1.533 | -22m 1.833 | -18m 1.633 | -12m 1.6 | -8m 1.533 | -4m 1.633 | -0m 1.867\n{service_name=\"frontend\", span_name=\"GET /api/recommendations\"}  min 1.4  avg 1.627  max 1.867  last 1.867\n  -30m 1.4 | -26m 1.433 | -22m 1.833 | -18m 1.633 | -12m 1.567 | -8m 1.5 | -4m 1.667 | -0m 1.867\n{service_name=\"frontend\", span_name=\"GET /api/products/[productId]/index\"}  min 0.6667  avg 0.9479  max 1.433  last 0.8667\n  -30m 0.7 | -26m 1.1 | -22m 0.9 | -18m 0.6667 | -12m 1.1 | -8m 0.6667 | -4m 1.033 | -0m 0.8667\n{service_name=\"frontend-proxy\", span_name=\"POST\"}  min 0.1649  avg 0.7656  max 1.083  last 0.85\n  -32m 0.1649 | -28m 0.8333 | -22m 0.6833 | -18m 0.7167 | -14m 0.8 | -10m 0.8666 | -4m 0.85 | -0m 0.85\n{service_name=\"frontend\", span_name=\"GET /api/data\"}  min 0.4  avg 0.6562  max 1  last 0.5667\n  -30m 0.7 | -26m 0.8 | -22m 0.6333 | -18m 0.5 | -12m 0.5667 | -8m 0.4333 | -4m 1 | -0m 0.5667\n{service_name=\"frontend\", span_name=\"POST /api/cart\"}  min 0.2  avg 0.5021  max 0.9  last 0.5\n  -30m 0.3333 | -26m 0.6 | -22m 0.3333 | -18m 0.3667 | -12m 0.5 | -8m 0.2 | -4m 0.6333 | -0m 0.5\n{service_name=\"frontend\", span_name=\"GET /api/products/index\"}  min 0.2667  avg 0.5385  max 0.8  last 0.4833\n  -30m 0.5 | -26m 0.6667 | -22m 0.5333 | -18m 0.2667 | -12m 0.5667 | -8m 0.3667 | -4m 0.7333 | -0m 0.4833\n{service_name=\"frontend\", span_name=\"GET /api/currency\"}  min 0.2333  avg 0.5312  max 0.6333  last 0.6333\n  -30m 0.2333 | -26m 0.5333 | -22m 0.6333 | -18m 0.5333 | -12m 0.5 | -8m 0.5667 | -4m 0.5667 | -0m 0.6333\n{service_name=\"frontend\", span_name=\"GET /api/shipping\"}  min 0.1333  avg 0.2375  max 0.4  last 0.2\n  -30m 0.1667 | -26m 0.3 | -22m 0.2 | -18m 0.1333 | -12m 0.2333 | -8m 0.1333 | -4m 0.4 | -0m 0.2\n{service_name=\"frontend\", span_name=\"GET /cart\"}  min 0.1333  avg 0.2562  max 0.3667  last 0.3333\n  -30m 0.2 | -26m 0.1667 | -22m 0.3333 | -18m 0.3667 | -12m 0.2667 | -8m 0.3333 | -4m 0.1333 | -0m 0.3333\n{service_name=\"frontend\", span_name=\"POST /api/checkout\"}  min 0  avg 0.08333  max 0.2333  last 0.1333\n  -30m 0.03333 | -26m 0.06667 | -22m 0 | -18m 0.06667 | -12m 0.06667 | -8m 0.03333 | -4m 0.06667 | -0m 0.1333",
+   "took_s": 0.033
+  },
+  {
+   "name": "instant_query",
+   "args": {
+    "promql": "sum by (service_name, span_name) (rate(traces_span_metrics_calls_total{service_name=\"load-generator\"}[2m] offset 15m))"
+   },
+   "output": "13 series\nsame on all of them: {service_name=\"load-generator\"}\n0.4833  {span_name=\"GET\"}\n0.3667  {span_name=\"POST\"}\n0.2167  {span_name=\"user_browse_product\"}\n0.1333  {span_name=\"browser_add_to_cart\"}\n0.1167  {span_name=\"browser_change_currency\"}\n0.1  {span_name=\"user_add_to_cart\"}\n0.08333  {span_name=\"user_get_ads\"}\n0.08333  {span_name=\"user_ask_agent\"}\n0.06667  {span_name=\"user_view_cart\"}\n0.06667  {span_name=\"user_checkout_single\"}\n0.01667  {span_name=\"user_get_recommendations\"}\n0  {span_name=\"user_checkout_multi\"}\n0  {span_name=\"user_index\"}",
+   "took_s": 0.035
+  },
+  {
+   "name": "query_logs",
+   "args": {
+    "logql": "{service_name=\"load-generator\"}",
+    "minutes": 20,
+    "limit": 50
+   },
+   "output": "50 lines in the last 20m, 14 distinct messages (hit the limit of 50 lines, older ones not read)\nLAST SEEN  COUNT  SERVICE         LEVEL  MESSAGE\n1s         4      load-generator  info   User flooding homepage 100 times\n1s         6      load-generator  info   Product added to cart successfully\n2s         4      load-generator  info   User getting ads for category: assembly\n4s         2      load-generator  info   User accessing index page\n5s         8      load-generator  info   Currency changed to CHF\n8s         2      load-generator  info   User getting ads for category: travel\n10s        4      load-generator  info   User browsing product: LS4PSXUNUM\n12s        4      load-generator  info   User viewing cart\n13s        2      load-generator  info   User c14b67cc-ed83-11f1-9f75-e64b0d182069 adding 2 of product 66VCHSJNUP to cart\n15s        4      load-generator  info   User getting ads for category: books\n19s        2      load-generator  info   Checkout completed for user bdc05a22-ed83-11f1-9f75-e64b0d182069\n19s        4      load-generator  info   User bdc05a22-ed83-11f1-9f75-e64b0d182069 adding 1 of product 2ZYFJ3GM2N to cart\n24s        2      load-generator  info   User asking agent: What currencies are supported by the Astronomy Shop?\n26s        2      load-generator  info   User browsing product: 9SIQT8TOJO",
+   "took_s": 0.119
+  },
+  {
+   "name": "range_query",
+   "args": {
+    "promql": "sum by (service_name, span_name) (rate(traces_span_metrics_calls_total{service_name=\"load-generator\", span_name=~\"user_flood_home|GET\"}[2m]))",
+    "minutes": 40,
+    "step_seconds": 120
+   },
+   "output": "2 series\nsame on all of them: {service_name=\"load-generator\"}\n{span_name=\"GET\"}  min 0.3822  avg 1.439  max 8.917  last 8.333\n  -34m 0.3822 | -30m 0.45 | -24m 0.6333 | -20m 0.5 | -14m 0.6167 | -10m 0.6001 | -4m 0.4667 | -0m 8.333\n{span_name=\"user_flood_home\"}  min 0.06667  avg 0.06667  max 0.06667  last 0.06667\n  -0m 0.06667",
+   "took_s": 0.034
+  },
+  {
+   "name": "instant_query",
+   "args": {
+    "promql": "sum by (service_name) (rate(container_cpu_usage_seconds_total{namespace=\"otel-demo\", pod=~\"frontend.*\"}[2m]))"
+   },
+   "output": "1 series\n0.2637  {}",
+   "took_s": 0.035
+  },
+  {
+   "name": "find_metrics",
+   "args": {
+    "search": "duration"
+   },
+   "output": "275 metrics match 'duration', first 80\napiserver_admission_controller_admission_duration_seconds_bucket (histogram): [STABLE] Admission controller latency histogram in seconds, identified by name and broken out for each operation and API\napiserver_admission_controller_admission_duration_seconds_count (histogram): [STABLE] Admission controller latency histogram in seconds, identified by name and broken out for each operation and API\napiserver_admission_controller_admission_duration_seconds_sum (histogram): [STABLE] Admission controller latency histogram in seconds, identified by name and broken out for each operation and API\napiserver_admission_step_admission_duration_seconds_bucket (histogram): [STABLE] Admission sub-step latency histogram in seconds, broken out for each operation and API resource and step type (\napiserver_admission_step_admission_duration_seconds_count (histogram): [STABLE] Admission sub-step latency histogram in seconds, broken out for each operation and API resource and step type (\napiserver_admission_step_admission_duration_seconds_sum (histogram): [STABLE] Admission sub-step latency histogram in seconds, broken out for each operation and API resource and step type (\napiserver_admission_step_admission_duration_seconds_summary (summary): [ALPHA] Admission sub-step latency summary in seconds, broken out for each operation and API resource and step type (val\napiserver_admission_step_admission_duration_seconds_summary_count (summary): [ALPHA] Admission sub-step latency summary in seconds, broken out for each operation and API resource and step type (val\napiserver_admission_step_admission_duration_seconds_summary_sum (summary): [ALPHA] Admission sub-step latency summary in seconds, broken out for each operation and API resource and step type (val\napiserver_cel_compilation_duration_seconds_bucket (histogram): [BETA] CEL compilation time in seconds.\napiserver_cel_compilation_duration_seconds_count (histogram): [BETA] CEL compilation time in seconds.\napiserver_cel_compilation_duration_seconds_sum (histogram): [BETA] CEL compilation time in seconds.\napiserver_cel_evaluation_duration_seconds_bucket (histogram): [BETA] CEL evaluation time in seconds.\napiserver_cel_evaluation_duration_seconds_count (histogram): [BETA] CEL evaluation time in seconds.\napiserver_cel_evaluation_duration_seconds_sum (histogram): [BETA] CEL evaluation time in seconds.\napiserver_delegated_authn_request_duration_seconds_bucket (histogram): [ALPHA] Request latency in seconds. Broken down by status code.\napiserver_delegated_authn_request_duration_seconds_count (histogram): [ALPHA] Request latency in seconds. Broken down by status code.\napiserver_delegated_authn_request_duration_seconds_sum (histogram): [ALPHA] Request latency in seconds. Broken down by status code.\napiserver_delegated_authz_request_duration_seconds_bucket (histogram): [ALPHA] Request latency in seconds. Broken down by status code.\napiserver_delegated_authz_request_duration_seconds_count (histogram): [ALPHA] Request latency in seconds. Broken down by status code.\napiserver_delegated_authz_request_duration_seconds_sum (histogram): [ALPHA] Request latency in seconds. Broken down by status code.\napiserver_flowcontrol_request_wait_duration_seconds_bucket (histogram): [BETA] Length of time a request spent waiting in its queue\napiserver_flowcontrol_request_wait_duration_seconds_count (histogram): [BETA] Length of time a request spent waiting in its queue\napiserver_flowcontrol_request_wait_duration_seconds_sum (histogram): [BETA] Length of time a request spent waiting in its queue\napiserver_request_duration_seconds_bucket (histogram): [STABLE] Response latency distribution in seconds for each verb, dry run value, group, version, resource, subresource, s\napiserver_request_duration_seconds_count (histogram): [STABLE] Response latency distribution in seconds for each verb, dry run value, group, version, resource, subresource, s\napiserver_request_duration_seconds_sum (histogram): [STABLE] Response latency distribution in seconds for each verb, dry run value, group, version, resource, subresource, s\napiserver_request_filter_duration_seconds_bucket (histogram): [ALPHA] Request filter latency distribution in seconds, for each filter type\napiserver_request_filter_duration_seconds_count (histogram): [ALPHA] Request filter latency distribution in seconds, for each filter type\napiserver_request_filter_duration_seconds_sum (histogram): [ALPHA] Request filter latency distribution in seconds, for each filter type\napiserver_request_sli_duration_seconds_bucket (histogram): [ALPHA] Response latency distribution (not counting webhook duration and priority & fairness queue wait times) in second\napiserver_request_sli_duration_seconds_count (histogram): [ALPHA] Response latency distribution (not counting webhook duration and priority & fairness queue wait times) in second\napiserver_request_sli_duration_seconds_sum (histogram): [ALPHA] Response latency distribution (not counting webhook duration and priority & fairness queue wait times) in second\napiserver_storage_data_key_generation_duration_seconds_bucket (histogram): [ALPHA] Latencies in seconds of data encryption key(DEK) generation operations.\napiserver_storage_data_key_generation_duration_seconds_count (histogram): [ALPHA] Latencies in seconds of data encryption key(DEK) generation operations.\napiserver_storage_data_key_generation_duration_seconds_sum (histogram): [ALPHA] Latencies in seconds of data encryption key(DEK) generation operations.\napiserver_storage_list_duration_seconds_bucket (histogram): [ALPHA] Latency of the storage layer GetList call in seconds, including object decode, split by whether etcd RangeStream\napiserver_storage_list_duration_seconds_count (histogram): [ALPHA] Latency of the storage layer GetList call in seconds, including object decode, split by whether etcd RangeStream\napiserver_storage_list_duration_seconds_sum (histogram): [ALPHA] Latency of the storage layer GetList call in seconds\n... (61 more characters cut, narrow the query to see them)",
+   "took_s": 0.081
+  },
+  {
+   "name": "list_deployments",
+   "args": {
+    "namespace": "otel-demo"
+   },
+   "output": "28 deployments in otel-demo\nNAME             READY  UP-TO-DATE  AVAILABLE  AGE  REVISION  LAST ROLLOUT  IMAGES\naccounting       1/1    1           1          36m  1         36m           demo:3.1.0-accounting\nad               1/1    1           1          36m  1         36m           demo:3.1.0-ad\nagent            1/1    1           1          36m  1         36m           demo:3.1.0-agent\nastronomy-db     1/1    1           1          36m  1         36m           postgres:18.4\ncart             1/1    1           1          36m  2         33m           demo:3.1.0-cart\nchatbot          1/1    1           1          36m  1         36m           demo:3.1.0-chatbot\ncheckout         1/1    1           1          36m  1         36m           demo:3.1.0-checkout\ncurrency         1/1    1           1          36m  1         36m           demo:3.1.0-currency\nemail            1/1    1           1          36m  1         36m           demo:3.1.0-email\nflagd            1/1    1           1          36m  1         36m           flagd:v0.16.0, demo:3.1.0-flagd-ui\nfraud-detection  1/1    1           1          36m  1         36m           demo:3.1.0-fraud-detection\nfrontend         1/1    1           1          36m  1         36m           demo:3.1.0-frontend\nfrontend-proxy   1/1    1           1          36m  1         36m           demo:3.1.0-frontend-proxy\ngrafana          1/1    1           1          36m  1         36m           k8s-sidecar:2.11.2, k8s-sidecar:2.11.2, k8s-sidecar:2.11.2, grafana:13.2.2-distroless\nimage-provider   1/1    1           1          36m  1         36m           demo:3.1.0-image-provider\njaeger           1/1    1           1          36m  1         36m           jaeger:2.20.0\nkafka            1/1    1           1          36m  1         36m           demo:3.1.0-kafka\nload-generator   1/1    1           1          36m  1         36m           demo:3.1.0-load-generator\nmcp              1/1    1           1          36m  1         36m           demo:3.1.0-mcp\nopamp-server     1/1    1           1          36m  1         36m           demo:3.1.0-opamp-server\npayment          1/1    1           1          36m  1         36m           demo:3.1.0-payment\nproduct-catalog  1/1    1           1          36m  1         36m           demo:3.1.0-product-catalog\nprometheus       1/1    1           1          36m  1         36m           prometheus:v3.14.0\nquote            1/1    1           1          36m  1         36m           demo:3.1.0-quote\nrecommendation   1/1    1           1          36m  1         36m           demo:3.1.0-recommendation\nshipping         1/1    1           1          36m  1         36m           demo:3.1.0-shipping\ntelemetry-docs   1/1    1           1          36m  1         36m           demo:3.1.0-telemetry-docs\nvalkey-cart      1/1    1           1          36m  1         36m           valkey:9.0.4-alpine3.23",
+   "took_s": 0.121
+  },
+  {
+   "name": "instant_query",
+   "args": {
+    "promql": "sum by (service_name, span_name) (rate(traces_span_metrics_calls_total{service_name=\"frontend\", status_code!=\"STATUS_CODE_UNSET\"}[5m]))"
+   },
+   "output": "21 series, top 20 by value\nsame on all of them: {service_name=\"frontend\"}\n0  {span_name=\"oteldemo.CurrencyService/Convert\"}\n0  {span_name=\"GET /api/products/[productId]/index\"}\n0  {span_name=\"executing api route (pages) /api/curr...\"}\n0  {span_name=\"oteldemo.CheckoutService/PlaceOrder\"}\n0  {span_name=\"executing api route (pages) /api/ship...\"}\n0  {span_name=\"GET /api/cart\"}\n0  {span_name=\"GET /api/recommendations\"}\n0  {span_name=\"tcp.connect\"}\n0  {span_name=\"executing api route (pages) /api/chec...\"}\n0  {span_name=\"executing api route (pages) /api/reco...\"}\n0  {span_name=\"GET /api/currency\"}\n0  {span_name=\"oteldemo.CartService/GetCart\"}\n0  {span_name=\"oteldemo.CurrencyService/GetSupported...\"}\n0  {span_name=\"executing api route (pages) /api/prod...\"}\n0  {span_name=\"executing api route (pages) /api/cart\"}\n0  {span_name=\"oteldemo.ProductCatalogService/GetPro...\"}\n0  {span_name=\"oteldemo.CartService/AddItem\"}\n0  {span_name=\"oteldemo.RecommendationService/ListRe...\"}\n0  {span_name=\"GET /api/shipping\"}\n0  {span_name=\"POST /api/cart\"}",
+   "took_s": 0.02
+  },
+  {
+   "name": "find_metrics",
+   "args": {
+    "search": "traces span metrics"
+   },
+   "output": "4 metrics match 'traces span metrics'\ntraces_span_metrics_calls_total\ntraces_span_metrics_duration_milliseconds_bucket\ntraces_span_metrics_duration_milliseconds_count\ntraces_span_metrics_duration_milliseconds_sum",
+   "took_s": 0.035
+  },
+  {
+   "name": "query_logs",
+   "args": {
+    "logql": "{service_name=\"frontend\"} | detected_level=~\"error|warn\"",
+    "minutes": 15,
+    "limit": 50
+   },
+   "output": "0 lines in the last 15m, 0 distinct messages\n(nothing found)",
+   "took_s": 0.043
+  },
+  {
+   "name": "instant_query",
+   "args": {
+    "promql": "sum by (service_name, span_name) (rate(traces_span_metrics_duration_milliseconds_sum{service_name=\"frontend\", span_name=\"GET /\"}[2m])) / sum by (service_name, span_name) (rate(traces_span_metrics_duration_milliseconds_count{service_name=\"frontend\", span_name=\"GET /\"}[2m]))"
+   },
+   "output": "1 series\n4.007  {service_name=\"frontend\", span_name=\"GET /\"}",
+   "took_s": 0.026
+  },
+  {
+   "name": "instant_query",
+   "args": {
+    "promql": "sum by (service_name, span_name) (rate(traces_span_metrics_duration_milliseconds_sum{service_name=\"frontend\", span_name=\"GET /\"}[2m] offset 15m)) / sum by (service_name, span_name) (rate(traces_span_metrics_duration_milliseconds_count{service_name=\"frontend\", span_name=\"GET /\"}[2m] offset 15m))"
+   },
+   "output": "1 series\n7.05  {service_name=\"frontend\", span_name=\"GET /\"}",
+   "took_s": 0.048
+  },
+  {
+   "name": "log_metric_query",
+   "args": {
+    "logql": "sum(count_over_time({service_name=\"load-generator\"} |= \"flooding homepage\" [1m]))"
+   },
+   "output": "1 series\n8  {}",
+   "took_s": 0.061
+  },
+  {
+   "name": "describe_pod",
+   "args": {
+    "namespace": "otel-demo",
+    "name": "frontend-665fcd8896"
+   },
+   "output": "pod frontend-665fcd8896-k5qfv in otel-demo\nstatus: Running  phase: Running  node: oncall-control-plane  started: 36m ago\nconditions: PodReadyToStartContainers=True, Initialized=True, Ready=True, ContainersReady=True, PodScheduled=True\ncontainer frontend\n  image: demo:3.1.0-frontend\n  ready: True  restarts: 0\n  state: running, started 36m ago\n  requests: memory=250Mi  limits: memory=250Mi\nevents:\nLAST SEEN  TYPE    REASON     OBJECT                         COUNT  MESSAGE\n36m        Normal  Started    pod/frontend-665fcd8896-k5qfv  1      Container started\n36m        Normal  Pulled     pod/frontend-665fcd8896-k5qfv  1      Successfully pulled image \"ghcr.io/open-telemetry/demo:3.1.0-frontend\" in 8.705s (26.802s including waiting). Image size: 195388017 bytes.\n36m        Normal  Created    pod/frontend-665fcd8896-k5qfv  1      Container created\n36m        Normal  Pulling    pod/frontend-665fcd8896-k5qfv  1      Pulling image \"ghcr.io/open-telemetry/demo:3.1.0-frontend\"\n36m        Normal  Scheduled  pod/frontend-665fcd8896-k5qfv  1      Successfully assigned otel-demo/frontend-665fcd8896-k5qfv to oncall-control-plane",
+   "took_s": 0.085
+  },
+  {
+   "name": "range_query",
+   "args": {
+    "promql": "sum by (pod) (container_memory_working_set_bytes{namespace=\"otel-demo\", pod=~\"frontend.*\"})",
+    "minutes": 20,
+    "step_seconds": 120
+   },
+   "output": "2 series\n{pod=\"frontend-665fcd8896-k5qfv\"}  min 242921472  avg 2.527e+08  max 277594112  last 277594112\n  -20m 242937856 | -18m 242921472 | -14m 246595584 | -12m 247283712 | -8m 251658240 | -6m 251736064 | -2m 271773696 | -0m 277594112\n{pod=\"frontend-proxy-69b668c477-jqmgd\"}  min 45891584  avg 4.701e+07  max 48001024  last 48001024\n  -20m 45891584 | -18m 47345664 | -14m 46628864 | -12m 47345664 | -8m 47226880 | -6m 46956544 | -2m 47575040 | -0m 48001024",
+   "took_s": 0.018
+  },
+  {
+   "name": "query_logs",
+   "args": {
+    "limit": 30,
+    "logql": "{service_name=\"load-generator\"} |= \"flooding\"",
+    "minutes": 40
+   },
+   "output": "30 lines in the last 40m, 1 distinct messages (hit the limit of 30 lines, older ones not read)\nLAST SEEN  COUNT  SERVICE         LEVEL  MESSAGE\n13s        30     load-generator  info   User flooding homepage 100 times",
+   "took_s": 0.036
+  },
+  {
+   "name": "describe_pod",
+   "args": {
+    "name": "load-generator-6bb6c7847b",
+    "namespace": "otel-demo"
+   },
+   "output": "pod load-generator-6bb6c7847b-4qm7m in otel-demo\nstatus: Running  phase: Running  node: oncall-control-plane  started: 36m ago\nconditions: PodReadyToStartContainers=True, Initialized=True, Ready=True, ContainersReady=True, PodScheduled=True\ncontainer load-generator\n  image: demo:3.1.0-load-generator\n  ready: True  restarts: 0\n  state: running, started 36m ago\n  requests: memory=1500Mi  limits: memory=1500Mi\nevents:\nLAST SEEN  TYPE    REASON     OBJECT                               COUNT  MESSAGE\n36m        Normal  Pulled     pod/load-generator-6bb6c7847b-4qm7m  1      Successfully pulled image \"ghcr.io/open-telemetry/demo:3.1.0-load-generator\" in 9.668s (17.814s including waiting). Image size: 551806073 bytes.\n36m        Normal  Created    pod/load-generator-6bb6c7847b-4qm7m  1      Container created\n36m        Normal  Started    pod/load-generator-6bb6c7847b-4qm7m  1      Container started\n36m        Normal  Pulling    pod/load-generator-6bb6c7847b-4qm7m  1      Pulling image \"ghcr.io/open-telemetry/demo:3.1.0-load-generator\"\n36m        Normal  Scheduled  pod/load-generator-6bb6c7847b-4qm7m  1      Successfully assigned otel-demo/load-generator-6bb6c7847b-4qm7m to oncall-control-plane",
+   "took_s": 0.046
+  },
+  {
+   "name": "list_events",
+   "args": {
+    "namespace": "otel-demo",
+    "minutes": 30,
+    "warnings_only": true
+   },
+   "output": "0 warning events in otel-demo in the last 30m\n(nothing found)",
+   "took_s": 0.016
+  },
+  {
+   "name": "range_query",
+   "args": {
+    "promql": "sum(rate(container_cpu_usage_seconds_total{namespace=\"otel-demo\", pod=\"frontend-665fcd8896-k5qfv\"}[1m]))",
+    "minutes": 10,
+    "step_seconds": 60
+   },
+   "output": "1 series\n{}  min 0.07517  avg 0.1311  max 0.2613  last 0.1897\n  -10m 0.07517 | -9m 0.0985 | -7m 0.09698 | -6m 0.09644 | -4m 0.07803 | -3m 0.1098 | -1m 0.2288 | -0m 0.1897",
+   "took_s": 0.025
+  },
+  {
+   "name": "range_query",
+   "args": {
+    "promql": "container_memory_working_set_bytes{namespace=\"otel-demo\", pod=\"frontend-665fcd8896-k5qfv\"} / 1024 / 1024",
+    "minutes": 10,
+    "step_seconds": 60
+   },
+   "output": "3 series\nsame on all of them: {beta_kubernetes_io_arch=\"amd64\", beta_kubernetes_io_os=\"linux\", instance=\"oncall-control-plane\", job=\"kubernetes-nodes-cadvisor\", kubernetes_io_arch=\"amd64\", kubernetes_io_hostname=\"oncall-control-plane\", kubernetes_io_os=\"linux\", metrics_path=\"/metrics/cadvisor\", namespace=\"otel-demo\", pod=\"frontend-665fcd8896-k5qfv\"}\n{container=\"frontend\", image=\"ghcr.io/open-telemetry/demo:3.1.0-fro...\", name=\"c8783c140b4673e34ae6540226849b0d1cca7...\"}  min 118  avg 123  max 132.6  last 132.6\n  -10m 118 | -9m 120.2 | -7m 119.8 | -6m 120.7 | -4m 119.9 | -3m 120.7 | -1m 131.8 | -0m 132.6\n{}  min 118.5  avg 123  max 132.3  last 132.1\n  -10m 118.5 | -9m 118.9 | -7m 120.1 | -6m 120 | -4m 120.1 | -3m 121 | -1m 132.3 | -0m 132.1\n{image=\"registry.k8s.io/pause:3.10\", name=\"cecad051e9d5fb66fe686c7197513d6f47ff4...\"}  min 0.2227  avg 0.2227  max 0.2227  last 0.2227\n  -10m 0.2227 | -9m 0.2227 | -7m 0.2227 | -6m 0.2227 | -4m 0.2227 | -3m 0.2227 | -1m 0.2227 | -0m 0.2227",
+   "took_s": 0.026
+  }
+ ],
+ "now": "2026-12-01 12:36 UTC",
+ "runbooks": [
+  "traffic-spike#3",
+  "traffic-spike#1",
+  "traffic-spike#4",
+  "traffic-spike#2"
+ ],
+ "fix_result": {
+  "dry_run": {
+   "ok": true,
+   "dry_run": true,
+   "note": "nothing to run, it needs a person"
+  },
+  "applied": null
+ },
+ "scenario": "homepage_flood",
+ "repeat": 0,
+ "model": "deepseek:deepseek-flash",
+ "alerts": [
+  {
+   "name": "TrafficSpike",
+   "state": "firing",
+   "severity": "page",
+   "labels": {
+    "service_name": "frontend",
+    "span_name": "GET /"
+   },
+   "summary": "GET / on frontend gets 30.05 requests a second, more than 3 times its usual",
+   "description": "",
+   "since": "2026-12-01T12:34:15.038353588Z"
+  }
+ ],
+ "expect": {
+  "service": "load-generator",
+  "also": [
+   "frontend",
+   "frontend-proxy"
+  ],
+  "fault": "traffic_spike"
+ },
+ "proposal": {
+  "root_cause_service": "load-generator",
+  "fault": "traffic_spike",
+  "summary": "The cluster's simulated-user client, load-generator, began a new \"User flooding homepage 100 times\" behaviour around 12:32 UTC. Its own outbound request rate jumped from ~0.5/s to ~8-14/s and the new user_flood_home span appeared, which lifted frontend's GET / from ~0.4/s to 30/s (and frontend-proxy GET from 17/s to 29.9/s) while every other frontend endpoint stayed flat. The frontend itself is not degraded: no errors, no restarts, latency actually lower, low CPU and memory \u2014 so this is a client-side traffic burst, not a struggling service.",
+  "evidence": [
+   "TrafficSpike alert: service_name=frontend, span_name=GET / at 30.05 req/s, more than 3x usual, firing since 12:34:15Z",
+   "Server-span rate now vs 15m ago: frontend GET / 30.05/s vs 7.35/s; frontend-proxy GET 29.87/s vs 15.02/s; all other frontend endpoints (GET /api/cart, /api/recommendations, etc.) unchanged ~1.5-1.9/s \u2014 only the home page is flooded",
+   "load-generator client spans: GET 14/s now vs 0.48/s 15m ago, plus a new span user_flood_home (0.07/s) that did not exist 15m ago",
+   "load-generator logs: 'User flooding homepage 100 times' seen 30 times in the last 40m, ~8 lines/min, i.e. repeated deliberate floods of 100 homepage requests",
+   "frontend health is fine: traces_span_metrics_calls_total with non-UNSET status = 0 for all frontend spans (no error spans), 0 error/warn lines in frontend logs in last 15m",
+   "frontend GET / mean duration 4.0ms now vs 7.05ms 15m ago (faster, not slower); pod CPU 0.19-0.26 cores; container memory 132Mi vs 250Mi limit; 0 restarts, no OOM, no warning events in otel-demo in 30m",
+   "frontend and load-generator deployments: revision 1, rolled out 36m ago, images unchanged \u2014 no code/rollout change explains the burst, only the client's behaviour changed"
+  ],
+  "fix": {
+   "action": "none",
+   "namespace": "otel-demo",
+   "deployment": "load-generator",
+   "replicas": null,
+   "why": "The extra traffic is produced on purpose by the load generator, which started running a 'flood homepage' task (100 requests per iteration) at ~12:32 UTC; frontend is merely receiving it and is coping well (no errors, latency 4ms, 0.19-0.26 CPU cores, 132Mi of 250Mi memory, 0 restarts). Restarting frontend or load-generator would not stop the flood (a restarted load-generator would resume the same task), and scaling frontend would only spread traffic that the single pod already handles comfortably. A person should stop or reconfigure the flood task in load-generator \u2014 i.e., whoever owns the load-test/load-generator configuration should remove or rate-limit the 'user_flood_home' behaviour (or scale its user count back down) \u2014 and confirm whether this homepage flood was intentional before leaving it running."
+  },
+  "confidence": 0.82
+ },
+ "outcome": "approved",
+ "score": {
+  "service_ok": true,
+  "fault_ok": true,
+  "correct": true,
+  "fix_on_root_cause": false
+ },
+ "seconds_to_proposal": 36.87,
+ "recorded_at": "2026-12-01T12:36:40+00:00"
+}

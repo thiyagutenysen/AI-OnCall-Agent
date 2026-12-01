@@ -71,6 +71,51 @@ Three things keep it honest:
 
 The whole eval runs on GitHub's runners (`.github/workflows/eval.yml`), split over as many machines as you like, each with its own kind cluster and the whole demo on it. It's started by hand, because it calls a real LLM.
 
+## Results
+
+The last full run, on GitHub's runners on 1 December 2026, with `deepseek-flash`: all 14 scenarios, 3 investigations each. The numbers are in `results/deepseek-flash.json`, all 42 investigations are in `cassettes/`, and CI replays them on every push.
+
+| | |
+|---|---|
+| root cause right (service and kind of fault) | 93% (39/42) |
+| right service | 100% (42/42) |
+| right kind of fault | 93% (39/42) |
+| faults that fired an alert | 14/14 |
+| fault to alert, p50 | 150s |
+| alert to proposal, p50 / p95 | 109s / 243s |
+| cost per incident | $0.016 |
+| llm calls / tool calls per incident | 16.2 / 46.2 |
+| fixes proposed / passed the dry run | 5 / 5 |
+
+In the eval an approved fix only goes as far as the API server's dry run.
+
+| scenario | what fired | the agent said | right | alert to proposal, p50 |
+|---|---|---|---|---|
+| payment_failure | HighErrorRate on checkout, payment | payment/errors x3 | 3/3 | 109s |
+| payment_unreachable | HighErrorRate on checkout | checkout/unreachable x2, checkout/errors | 2/3 | 182s |
+| cart_failure | OperationFailing on cart | cart/unreachable x2, cart/errors | 3/3 | 189s |
+| cart_not_ready | PodNotReady on cart | cart/not_ready x3 | 3/3 | 124s |
+| ad_failure | HighErrorRate on ad | ad/errors x3 | 3/3 | 122s |
+| ad_high_cpu | HighCpu on ad | ad/high_cpu x3 | 3/3 | 47s |
+| ad_manual_gc | LatencyJump on ad | ad/latency x3 | 3/3 | 47s |
+| recommendation_cache_leak | LatencyJump on recommendation; PodRestarting on recommendation | recommendation/memory_leak x2, recommendation/crash_loop | 3/3 | 145s |
+| catalog_failure | HighErrorRate on product-catalog | product-catalog/errors x3 | 3/3 | 109s |
+| catalog_lock_contention | HighLatency on recommendation; LatencyJump on frontend, frontend-proxy, product-catalog, recommendation | product-catalog/latency x3 | 3/3 | 94s |
+| email_memory_leak | ContainerMemoryHigh on email; PodRestarting on email | email/memory_leak x3 | 3/3 | 68s |
+| kafka_slow_consumer | KafkaConsumerLagHigh on fraud-detection | fraud-detection/latency x2, fraud-detection/queue_lag | 1/3 | 243s |
+| homepage_flood | TrafficSpike on frontend | load-generator/traffic_spike x3 | 3/3 | 41s |
+| intl_shipping_slow | HighLatency on checkout | shipping/latency x3 | 3/3 | 90s |
+
+What I learned from it:
+
+- **It took four full runs, and each of the first three found something wrong in my setup, not in the agent.** In the first one two rules went off on a calm cluster. ad and fraud-detection, both java, sat at 85 to 95% of their memory limit, and flagd's EventStream, a stream every flag client keeps open, ends with an error status every 10 minutes and whenever the flags change. In 6 of the 12 scenarios that ran, those were the only alerts the agent got. It often said so ("The OperationFailing alert is not a real incident"), but a proposal has to name a root cause. Those cases are promtool tests in `deploy/alert-tests.yaml` now.
+- **The second run broke things when the cluster was about 12 minutes old.** TrafficSpike and LatencyJump compare with 15 to 25 minutes ago, which was the install, so the frontend's normal traffic looked like a spike. In 6 of the 14 scenarios that was the only alert. The agent noticed again ("a cold-start artifact, not a real change in traffic"). Now the eval waits till the demo is 30 minutes old.
+- **Four faults never happened in the first two runs.** checkout and product-catalog are Go, and their flagd provider answered from a cache that never saw the eval's flag changes, so now they ask flagd every time (`FLAGD_CACHE=disabled`). And `productCatalogFailure` answers from a targeting rule that said "off" on both sides, so changing its default did nothing. The snapshot of the cluster's numbers that every scenario keeps is what showed it: minutes after the flags, checkout had no errors, the Kafka lag was 0 and product-catalog's p95 was 37ms.
+- **One slow order in a quiet service.** One of the load generator's 9 people lives in Canada, so with the shipping slowdown on, an order every few minutes takes 10 seconds. checkout gets about 2 orders a minute, and over a 2 minute window one slow order fires HighLatency for under a minute, if at all. The third run waited 15 minutes and never got the alert, with checkout's p95 at 13 seconds. Over 5 minutes it fires, and in the last run all three answers followed it from checkout down to shipping.
+- **The last run's misses are the kind of fault, never the service.** Twice the agent called the Kafka scenario latency, because fraud-detection reads every message slowly, where I expect queue_lag, what that does to the topic. Once it called payment_unreachable errors, while its own summary says checkout's calls to payment fail "instantly (~0.07ms) without reaching payment". I left the expected answers as they were.
+- **The blindfold hides flag names, not what DeepSeek knows.** The OpenTelemetry Demo is public and the model knows its flags: from "Warning: [hidden] '[hidden]' is activated, overloading queue now" in checkout's logs it wrote "the kafkaQueueProblems feature flag". It also sees flagd-ui write a new flag file when the incident starts, and that's fair, a config change at the start of an incident is the first thing to look for. So these scores are on a system the model has read about, your own cluster will be harder.
+- The four full runs cost $2.71 in DeepSeek together, the last one $0.66 for 42 investigations. GitHub's runners are free for a public repo.
+
 ## How to Use Guide
 
 0. You need Docker with about 8 GB of memory for it, [kind](https://kind.sigs.k8s.io/), kubectl, helm, Python 3.11+, and a DeepSeek API key (or another model, see below).

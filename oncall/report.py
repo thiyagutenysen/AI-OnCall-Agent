@@ -11,6 +11,10 @@ def money(value: float | None) -> str:
     return "-" if value is None else f"${value:.4f}"
 
 
+def number(value: float | None) -> str:
+    return "-" if value is None else f"{value:.1f}"
+
+
 def seconds(value: float | None) -> str:
     return "-" if value is None else f"{value:.0f}s"
 
@@ -138,7 +142,7 @@ def eval_markdown(results: dict) -> str:
     summary = results["summary"]
     right = f"{share(summary['accuracy'])} ({summary['correct']}/{summary['runs']})"
     took = f"{seconds(summary['seconds_p50'])} / {seconds(summary['seconds_p95'])}"
-    calls = f"{summary['llm_calls_mean']} / {summary['tool_calls_mean']}"
+    calls = f"{number(summary['llm_calls_mean'])} / {number(summary['tool_calls_mean'])}"
     fixed = f"{summary['fixes_proposed']} / {summary['fixes_dry_run_ok']}"
     rows = [
         ("root cause right (service and kind of fault)", right),
@@ -171,7 +175,7 @@ def eval_markdown(results: dict) -> str:
         faults = expect["fault"] if isinstance(expect["fault"], list) else [expect["fault"]]
         lines.append(
             f"| {record['scenario']} | {record['flag']}={record['variant']}"
-            f" | {expect['service']}/{'|'.join(faults)}"
+            f" | {expect['service']}/{', '.join(faults)}"
             f" | {seconds(record.get('detect_seconds')) if record.get('alerts') else 'no alert'}"
             f" | {answers(runs) or '-'} | {right}/{len(runs)}"
             f" | {seconds(sorted(took)[len(took) // 2] if took else None)}"

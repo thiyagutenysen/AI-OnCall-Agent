@@ -1,0 +1,1667 @@
+{
+ "llm_calls": [
+  {
+   "request_hash": "abb3913df84ed8b6",
+   "took_s": 1.724,
+   "message": {
+    "type": "ai",
+    "data": {
+     "content": "I'll start from the alerts and check the email pods, deployments, and memory metrics.",
+     "additional_kwargs": {
+      "refusal": null,
+      "reasoning_content": ""
+     },
+     "response_metadata": {
+      "token_usage": {
+       "completion_tokens": 203,
+       "prompt_tokens": 4097,
+       "total_tokens": 4300,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 0,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 3200,
+        "image_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_cache_hit_tokens": 3200,
+       "prompt_cache_miss_tokens": 897
+      },
+      "model_provider": "deepseek",
+      "model_name": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "id": "b866ee77-7783-4a77-97d2-9c1c4e503f49",
+      "finish_reason": "tool_calls",
+      "logprobs": null,
+      "normalized_finish_reason": "tool_call"
+     },
+     "type": "ai",
+     "name": null,
+     "id": "lc_run--01a2319b-a98e-7783-bd8d-206d796f943f-0",
+     "tool_calls": [
+      {
+       "name": "list_pods",
+       "args": {
+        "namespace": "otel-demo",
+        "label_selector": "app.kubernetes.io/name=email"
+       },
+       "id": "call_00_ET_Z9DTzUhqmeIsTqOgUwZW8350",
+       "type": "tool_call"
+      },
+      {
+       "name": "list_deployments",
+       "args": {
+        "namespace": "otel-demo"
+       },
+       "id": "call_01_ET_QVcpbV6Dv9QXMu4x2RlT6668",
+       "type": "tool_call"
+      },
+      {
+       "name": "range_query",
+       "args": {
+        "promql": "container_memory_working_set_bytes{namespace=\"otel-demo\", pod=~\"email-.*\", container!=\"\"}",
+        "minutes": 45,
+        "step_seconds": 60
+       },
+       "id": "call_02_ET_uVz5GV0mJlwfd8EbEGHj7084",
+       "type": "tool_call"
+      }
+     ],
+     "invalid_tool_calls": [],
+     "usage_metadata": {
+      "input_tokens": 4097,
+      "output_tokens": 203,
+      "total_tokens": 4300,
+      "input_token_details": {
+       "cache_read": 3200
+      },
+      "output_token_details": {
+       "reasoning": 0
+      }
+     }
+    }
+   }
+  },
+  {
+   "request_hash": "fd50d4da9ddfb927",
+   "took_s": 2.672,
+   "message": {
+    "type": "ai",
+    "data": {
+     "content": "Email was OOMKilled 63s ago and the new container is growing fast. Let me get the limit, pod details, and what email is doing.",
+     "additional_kwargs": {
+      "refusal": null,
+      "reasoning_content": "Email container was OOMKilled 63s ago, restarted. Memory went from ~55MB steady to 95.9MB jump at -0m. Actually second series is the new container: 8.5MB \u2192 46.6MB growing fast.\n\nLet's check the limit. And what caused it - maybe a burst of requests (traffic spike) or large emails. Let's look at logs, request rate, trace metrics.\n\nNote: container memory limit. Let me get container_spec_memory_limit_bytes and describe_pod.\n\nAlso cart deployment revision 2 (rolled out 34m ago) \u2014 suspicious but alerts are about email.\n\nLet's check email logs and request rate."
+     },
+     "response_metadata": {
+      "token_usage": {
+       "completion_tokens": 465,
+       "prompt_tokens": 5642,
+       "total_tokens": 6107,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 145,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 4224,
+        "image_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_cache_hit_tokens": 4224,
+       "prompt_cache_miss_tokens": 1418
+      },
+      "model_provider": "deepseek",
+      "model_name": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "id": "071ec13a-230d-40d8-b4da-799e0019c8a6",
+      "finish_reason": "tool_calls",
+      "logprobs": null,
+      "normalized_finish_reason": "tool_call"
+     },
+     "type": "ai",
+     "name": null,
+     "id": "lc_run--01a2319b-b1c2-758c-aba7-72e639bb3855-0",
+     "tool_calls": [
+      {
+       "name": "describe_pod",
+       "args": {
+        "namespace": "otel-demo",
+        "name": "email-765655fdfd-tj9p5"
+       },
+       "id": "call_00_2vqCHs8IwPKPvrzv6zD45199",
+       "type": "tool_call"
+      },
+      {
+       "name": "instant_query",
+       "args": {
+        "promql": "container_spec_memory_limit_bytes{namespace=\"otel-demo\", pod=~\"email-.*\", container=\"email\"}"
+       },
+       "id": "call_01_rC153paMiJEhtfv4v2am6612",
+       "type": "tool_call"
+      },
+      {
+       "name": "pod_logs",
+       "args": {
+        "namespace": "otel-demo",
+        "pod": "email-765655fdfd-tj9p5",
+        "tail_lines": 80
+       },
+       "id": "call_02_7pwYM7A4Gdg4OSMfoocC4270",
+       "type": "tool_call"
+      },
+      {
+       "name": "pod_logs",
+       "args": {
+        "namespace": "otel-demo",
+        "pod": "email-765655fdfd-tj9p5",
+        "previous": true,
+        "tail_lines": 60
+       },
+       "id": "call_03_j2sE0FsZbFQDg4A1t2pe7025",
+       "type": "tool_call"
+      }
+     ],
+     "invalid_tool_calls": [],
+     "usage_metadata": {
+      "input_tokens": 5642,
+      "output_tokens": 465,
+      "total_tokens": 6107,
+      "input_token_details": {
+       "cache_read": 4224
+      },
+      "output_token_details": {
+       "reasoning": 145
+      }
+     }
+    }
+   }
+  },
+  {
+   "request_hash": "96a3c93ad3d5020d",
+   "took_s": 3.796,
+   "message": {
+    "type": "ai",
+    "data": {
+     "content": "The email pod is capped at 100Mi and was OOMKilled. Baseline requests are ~3ms but the last ones rose to 48ms before death. Let me check what calls email and whether the load or payloads changed.",
+     "additional_kwargs": {
+      "refusal": null,
+      "reasoning_content": "Email requests are normal-ish, ~1 per 10-20s. Memory limit 100Mi (104857600). Memory climbed slowly from 44MB to 56MB over 30 min, then jumped to 96MB near the end. Hmm, the memory rise 44\u219256MB early then plateau, then sudden jump to 96MB \u2192 OOMKilled.\n\nThe jump at -0m could be a single big request? The email service in otel-demo renders a template. Maybe a request with a huge payload? Or perhaps the email service is being called with a very large order. Let's check logs of the previous run for slow requests \u2014 the last few requests took 0.0482, 0.0464, 0.0423, 0.0189, 0.0214, 0.0313, 0.0361 \u2014 increasing latency compared to 0.0033 baseline. That could indicate memory pressure / GC.\n\nHmm. But maybe the actual root cause is elsewhere: a service that calls email with big payloads. Who calls email? checkout. Maybe checkout is sending huge order payloads? Let's check trace metrics for email and checkout.\n\nAlso cart deployment was rolled out at 34m \u2014 revision 2. Cart is upstream to checkout. Maybe cart has a bug generating huge carts, making checkout send huge orders to email? Let's check.\n\nLet me look at metrics: traces_span_metrics_calls_total for email and its latency, and check cart.\n\nLet me search metrics."
+     },
+     "response_metadata": {
+      "token_usage": {
+       "completion_tokens": 554,
+       "prompt_tokens": 10083,
+       "total_tokens": 10637,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 322,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 6016,
+        "image_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_cache_hit_tokens": 6016,
+       "prompt_cache_miss_tokens": 4067
+      },
+      "model_provider": "deepseek",
+      "model_name": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "id": "7dd77c31-380b-4227-93ed-bcf4e4b3ceaa",
+      "finish_reason": "tool_calls",
+      "logprobs": null,
+      "normalized_finish_reason": "tool_call"
+     },
+     "type": "ai",
+     "name": null,
+     "id": "lc_run--01a2319b-bc50-738e-90fc-ea4cff1ebcd1-0",
+     "tool_calls": [
+      {
+       "name": "find_metrics",
+       "args": {
+        "search": "span metrics calls"
+       },
+       "id": "call_00_FGye5pNejAAKmOt1kX4e2955",
+       "type": "tool_call"
+      },
+      {
+       "name": "find_metrics",
+       "args": {
+        "search": "memory container"
+       },
+       "id": "call_01_9fgDi63R7okJv12Unwd13237",
+       "type": "tool_call"
+      },
+      {
+       "name": "rollout_history",
+       "args": {
+        "namespace": "otel-demo",
+        "deployment": "cart"
+       },
+       "id": "call_02_3d5wbRktB1sTYw7FUYnV7500",
+       "type": "tool_call"
+      },
+      {
+       "name": "list_events",
+       "args": {
+        "namespace": "otel-demo",
+        "minutes": 40,
+        "warnings_only": false
+       },
+       "id": "call_03_vQ0JlGWt4H2mCYw4PFvu5366",
+       "type": "tool_call"
+      }
+     ],
+     "invalid_tool_calls": [],
+     "usage_metadata": {
+      "input_tokens": 10083,
+      "output_tokens": 554,
+      "total_tokens": 10637,
+      "input_token_details": {
+       "cache_read": 6016
+      },
+      "output_token_details": {
+       "reasoning": 322
+      }
+     }
+    }
+   }
+  },
+  {
+   "request_hash": "ee4647c1085c527a",
+   "took_s": 3.794,
+   "message": {
+    "type": "ai",
+    "data": {
+     "content": "",
+     "additional_kwargs": {
+      "refusal": null,
+      "reasoning_content": "No obvious rollout of email. Email hasn't changed. Memory climbing slowly then a jump. Need to look at who calls email and whether request rate spiked. Email receives /send_order_confirmation from checkout.\n\nLet me query traces_span_metrics_calls_total for email, and checkout. Also check cart logs / cart service, since cart rolled out recently and the load generator drives the flow. But the alert chain only email.\n\nActually, maybe the root cause is a service that calls email with a large payload. Hmm, but the email service in otel-demo: it renders confirmation email and optionally calls... In otel-demo, email service uses \"mock\" and it queries... Actually email service in the demo generates a random \"product catalog\" and calls... hmm. In the newer demo, email service renders html template and depends on... nothing much.\n\nLet's look at metrics: service_name values, and rate of calls to email, latency. Also check whether cart with revision 2 (rolled out at 34m) is sending huge carts: cart rolled out 34m ago, and the memory climb started around the same time? Memory was 44MB at -35m and climbed to 56 at -15m, plateau, then jumped. Hmm.\n\nLet's examine trace metrics."
+     },
+     "response_metadata": {
+      "token_usage": {
+       "completion_tokens": 491,
+       "prompt_tokens": 13114,
+       "total_tokens": 13605,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 268,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 10624,
+        "image_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_cache_hit_tokens": 10624,
+       "prompt_cache_miss_tokens": 2490
+      },
+      "model_provider": "deepseek",
+      "model_name": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "id": "88057eeb-dbe2-4df8-b90b-539e3117b646",
+      "finish_reason": "tool_calls",
+      "logprobs": null,
+      "normalized_finish_reason": "tool_call"
+     },
+     "type": "ai",
+     "name": null,
+     "id": "lc_run--01a2319b-cb52-7727-8286-2f47b6426c70-0",
+     "tool_calls": [
+      {
+       "name": "metric_labels",
+       "args": {
+        "metric": "traces_span_metrics_calls_total",
+        "minutes": 10
+       },
+       "id": "call_00_jrP40QblQPOV8S8sjwrG1841",
+       "type": "tool_call"
+      },
+      {
+       "name": "range_query",
+       "args": {
+        "promql": "sum by (service_name) (rate(traces_span_metrics_calls_total{service_name=~\"email|checkout|cart\"}[2m]))",
+        "minutes": 45,
+        "step_seconds": 60
+       },
+       "id": "call_01_QsbEX2x2aqyz0hlIvwxv6868",
+       "type": "tool_call"
+      },
+      {
+       "name": "pod_logs",
+       "args": {
+        "namespace": "otel-demo",
+        "pod": "cart",
+        "tail_lines": 40
+       },
+       "id": "call_02_XCg26tW53GZXYsepEN8D5848",
+       "type": "tool_call"
+      }
+     ],
+     "invalid_tool_calls": [],
+     "usage_metadata": {
+      "input_tokens": 13114,
+      "output_tokens": 491,
+      "total_tokens": 13605,
+      "input_token_details": {
+       "cache_read": 10624
+      },
+      "output_token_details": {
+       "reasoning": 268
+      }
+     }
+    }
+   }
+  },
+  {
+   "request_hash": "a1172e7ff2fb8b42",
+   "took_s": 4.893,
+   "message": {
+    "type": "ai",
+    "data": {
+     "content": "Email's request rate is flat (0.2/s), so this isn't a traffic spike. Let me see what email does internally and which spans/endpoints are involved.",
+     "additional_kwargs": {
+      "refusal": null,
+      "reasoning_content": "Email request rate is normal (0.2/s steady). No traffic spike. So email memory growing is not caused by traffic. Memory jumped suddenly. That looks like a single large request or memory leak triggering.\n\nBut wait \u2014 who calls email? In otel-demo, checkout calls email /send_order_confirmation. Email service renders template. In the demo's email service (Ruby), it has a memory leak bug? Actually there is a known demo \"email\" service with a memory leak feature flag? Hmm.\n\nLet me look at email's dependencies \u2014 does email call anything? In otel-demo 3.x, email service calls... let me check traces: span_name for email spans.\n\nAlternatively, maybe email's memory issue is a side effect: e.g., email calls a service that returns huge data. But email doesn't call anything typically.\n\nLet me check the email logs at the time of the jump more carefully; email log previous run showed the whole run? The last lines before death showed latency increase to 0.036 but no errors. The memory jump from 55MB to 96MB within ~1 min. Sudden jump = one big request. Possibly a request with huge order payload? Checkout sends order data.\n\nBut hold on \u2014 the task expects a chain: alert service passes on problem from something it calls. But here email OOMKilled with memory limit. Maybe email calls the \"product catalog\"? Actually in otel-demo, email service retrieves product info? Let me check traces for email spans with span_kind client.\n\nLet's look at email log more fully, maybe there's a specific pattern like \"Failed to...\" Let's get more lines from previous run and also current run. Also check email spans by span_name.\n\nAlso check the \"flagd\" feature flags - maybe a flag enables a leak in email? Hmm.\n\nLet me check spans for email: query sum by span_name for service_name=\"email\"."
+     },
+     "response_metadata": {
+      "token_usage": {
+       "completion_tokens": 679,
+       "prompt_tokens": 16592,
+       "total_tokens": 17271,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 400,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 13568,
+        "image_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_cache_hit_tokens": 13568,
+       "prompt_cache_miss_tokens": 3024
+      },
+      "model_provider": "deepseek",
+      "model_name": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "id": "691a7941-dd38-45ba-8cda-049337f62f3b",
+      "finish_reason": "tool_calls",
+      "logprobs": null,
+      "normalized_finish_reason": "tool_call"
+     },
+     "type": "ai",
+     "name": null,
+     "id": "lc_run--01a2319b-da49-7046-a903-8abb47388cea-0",
+     "tool_calls": [
+      {
+       "name": "instant_query",
+       "args": {
+        "promql": "sum by (span_name, span_kind) (rate(traces_span_metrics_calls_total{service_name=\"email\"}[10m]))"
+       },
+       "id": "call_00_MgOQCtOBuSgBLYWjT6H77871",
+       "type": "tool_call"
+      },
+      {
+       "name": "pod_logs",
+       "args": {
+        "namespace": "otel-demo",
+        "pod": "email-765655fdfd-tj9p5",
+        "previous": true,
+        "tail_lines": 400
+       },
+       "id": "call_01_dDUdD5yN9jEseahAQCvw3331",
+       "type": "tool_call"
+      },
+      {
+       "name": "query_logs",
+       "args": {
+        "logql": "{k8s_namespace_name=\"otel-demo\"} | detected_level=~\"error|warn\"",
+        "minutes": 20,
+        "limit": 100
+       },
+       "id": "call_02_pE8VJFp0op2Q4AaVo1dV7593",
+       "type": "tool_call"
+      }
+     ],
+     "invalid_tool_calls": [],
+     "usage_metadata": {
+      "input_tokens": 16592,
+      "output_tokens": 679,
+      "total_tokens": 17271,
+      "input_token_details": {
+       "cache_read": 13568
+      },
+      "output_token_details": {
+       "reasoning": 400
+      }
+     }
+    }
+   }
+  },
+  {
+   "request_hash": "11f7e24bb371e909",
+   "took_s": 7.551,
+   "message": {
+    "type": "ai",
+    "data": {
+     "content": "Checkout logged a failed call to email (EOF \u2014 the OOM kill). Email itself isn't calling anything. Let me watch the new container's memory and check flagd, since otel-demo injects faults via feature flags.",
+     "additional_kwargs": {
+      "refusal": null,
+      "reasoning_content": "Email itself: memory jumps. Note email's requests post to \"send_order_confirmation\" and internal \"sinatra.render_template\". In otel-demo, the email service renders a template with product recommendations \u2014 but does it call product-catalog? No client spans, so no.\n\nSo the memory jump is internal to email (Ruby). A known otel-demo email bug: memory leak in email service (there is a known issue where the email service leaks memory due to `$` template?). Hmm.\n\nBut wait: maybe the leak comes from a data input: the order payload size. Checkout sends order with items. Checkout's cart could have huge number of items if cart roll-out introduced a bug (revision 2 rolled out at 34m). Cart revision 2 might be a bad version that adds items repeatedly? But the log shows normal AddItem and EmptyCart.\n\nAlternatively, maybe the email memory growth is a leak that accumulates per request (each render leaks some memory), and after 37 min reached 100Mi. Let's check the memory pattern more: memory went 44MB\u219256MB over 20m (slow leak ~0.5MB/min), then a jump to 96MB in the last minute. And the new container went 8.5MB\u219246MB in 1 minute! That's very fast \u2014 much faster than the leak. So the new container already used 46MB after 65 seconds. That suggests something else: perhaps email caches something big, or startup memory. Actually the new run also processed a request at 0.1649s which is slow (first-request warmup?).\n\nLet's look at memory over a longer range for both series and see growth rate in the new container over next minute. Also check node memory pressure and the \"Error scraping metrics\" from otelcol - maybe a side effect.\n\nKey question: is email's memory problem intrinsic (leak) or caused by an upstream input (huge payload)? Let's check checkout logs for large order sizes, and check payload sizes. Checkout warns \"failed to send order confirmation ... EOF\" \u2014 that's the OOM kill of email mid-request (78s ago), consistent with email dying.\n\nLet me check the order payloads. Hmm, logs don't show size. Let's check the checkout service logs.\n\nAnother idea: kafka / queue lag? Email consumer? No.\n\nLet me check the runbook for memory leak in email, and search runbooks for \"email\" maybe.\n\nAlso check email's environment / flagd flags. The otel-demo has feature flags; e.g., \"emailMemoryLeak\" flag in flagd! Yes \u2014 in otel-demo, there are feature flags like `emailMemoryLeak`, `paymentFailure`, `cartFailure`, etc. flagd configuration can inject a memory leak in email service. In otel-demo flagd config, there's \"emailMemoryLeak\" flag with variants \"on\"/\"off\" that sets a leak rate. That would be a config change \u2192 fix = none (turn off flag).\n\nSo likely root cause: feature flag enabled causing email memory leak. Let's check flagd config / logs, and check other services' behavior.\n\nLet me check the flagd UI / config: flagd deployment logs may show flag updates. Also check if there's a configmap but we can only read pods/logs. Let's check flagd logs.\n\nAlso check email memory rate: is the leak steady? The new container 8.5\u219246MB in 1 min is a huge rate. Hmm, that suggests the new container starts and then leaks fast. Let me query memory again now to see growth."
+     },
+     "response_metadata": {
+      "token_usage": {
+       "completion_tokens": 1077,
+       "prompt_tokens": 19945,
+       "total_tokens": 21022,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 767,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 17152,
+        "image_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_cache_hit_tokens": 17152,
+       "prompt_cache_miss_tokens": 2793
+      },
+      "model_provider": "deepseek",
+      "model_name": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "id": "3e953992-bc95-4382-875d-2134f5888932",
+      "finish_reason": "tool_calls",
+      "logprobs": null,
+      "normalized_finish_reason": "tool_call"
+     },
+     "type": "ai",
+     "name": null,
+     "id": "lc_run--01a2319b-ee13-758c-9c11-01ba869af503-0",
+     "tool_calls": [
+      {
+       "name": "range_query",
+       "args": {
+        "promql": "container_memory_working_set_bytes{namespace=\"otel-demo\", pod=~\"email-.*\", container=\"email\"}",
+        "minutes": 15,
+        "step_seconds": 30
+       },
+       "id": "call_00_FDz9abeG6N0ZjEkuIzXg6564",
+       "type": "tool_call"
+      },
+      {
+       "name": "pod_logs",
+       "args": {
+        "namespace": "otel-demo",
+        "pod": "flagd",
+        "tail_lines": 60
+       },
+       "id": "call_01_D4lRlQ7gnmimveAr1C0p1743",
+       "type": "tool_call"
+      },
+      {
+       "name": "query_logs",
+       "args": {
+        "logql": "{service_name=\"checkout\"} ",
+        "minutes": 20,
+        "limit": 50
+       },
+       "id": "call_02_ICFtRh0OpCFaPXpwAbmv1019",
+       "type": "tool_call"
+      },
+      {
+       "name": "search_runbooks",
+       "args": {
+        "query": "email memory leak feature flag"
+       },
+       "id": "call_03_xQ0PccHqHjqAp3cg5JXh6478",
+       "type": "tool_call"
+      }
+     ],
+     "invalid_tool_calls": [],
+     "usage_metadata": {
+      "input_tokens": 19945,
+      "output_tokens": 1077,
+      "total_tokens": 21022,
+      "input_token_details": {
+       "cache_read": 17152
+      },
+      "output_token_details": {
+       "reasoning": 767
+      }
+     }
+    }
+   }
+  },
+  {
+   "request_hash": "74270cb42f06df95",
+   "took_s": 6.47,
+   "message": {
+    "type": "ai",
+    "data": {
+     "content": "Strong clue: flagd's flag file changed at 12:33:38, exactly when email's memory went from flat ~55MB to 81\u219296MB. Let me confirm the flag change and check email's flag evaluation.",
+     "additional_kwargs": {
+      "refusal": null,
+      "reasoning_content": "Very interesting: flagd log at 12:33:38 shows `filepath event: etc/flagd/demo.flagd.json CHMOD` and `REMOVE` \u2014 the flag config file changed at 12:33:38, right before the memory jump (memory jumped at -2m i.e., ~12:34). That's a strong clue: someone changed the feature flags around 12:33:38, and email started leaking.\n\nEmail's memory: flat ~55MB until 12:34, then 81MB at 12:34, 96MB at 12:35, OOMKilled at 12:35:30ish. New container: 46MB at 12:35 (started), 59.8MB at 12:36. So the new container is leaking fast too \u2014 ~13MB/min. Leak rate accelerated after flag change.\n\nSo the root cause: a flag in demo.flagd.json enables email memory leak (emailMemoryLeak flag). The DEMO_ flag \"emailMemoryLeak\" with variant \"on\" makes the email service leak memory per request.\n\nBut can I verify which flag changed? flagd logs don't show flag values. Let's check email env vars / config? We can't read configmaps. But email service logs might show flag evaluation. Let's check email logs for flag-related messages. Also check other services for behavior change at 12:33:38 \u2014 e.g., cartFailure, paymentFailure flags. If only email is affected, fine.\n\nAlternatively, the email service also evaluates \"emailMemoryLeak\" flag via flagd. Let's query Loki for logs in the last 30 min mentioning flag or \"leak\".\n\nAlso check email memory growth rate before 12:33: was flat ~55MB, no leak. So leak started at 12:33:38 exactly with the flag file change. That's convincing.\n\nLet me verify: query logs for flagd-ui or email mentioning flags. Also check whether flagd-ui logged a change (PUT request). Query Loki for service_name=\"flagd\".\n\nAlso check the alert_rules for ContainerMemoryHigh to confirm expression.\n\nLet me also double check nothing else changed at 12:33: e.g., other services' error patterns. Query logs for detected_level error per service over time... we saw only 4 distinct messages.\n\nAlso possibility: the flag change was CHMOD/REMOVE \u2014 file removed? Then flagd might have failed to sync and used defaults. Hmm. If the file was REMOVE'd, flagd loses config; but demo.flagd.json is mounted from configmap; REMOVE+CHMOD may be the configmap update symlink swap (Kubernetes configmap update does atomic symlink swap: creates ..data_tmp, renames, resulting in CHMOD/REMOVE events on old path). So indeed a ConfigMap update at 12:33:38 changed flags. Then a second event probably CREATED \u2014 cut off at 20 lines? Let's get more flagd log lines.\n\nLet's search Loki for flagd service logs in the last 30 min and email logs mentioning \"flag\"."
+     },
+     "response_metadata": {
+      "token_usage": {
+       "completion_tokens": 950,
+       "prompt_tokens": 22735,
+       "total_tokens": 23685,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 661,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 20992,
+        "image_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_cache_hit_tokens": 20992,
+       "prompt_cache_miss_tokens": 1743
+      },
+      "model_provider": "deepseek",
+      "model_name": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "id": "9082193d-9b3b-4e88-ae2b-31631779d9c5",
+      "finish_reason": "tool_calls",
+      "logprobs": null,
+      "normalized_finish_reason": "tool_call"
+     },
+     "type": "ai",
+     "name": null,
+     "id": "lc_run--01a2319c-0c6d-75db-8882-7547a32e45aa-0",
+     "tool_calls": [
+      {
+       "name": "query_logs",
+       "args": {
+        "logql": "{service_name=\"flagd\"}",
+        "minutes": 30,
+        "limit": 100
+       },
+       "id": "call_00_V0nU1NZZSqYeqHUjiH857959",
+       "type": "tool_call"
+      },
+      {
+       "name": "query_logs",
+       "args": {
+        "logql": "{service_name=\"email\"} |= \"flag\"",
+        "minutes": 45,
+        "limit": 50
+       },
+       "id": "call_01_PaPGyn8JLNnFVVRSEnLF5051",
+       "type": "tool_call"
+      },
+      {
+       "name": "alert_rules",
+       "args": {
+        "name_contains": "Memory"
+       },
+       "id": "call_02_36v95Kh6DX1ip4mH956a9460",
+       "type": "tool_call"
+      },
+      {
+       "name": "instant_query",
+       "args": {
+        "promql": "container_oom_events_total{namespace=\"otel-demo\"} or container_memory_events_max_total{namespace=\"otel-demo\", pod=~\"email-.*\"}"
+       },
+       "id": "call_03_SCFl5dn2DRFTUwjCUhF74023",
+       "type": "tool_call"
+      }
+     ],
+     "invalid_tool_calls": [],
+     "usage_metadata": {
+      "input_tokens": 22735,
+      "output_tokens": 950,
+      "total_tokens": 23685,
+      "input_token_details": {
+       "cache_read": 20992
+      },
+      "output_token_details": {
+       "reasoning": 661
+      }
+     }
+    }
+   }
+  },
+  {
+   "request_hash": "ab50d6cdccb9e7ff",
+   "took_s": 7.593,
+   "message": {
+    "type": "ai",
+    "data": {
+     "content": "flagd logs aren't in Loki but its pod log showed the file change. Let me get the full flagd log, the flagd-ui container, and check whether other services broke at the same moment.",
+     "additional_kwargs": {
+      "refusal": null,
+      "reasoning_content": "flagd logs not in Loki (only pod logs). Let's get more flagd pod logs to see the CREATED event after CHMOD/REMOVE, which would confirm the flag file was rewritten with new content at 12:33:38.\n\nAlso need to know whether the flag change is what causes email's leak. The email service in otel-demo evaluates flags at startup? Actually in otel-demo, the email service checks flags per request? Let me think about the otel-demo source: email service (Ruby) has `emailMemoryLeak` flag? Hmm, checking memory: in otel-demo there's `src/email/...`. I recall feature flags in demo.flagd.json include: `productCatalogFailure`, `recommendationCache`, `recommendationServiceCacheFailure`, `adServiceFailure`, `adServiceHighCpu`, `cartServiceFailure`, `paymentServiceFailure`, `paymentServiceUnreachable`, `emailServiceFailure`... Actually there's \"emailMemoryLeak\" in the otel-demo: yes, I believe flag `emailMemoryLeak` exists with values \"on\"/\"off\" for fraction of leak. In the demo, email service reads env var / flag to decide leak.\n\nEither way, the flag change at 12:33:38 coincides. But could the flag change be something else and email leak be unrelated? The timing is very tight: leak begins at ~12:33-12:34, flag file changed 12:33:38.\n\nAlso the \"cart\" revision 2 rollout at 34m ago (12:02?) \u2014 that's the initial deploy time, not relevant.\n\nWait, actually let me reconsider: deployment age 37m, cart revision 2 at 34m. The pod ages ~37m. So the chaos started ~12:33-12:34.\n\nLet me also check other services for anomalies started 12:33 \u2014 e.g., cartFailure flag would cause cart errors. Checkout logs show normal. Check errors per service in traces over time, and status_code error.\n\nLet me check: sum by service_name rate of traces with status_code STATUS_CODE_ERROR over 45m.\n\nAlso check email's current memory again \u2014 is it still climbing? If it climbs to 100Mi again in a few minutes, a restart is only a stopgap; the real fix is to revert the flag / config change, which needs a person (action: none). Per runbook: \"a leak: rollout_restart frees the memory for a while, a person has to fix the code. Propose the restart only if the service is about to fall over, and say it's a stopgap.\"\n\nHmm, but here the leak is caused by a feature flag config change \u2014 that's a config change person must do (turn flag off). The fix should be \"none\" with why: revert flag in demo.flagd.json.\n\nActually, wait. Let me consider whether the configmap/flag change was legitimate (a chaos experiment by someone) and whether email restarted would fix. The leak is per-request and fast (13MB/min) so restart gives only ~4 min. So restart is not the fix. Root cause: flag change enabled email memory leak.\n\nBut can I confirm the flag content? Perhaps flagd-ui has an API; we can't call. Let's check the flagd pod's second container logs (flagd-ui), maybe it shows a user changed the flag. Also check events for configmap? Let's list events with object_name flagd... events for configmaps not typical.\n\nLet's get full flagd logs (all lines, maybe >60) and the flagd-ui container logs.\n\nAlso check email service code behavior: maybe email service evaluates the flag and logs. Query Loki for email logs with \"leak\" or across last 45 minutes all email messages distinct."
+     },
+     "response_metadata": {
+      "token_usage": {
+       "completion_tokens": 1210,
+       "prompt_tokens": 24752,
+       "total_tokens": 25962,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 809,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 23680,
+        "image_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_cache_hit_tokens": 23680,
+       "prompt_cache_miss_tokens": 1072
+      },
+      "model_provider": "deepseek",
+      "model_name": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "id": "ca96c843-ef29-438f-b9c3-79dc8682159d",
+      "finish_reason": "tool_calls",
+      "logprobs": null,
+      "normalized_finish_reason": "tool_call"
+     },
+     "type": "ai",
+     "name": null,
+     "id": "lc_run--01a2319c-25cc-748f-84f0-8cb6fb46a94d-0",
+     "tool_calls": [
+      {
+       "name": "pod_logs",
+       "args": {
+        "namespace": "otel-demo",
+        "pod": "flagd-857cf4d6d6-2dt8v",
+        "container": "flagd",
+        "tail_lines": 200
+       },
+       "id": "call_00_crdtcXfp6S28iFH2kW7O4002",
+       "type": "tool_call"
+      },
+      {
+       "name": "pod_logs",
+       "args": {
+        "namespace": "otel-demo",
+        "pod": "flagd-857cf4d6d6-2dt8v",
+        "container": "flagd-ui",
+        "tail_lines": 80
+       },
+       "id": "call_01_8dv5oZS8HYVdbQWjEREA5001",
+       "type": "tool_call"
+      },
+      {
+       "name": "range_query",
+       "args": {
+        "promql": "sum by (service_name) (rate(traces_span_metrics_calls_total{status_code=\"STATUS_CODE_ERROR\"}[2m]))",
+        "minutes": 45,
+        "step_seconds": 60
+       },
+       "id": "call_02_wOeE2EpChNs28gh8xUPg5854",
+       "type": "tool_call"
+      },
+      {
+       "name": "query_logs",
+       "args": {
+        "logql": "{service_name=\"email\"}",
+        "minutes": 45,
+        "limit": 60
+       },
+       "id": "call_03_wGPl68jaa9StDeksGxUa1429",
+       "type": "tool_call"
+      }
+     ],
+     "invalid_tool_calls": [],
+     "usage_metadata": {
+      "input_tokens": 24752,
+      "output_tokens": 1210,
+      "total_tokens": 25962,
+      "input_token_details": {
+       "cache_read": 23680
+      },
+      "output_token_details": {
+       "reasoning": 809
+      }
+     }
+    }
+   }
+  },
+  {
+   "request_hash": "1d1a630ebfcbeba1",
+   "took_s": 6.9,
+   "message": {
+    "type": "ai",
+    "data": {
+     "content": "flagd-ui received a `POST //api/write` at 12:33:38 and wrote new state \u2014 a flag was changed by someone, and email's memory broke out at that exact moment. Let me confirm the flag content and email's ongoing trajectory.",
+     "additional_kwargs": {
+      "refusal": null,
+      "reasoning_content": "Confirmed: flagd-ui received a POST //api/write at 12:33:38.247 and wrote new state to file; flagd picked it up (CHMOD/REMOVE). That's a human/person (or tool) flipping a flag through the flagd UI at 12:33:38 \u2014 exactly when email's memory went from flat 55MB to 81/96MB and OOMKilled ~90 seconds later.\n\nThe email service evaluates feature flags (otel-demo email has `emailMemoryLeak` flag). Let me try to verify the flag value change. Can I read the flagd config through metrics? Maybe flagd exposes metrics on flags? Let's find metrics like \"flagd_flag\" or evaluation metrics. Hmm.\n\nMaybe the frontend/load-generator evaluates flags. Is there a metric with flag labels? Let's search find_metrics \"flag\".\n\nAlso, could the POST /api/write be unrelated (e.g., someone changing a different flag)? The correlation with timing and email memory is key. Also check whether other services have anomalies: no, error rates are zero everywhere except checkout (one error caused by email EOF). So only email affected \u2192 the flag change was email-specific, e.g., emailMemoryLeak.\n\nLet's try to confirm through logs: does the email service log flag state at startup or per-request? Email logs in Loki only show \"Order confirmation email sent\" info. The pod logs show no flag info.\n\nMaybe flagd exposes an OFREP API but no tool to call. Let's check metrics for flagd: find_metrics \"flagd\".\n\nAlso, importantly: is there a possibility the memory growth is not from the flag but from a request payload? The new container at 12:35:54 started and 59.8MB by 12:36:30 \u2014 after only ~10 requests? That's ~13MB/min with 12 rpm \u2192 >1MB per request. With a leak rate per request, plausible.\n\nLet me check email memory now (a bit later) and evidence of continued growth.\n\nLet's also verify email service env for flag config? Can't read env directly except describe_pod doesn't show env. Hmm.\n\nSearch metrics for flagd.\n\nAlso, decide the fix. The root cause service: email (the service where the problem starts - it's the one leaking). Fault: memory_leak. Fix: none \u2014 because the fix requires a person to turn off the memory-leak flag in flagd (or revert the flag config). Restart is only a stopgap since the leak resumed immediately after restart (46MB\u219260MB in 1 min).\n\nPer runbook: \"a leak: rollout_restart frees the memory for a while, a person has to fix the code. Propose the restart only if the service is about to fall over\". Is email about to fall over? It restarted 1 min ago and is at 60MB/100MB growing ~13MB/min \u2192 will OOM again in ~3 min. It's crash-looping essentially. But restart doesn't fix. The correct fix: revert the flag (config change) \u2192 action none.\n\nGiven the choice list, I'd propose \"none\" with why explaining: turn off email memory-leak flag via flagd UI / revert demo.flagd.json, because a restart only buys minutes.\n\nLet me do a couple more confirmations: flagd metrics for flag values, and email memory's current trajectory."
+     },
+     "response_metadata": {
+      "token_usage": {
+       "completion_tokens": 951,
+       "prompt_tokens": 28356,
+       "total_tokens": 29307,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 723,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 25856,
+        "image_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_cache_hit_tokens": 25856,
+       "prompt_cache_miss_tokens": 2500
+      },
+      "model_provider": "deepseek",
+      "model_name": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "id": "2434a7bb-cf6e-430f-8892-c18eb0954c14",
+      "finish_reason": "tool_calls",
+      "logprobs": null,
+      "normalized_finish_reason": "tool_call"
+     },
+     "type": "ai",
+     "name": null,
+     "id": "lc_run--01a2319c-4392-7123-9892-bb30d3593742-0",
+     "tool_calls": [
+      {
+       "name": "find_metrics",
+       "args": {
+        "search": "flag"
+       },
+       "id": "call_00_umVzofbaO0USuxyHr3Nu6488",
+       "type": "tool_call"
+      },
+      {
+       "name": "range_query",
+       "args": {
+        "promql": "container_memory_working_set_bytes{namespace=\"otel-demo\", pod=~\"email-.*\", container=\"email\"}",
+        "minutes": 5,
+        "step_seconds": 15
+       },
+       "id": "call_01_QxTO2Em0QPhEgP9Nsuip2605",
+       "type": "tool_call"
+      },
+      {
+       "name": "search_runbooks",
+       "args": {
+        "query": "flagd feature flag change revert"
+       },
+       "id": "call_02_DOfwEb6tEgjzvWiY32Ll5843",
+       "type": "tool_call"
+      },
+      {
+       "name": "firing_alerts",
+       "args": {},
+       "id": "call_03_KtQhs9x0wyrx0bNDLCpd4710",
+       "type": "tool_call"
+      }
+     ],
+     "invalid_tool_calls": [],
+     "usage_metadata": {
+      "input_tokens": 28356,
+      "output_tokens": 951,
+      "total_tokens": 29307,
+      "input_token_details": {
+       "cache_read": 25856
+      },
+      "output_token_details": {
+       "reasoning": 723
+      }
+     }
+    }
+   }
+  },
+  {
+   "request_hash": "3cea489903caca9f",
+   "took_s": 5.014,
+   "message": {
+    "type": "ai",
+    "data": {
+     "content": "Let me check flagd's own evaluation metrics to see which flag key is active, and look for runbook guidance on the email leak flag.",
+     "additional_kwargs": {
+      "refusal": null,
+      "reasoning_content": "The old (dead) series jumped: 55MB flat until -3m (12:33), then 63MB, 81MB, 96MB at 12:35. New container: 8.5MB \u2192 46.6MB \u2192 59.8MB.\n\nThe leak rate in the new container: started 12:35:54, at 12:36:30 59.8MB. That's fast. So even with a restart it will hit 100Mi within minutes.\n\nWait \u2014 but the new container's memory jump from 8.5 to 46.6 in one step also might just be Ruby warm-up + first request render. Then 46.6\u219259.8 = 13.2MB in ~1min. If leak is per-request with 12 req/min \u2192 ~1.1MB/request. Plausible for the demo's emailMemoryLeak flag which leaks memory based on a leak multiplier.\n\nLet me look at the flagd hidden metrics: `[hidden]_evaluation_success_total`? The metric names are redacted: probably `flagd_flag_evaluation_success_total`. Let's query metric_labels on the hidden metric to see flag labels \u2014 maybe flag_key label reveals which flag is on. Let's try instant_query on \"{__name__=~\\\"hidden.*\\\"}\".\n\nActually the metric names start with \"[hidden]\" literally? Weird. Let's try label_values on metric \"[hidden]_evaluation_requests_total\" for label \"flag_key\" or \"key\".\n\nTry: instant_query on the hidden metric to see labels.\n\nAlso check whether the demo flag \"emailMemoryLeak\" is documented in a runbook. Search runbooks \"emailMemoryLeak\".\n\nLet me also verify no other explanation: maybe email's memory issue is caused by the number of items in orders (cart revision 2 recently rolled out at 12:02 \u2014 pod age 37m). Cart v2 maybe returns carts with many items, causing big email payloads. But cart log looks normal, and the fault started at 12:33 not 12:02. Let me sanity check cart payload item counts in traces? Not easily.\n\nLet me query the flagd metrics labels."
+     },
+     "response_metadata": {
+      "token_usage": {
+       "completion_tokens": 649,
+       "prompt_tokens": 30615,
+       "total_tokens": 31264,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 465,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 29184,
+        "image_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_cache_hit_tokens": 29184,
+       "prompt_cache_miss_tokens": 1431
+      },
+      "model_provider": "deepseek",
+      "model_name": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "id": "dd7b23a3-09db-4745-b15a-e85fed5a5554",
+      "finish_reason": "tool_calls",
+      "logprobs": null,
+      "normalized_finish_reason": "tool_call"
+     },
+     "type": "ai",
+     "name": null,
+     "id": "lc_run--01a2319c-5f3e-7047-9a53-70b6b9f72497-0",
+     "tool_calls": [
+      {
+       "name": "instant_query",
+       "args": {
+        "promql": "sum by (flag_key, key, variant, service_name) (rate({__name__=~\".*evaluation_success_total\"}[5m]))"
+       },
+       "id": "call_00_fePpTmQgHvxPwhJ3BOHw8209",
+       "type": "tool_call"
+      },
+      {
+       "name": "metric_labels",
+       "args": {
+        "metric": "_evaluation_success_total",
+        "minutes": 15
+       },
+       "id": "call_01_A9JmYUnclehwGBqIb0c39385",
+       "type": "tool_call"
+      },
+      {
+       "name": "search_runbooks",
+       "args": {
+        "query": "emailMemoryLeak memory leak email service"
+       },
+       "id": "call_02_uoNqdD4MkuyBQaRLliCE1929",
+       "type": "tool_call"
+      }
+     ],
+     "invalid_tool_calls": [],
+     "usage_metadata": {
+      "input_tokens": 30615,
+      "output_tokens": 649,
+      "total_tokens": 31264,
+      "input_token_details": {
+       "cache_read": 29184
+      },
+      "output_token_details": {
+       "reasoning": 465
+      }
+     }
+    }
+   }
+  },
+  {
+   "request_hash": "3f5b264db4cec3ec",
+   "took_s": 5.499,
+   "message": {
+    "type": "ai",
+    "data": {
+     "content": "Let me confirm email is the only container in trouble and check for any other change at 12:33.",
+     "additional_kwargs": {
+      "refusal": null,
+      "reasoning_content": "The flag evaluation metric only from cart \u2014 not helpful.\n\nLet me consider: could the flag change be something else, like `emailServiceFailure`? No, email isn't erroring; it's leaking memory. The demo has a flag \"emailMemoryLeak\". That's the most likely. But I should be careful: a flag write at 12:33:38 affected some service, and email's memory spiked immediately. Also maybe the flag was `loadGenerator` traffic? But email request rate is flat.\n\nAnother check: does the flag change affect cart only? cart's memory? Let's check memory of all containers to see if anything else spiked around 12:33. Query top memory ratio by pod over range.\n\nAlso, can I read the flagd config file content via... no. But the flagd-ui has state; not accessible.\n\nI could verify by checking pod logs for the email service for anything about \"leak\". Nothing.\n\nAlternatively check whether email memory leak relates to request payload: checkout sends order confirmation with cart items. If the flag changed cart behavior (e.g., cartFailure off, or \"cartServiceFailure\"), no.\n\nLet me check memory ratio across all pods to see the only anomaly is email, and check email's own restart count trend. Also \u2014 the previous run before 12:33 was flat at 55MB; that's baseline for Ruby email. So the leak is new.\n\nAdditional evidence for a flag-driven leak: the demo's email service reads flag `emailMemoryLeak` per request and if enabled, allocates memory in a loop (in otel-demo, the code computes a leak amount based on flag variant). Also known from demo: \"emailMemoryLeak\" flag with variants \"on\"/\"off\" and default \"off\". Someone set it to \"on\" via flagd-ui at 12:33:38.\n\nLet me double-check that the flag file change wasn't a redeploy of configmap by another deploy at 12:33. Events at 12:33? list_events 40m showed newest 50, mostly 34m (12:02). Let's query events in the last 8 minutes to see anything at 12:33-12:36 (e.g., configmap update events don't appear typically).\n\nLet me also confirm memory for all pods top ratios to ensure email is the only one near limit."
+     },
+     "response_metadata": {
+      "token_usage": {
+       "completion_tokens": 761,
+       "prompt_tokens": 31785,
+       "total_tokens": 32546,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 495,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 31232,
+        "image_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_cache_hit_tokens": 31232,
+       "prompt_cache_miss_tokens": 553
+      },
+      "model_provider": "deepseek",
+      "model_name": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "id": "ce29e5db-189b-43dc-a449-f12e0c2e5fc2",
+      "finish_reason": "tool_calls",
+      "logprobs": null,
+      "normalized_finish_reason": "tool_call"
+     },
+     "type": "ai",
+     "name": null,
+     "id": "lc_run--01a2319c-74ac-750f-a9c7-9612d399041e-0",
+     "tool_calls": [
+      {
+       "name": "instant_query",
+       "args": {
+        "promql": "topk(8, max by (pod, container) (container_memory_working_set_bytes{namespace=\"otel-demo\", container!=\"\", container!=\"POD\"}) / max by (pod, container) (container_spec_memory_limit_bytes{namespace=\"otel-demo\", container!=\"\", container!=\"POD\"} > 0))"
+       },
+       "id": "call_00_iQI4o7hVamSNBszRFINF3522",
+       "type": "tool_call"
+      },
+      {
+       "name": "list_events",
+       "args": {
+        "namespace": "otel-demo",
+        "minutes": 8,
+        "warnings_only": false
+       },
+       "id": "call_01_TpNUQEannO6RKIKZRhYD7377",
+       "type": "tool_call"
+      },
+      {
+       "name": "log_metric_query",
+       "args": {
+        "logql": "sum by (service_name) (count_over_time({k8s_namespace_name=\"otel-demo\"} | detected_level=~\"error|warn\" [15m]))"
+       },
+       "id": "call_02_LAyL0tqr4145FskZcIgO0427",
+       "type": "tool_call"
+      }
+     ],
+     "invalid_tool_calls": [],
+     "usage_metadata": {
+      "input_tokens": 31785,
+      "output_tokens": 761,
+      "total_tokens": 32546,
+      "input_token_details": {
+       "cache_read": 31232
+      },
+      "output_token_details": {
+       "reasoning": 495
+      }
+     }
+    }
+   }
+  },
+  {
+   "request_hash": "6d740cf9a307cf1b",
+   "took_s": 5.374,
+   "message": {
+    "type": "ai",
+    "data": {
+     "content": "Let me make one last attempt to confirm the flag key name, then submit.",
+     "additional_kwargs": {
+      "refusal": null,
+      "reasoning_content": "Confirmed: only email near limit. No other deployments restarted/rolled out at 12:33 \u2014 the only change at 12:33:38 was the flagd-ui POST /api/write.\n\nNow, is the leak rate enough to OOM again? New container at 60MB and rising. Let me check memory once more (a few minutes later) to show it crossing 90% again \u2014 but I already know it's at 91.55% per the alert (that's for the new container: 95.99MB was the old; the alert says 91.55% \u2014 with limit 100Mi (104857600), 91.55% = 96MB, that's the old series. Hmm, the old series at 96MB is dead. The alert at 12:35:45 saw 91.55% = 95.98MB \u2014 the old container's last value. Now the new container is at 59.8MB.\n\nAnyway. Let me get one final memory reading to see the leak continues, confirming restart is not a durable fix.\n\nActually I already have that: new container 8.5MB \u2192 46.6 \u2192 59.8MB in ~40s. Good enough.\n\nRoot cause determination: What is the \"root cause service\"? The problem starts in email \u2014 it's the service that leaks memory. The trigger is a feature-flag config change.\n\nFault: memory_leak.\n\nFix: none \u2014 because a restart won't help; the leak is driven by the emailMemoryLeak flag that someone just turned on in flagd via the UI at 12:33:38. Person should set the flag back to off (or revert demo.flagd.json) \u2014 that's a config change.\n\nBut wait \u2014 should I propose rollout_restart as a stopgap since email is about to fall over again? The guidance says: \"Propose the restart only if the service is about to fall over\". Email already OOMKilled once; at current rate it will OOM again within minutes, which breaks checkout order confirmations. But a restart only buys a couple of minutes and would make the alert repeat. Given the flag clearly needs reverting, \"none\" with clear instruction is the right call. The strong evidence of exact config change means a person can fix in seconds.\n\nHmm, but if the on-call engineer can't easily do it... The proposal options: none with why telling what a person should do. I'll go with none.\n\nLet me do one last check to solidify: verify the flag key name if possible. Maybe the load-generator or frontend evaluates flags and logs flag changes. Search Loki logs for \"emailMemoryLeak\".\n\nAlso, maybe check checkout log around 12:33 for anything. Search Loki for \"leak\" across namespace."
+     },
+     "response_metadata": {
+      "token_usage": {
+       "completion_tokens": 780,
+       "prompt_tokens": 32959,
+       "total_tokens": 33739,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 588,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 32512,
+        "image_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_cache_hit_tokens": 32512,
+       "prompt_cache_miss_tokens": 447
+      },
+      "model_provider": "deepseek",
+      "model_name": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "id": "e1027bba-ed9c-40eb-a0b0-5ff719ffdbbd",
+      "finish_reason": "tool_calls",
+      "logprobs": null,
+      "normalized_finish_reason": "tool_call"
+     },
+     "type": "ai",
+     "name": null,
+     "id": "lc_run--01a2319c-8aa4-7385-94da-56cfd0ac89ad-0",
+     "tool_calls": [
+      {
+       "name": "query_logs",
+       "args": {
+        "logql": "{k8s_namespace_name=\"otel-demo\"} |= \"leak\"",
+        "minutes": 30,
+        "limit": 50
+       },
+       "id": "call_00_tnqXGVlYNGa66BLrz4Qi6409",
+       "type": "tool_call"
+      },
+      {
+       "name": "query_logs",
+       "args": {
+        "logql": "{k8s_namespace_name=\"otel-demo\"} | detected_level=~\"error|warn\" != \"otelcol-contrib\"",
+        "minutes": 10,
+        "limit": 50
+       },
+       "id": "call_01_zm4ZtiMZCzzVXNbh2nap6988",
+       "type": "tool_call"
+      }
+     ],
+     "invalid_tool_calls": [],
+     "usage_metadata": {
+      "input_tokens": 32959,
+      "output_tokens": 780,
+      "total_tokens": 33739,
+      "input_token_details": {
+       "cache_read": 32512
+      },
+      "output_token_details": {
+       "reasoning": 588
+      }
+     }
+    }
+   }
+  },
+  {
+   "request_hash": "6012f6caa055c414",
+   "took_s": 10.943,
+   "message": {
+    "type": "ai",
+    "data": {
+     "content": "I have enough evidence. Submitting the proposal.",
+     "additional_kwargs": {
+      "refusal": null,
+      "reasoning_content": "Enough. Submit proposal with root cause email, memory_leak, fix none.\n\nEvidence:\n1. Alerts: ContainerMemoryHigh email pod 91.55% of 100Mi limit; PodRestarting 1 restart.\n2. describe_pod: last state terminated OOMKilled exit 137; requests/limits memory=100Mi (104857600 bytes).\n3. range_query working set: old container flat ~55MB for 30 min until 12:33, then 63MB\u219281MB\u219296MB in ~2 min \u2192 OOMKilled; new container started 12:35:54 went 8.5MB \u2192 46.6MB \u2192 59.8MB within ~40s, so leak continues after restart.\n4. Email request rate flat ~0.2 req/s (0.05185/s server spans for POST /send_order_confirmation) \u2014 not a traffic spike, no client spans so no dependency to blame.\n5. flagd logs: 12:33:38.248 filepath event on demo.flagd.json CHMOD/REMOVE; flagd-ui logs: 12:33:38.240 GET //api/read, 12:33:38.247 POST //api/write, \"Wrote new state to file\" \u2014 someone changed flags via flagd UI at 12:33:38, exactly when email's memory broke out of its 30-minute flat baseline.\n6. topk memory ratio: email 91.6% is the only container near its limit (next 79%); no other deployment rolled out at that time (events only email restart); error/warn logs only checkout's one EOF from the OOM kill.\n7. Email request latency rose from ~3ms baseline to 32-48ms in the last requests before the kill (memory pressure/GC), consistent with a growing heap.\n\nFix: none \u2014 turn the email leak flag back off in flagd UI / revert demo.flagd.json to previous state (config change by a person). Restart is a ~3 min stopgap since new pod already refilled to 60% of limit.\n\nConfidence ~0.75-0.8. The exact flag key wasn't verified; I'll phrase as the flag that enables email's memory leak (emailMemoryLeak in demo.flagd.json), noting it should be confirmed via flagd-ui read.\n\nRoot cause service: email."
+     },
+     "response_metadata": {
+      "token_usage": {
+       "completion_tokens": 1721,
+       "prompt_tokens": 33892,
+       "total_tokens": 35613,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 507,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 33664,
+        "image_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_cache_hit_tokens": 33664,
+       "prompt_cache_miss_tokens": 228
+      },
+      "model_provider": "deepseek",
+      "model_name": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "id": "e8d8ecb9-14ed-4c83-9a03-a8ac55503b51",
+      "finish_reason": "tool_calls",
+      "logprobs": null,
+      "normalized_finish_reason": "tool_call"
+     },
+     "type": "ai",
+     "name": null,
+     "id": "lc_run--01a2319c-a08c-7334-a9c6-00fa44fd50eb-0",
+     "tool_calls": [
+      {
+       "name": "submit_proposal",
+       "args": {
+        "root_cause_service": "email",
+        "fault": "memory_leak",
+        "summary": "The email service's heap started growing without bound at 12:33:38 \u2014 exactly when someone wrote a new flag state through flagd-ui (`POST //api/write` \u2192 \"Wrote new state to file\"). Its working set sat flat at ~55MB for the previous 30 minutes, then went 55MB \u2192 63MB \u2192 81MB \u2192 96MB in about two minutes and the kernel OOMKilled the container (exit 137) at 12:35:30, mid-request, which is also why checkout logged \"failed POST to email service: ... EOF\". Email's request rate is unchanged (~0.2 req/s) and it makes no outbound calls, so this is not load or a downstream dependency: a feature flag now turns on a memory leak in the email code. The restart did not fix it \u2014 the fresh container went from 8.5MB to 60MB within ~40 seconds and will hit the 100Mi limit again in minutes.",
+        "evidence": [
+         "Alerts firing: ContainerMemoryHigh email/email-765655fdfd-tj9p5 at 91.55% of limit (since 12:35:45) and PodRestarting email 1 restart in 10m (since 12:36:00)",
+         "describe_pod email-765655fdfd-tj9p5: last state 'terminated: OOMKilled exit 137' 66s ago, restarts 1, requests/limits memory=100Mi; container_spec_memory_limit_bytes = 104857600",
+         "range_query container_memory_working_set_bytes pod=~email-.*: dead container flat 55.2MB from 12:21 to 12:33, then 63.3MB, 81.3MB, 96.0MB and OOMKill; new container 8.5MB at start -> 46.6MB -> 59.8MB within ~40s (leak continues after restart)",
+         "Email traffic is flat, not a spike: 0.0519 req/s server spans 'POST /send_order_confirmation', total email span rate ~0.2/s steady across the whole 45m window",
+         "Email has no client spans at all (only SINATRA.render_template, send_email, POST /send_order_confirmation), so no downstream service can be blamed; its logs contain only 'Order confirmation email sent' with no errors",
+         "flagd-ui container log: 12:33:38.247 'POST //api/write' -> 12:33:38.248 'Wrote new state to file'; flagd container log: 12:33:38.248 'filepath event: etc/flagd/demo.flagd.json CHMOD / REMOVE' \u2014 a flag config write at the exact minute the leak began",
+         "topk memory-usage/limit: email 0.9155 is the only container near its limit (next highest accounting 0.792, kafka 0.770); events in the last 8m are only email's container start, i.e. no other deployment rolled out at 12:33",
+         "Logs (detected_level error/warn, last 10-20m): only checkout 'failed to send order confirmation: failed POST to email service: Post http://email:8080/send_order_confirmation: EOF' (the OOM kill) and unrelated otelcol-contrib scrape errors",
+         "Email request latency degraded before the kill: baseline ~0.003s for POST /send_order_confirmation, last requests 0.0189, 0.0214, 0.0313, 0.0361, 0.0423, 0.0464, 0.0482s \u2014 consistent with heap pressure/GC, and 0.1649s on the first request after restart"
+        ],
+        "fix": {
+         "action": "none",
+         "namespace": "otel-demo",
+         "deployment": "email",
+         "why": "This is a flag-driven memory leak, not a broken pod, so a rollout_restart is only a ~2-3 minute stopgap (the new pod went 8.5MB -> 60MB in 40s and would OOM again). A person needs to undo the config change: open flagd-ui (or the demo.flagd.json config behind it) and compare the current state with the previous one using GET //api/read \u2014 a flag that enables the email memory leak was written at 12:33:38 (in the otel-demo this is the email memory-leak flag, e.g. emailMemoryLeak). Set it back to 'off'/its previous variant, or revert demo.flagd.json to the revision used before 12:33:38, and confirm the new state is written to the file. Once the flag is off, memory will stop growing; the pod can either be restarted afterwards to free the leaked memory immediately, or it will recover on its own restart. Escalate to whoever changed the flag via flagd-ui at 12:33:38 to find out whether the change was intentional."
+        },
+        "confidence": 0.78
+       },
+       "id": "call_00_gczmbew2ngL2cMP2WifR8290",
+       "type": "tool_call"
+      }
+     ],
+     "invalid_tool_calls": [],
+     "usage_metadata": {
+      "input_tokens": 33892,
+      "output_tokens": 1721,
+      "total_tokens": 35613,
+      "input_token_details": {
+       "cache_read": 33664
+      },
+      "output_token_details": {
+       "reasoning": 507
+      }
+     }
+    }
+   }
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "range_query",
+   "args": {
+    "promql": "container_memory_working_set_bytes{namespace=\"otel-demo\", pod=~\"email-.*\", container!=\"\"}",
+    "minutes": 45,
+    "step_seconds": 60
+   },
+   "output": "2 series\nsame on all of them: container_memory_working_set_bytes{beta_kubernetes_io_arch=\"amd64\", beta_kubernetes_io_os=\"linux\", container=\"email\", image=\"ghcr.io/open-telemetry/demo:3.1.0-email\", instance=\"oncall-control-plane\", job=\"kubernetes-nodes-cadvisor\", kubernetes_io_arch=\"amd64\", kubernetes_io_hostname=\"oncall-control-plane\", kubernetes_io_os=\"linux\", metrics_path=\"/metrics/cadvisor\", namespace=\"otel-demo\", pod=\"email-765655fdfd-tj9p5\"}\n{name=\"59ffe130e0700de0742da90dbfc56265a64e5...\"}  min 44871680  avg 5.638e+07  max 95997952  last 95997952\n  -35m 44871680 | -30m 49451008 | -25m 53895168 | -20m 55775232 | -15m 56004608 | -10m 55652352 | -5m 55115776 | -0m 95997952\n{name=\"9709729a3b4f869e0dd2ac7d03269993da3a7...\"}  min 8572928  avg 27592704  max 46612480  last 46612480\n  -1m 8572928 | -0m 46612480",
+   "took_s": 0.015
+  },
+  {
+   "name": "list_pods",
+   "args": {
+    "namespace": "otel-demo",
+    "label_selector": "app.kubernetes.io/name=email"
+   },
+   "output": "1 pods in otel-demo\nNAME                    READY  STATUS   RESTARTS  AGE  NODE                  LAST TERMINATION\nemail-765655fdfd-tj9p5  1/1    Running  1         37m  oncall-control-plane  email: OOMKilled exit 137 63s ago",
+   "took_s": 0.324
+  },
+  {
+   "name": "list_deployments",
+   "args": {
+    "namespace": "otel-demo"
+   },
+   "output": "28 deployments in otel-demo\nNAME             READY  UP-TO-DATE  AVAILABLE  AGE  REVISION  LAST ROLLOUT  IMAGES\naccounting       1/1    1           1          37m  1         37m           demo:3.1.0-accounting\nad               1/1    1           1          37m  1         37m           demo:3.1.0-ad\nagent            1/1    1           1          37m  1         37m           demo:3.1.0-agent\nastronomy-db     1/1    1           1          37m  1         37m           postgres:18.4\ncart             1/1    1           1          37m  2         34m           demo:3.1.0-cart\nchatbot          1/1    1           1          37m  1         37m           demo:3.1.0-chatbot\ncheckout         1/1    1           1          37m  1         37m           demo:3.1.0-checkout\ncurrency         1/1    1           1          37m  1         37m           demo:3.1.0-currency\nemail            1/1    1           1          37m  1         37m           demo:3.1.0-email\nflagd            1/1    1           1          37m  1         37m           flagd:v0.16.0, demo:3.1.0-flagd-ui\nfraud-detection  1/1    1           1          37m  1         37m           demo:3.1.0-fraud-detection\nfrontend         1/1    1           1          37m  1         37m           demo:3.1.0-frontend\nfrontend-proxy   1/1    1           1          37m  1         37m           demo:3.1.0-frontend-proxy\ngrafana          1/1    1           1          37m  1         37m           k8s-sidecar:2.11.2, k8s-sidecar:2.11.2, k8s-sidecar:2.11.2, grafana:13.2.2-distroless\nimage-provider   1/1    1           1          37m  1         37m           demo:3.1.0-image-provider\njaeger           1/1    1           1          37m  1         37m           jaeger:2.20.0\nkafka            1/1    1           1          37m  1         37m           demo:3.1.0-kafka\nload-generator   1/1    1           1          37m  1         37m           demo:3.1.0-load-generator\nmcp              1/1    1           1          37m  1         37m           demo:3.1.0-mcp\nopamp-server     1/1    1           1          37m  1         37m           demo:3.1.0-opamp-server\npayment          1/1    1           1          37m  1         37m           demo:3.1.0-payment\nproduct-catalog  1/1    1           1          37m  1         37m           demo:3.1.0-product-catalog\nprometheus       1/1    1           1          37m  1         37m           prometheus:v3.14.0\nquote            1/1    1           1          37m  1         37m           demo:3.1.0-quote\nrecommendation   1/1    1           1          37m  1         37m           demo:3.1.0-recommendation\nshipping         1/1    1           1          37m  1         37m           demo:3.1.0-shipping\ntelemetry-docs   1/1    1           1          37m  1         37m           demo:3.1.0-telemetry-docs\nvalkey-cart      1/1    1           1          37m  1         37m           valkey:9.0.4-alpine3.23",
+   "took_s": 0.374
+  },
+  {
+   "name": "instant_query",
+   "args": {
+    "promql": "container_spec_memory_limit_bytes{namespace=\"otel-demo\", pod=~\"email-.*\", container=\"email\"}"
+   },
+   "output": "1 series\n104857600  container_spec_memory_limit_bytes{beta_kubernetes_io_arch=\"amd64\", beta_kubernetes_io_os=\"linux\", container=\"email\", image=\"ghcr.io/open-telemetry/demo:3.1.0-email\", instance=\"oncall-control-plane\", job=\"kubernetes-nodes-cadvisor\", kubernetes_io_arch=\"amd64\", kubernetes_io_hostname=\"oncall-control-plane\", kubernetes_io_os=\"linux\", metrics_path=\"/metrics/cadvisor\", name=\"9709729a3b4f869e0dd2ac7d03269993da3a7...\", namespace=\"otel-demo\", pod=\"email-765655fdfd-tj9p5\"}",
+   "took_s": 0.016
+  },
+  {
+   "name": "pod_logs",
+   "args": {
+    "namespace": "otel-demo",
+    "pod": "email-765655fdfd-tj9p5",
+    "tail_lines": 80
+   },
+   "output": "last 31 lines of email-765655fdfd-tj9p5/email\n/usr/local/bundle/gems/bundler-2.6.7/lib/bundler/rubygems_ext.rb:64: warning: already initialized constant Gem::Platform::JAVA\n/usr/local/lib/ruby/4.0.0/rubygems/platform.rb:279: warning: previous definition of JAVA was here\n/usr/local/bundle/gems/bundler-2.6.7/lib/bundler/rubygems_ext.rb:65: warning: already initialized constant Gem::Platform::MSWIN\n/usr/local/lib/ruby/4.0.0/rubygems/platform.rb:280: warning: previous definition of MSWIN was here\n/usr/local/bundle/gems/bundler-2.6.7/lib/bundler/rubygems_ext.rb:66: warning: already initialized constant Gem::Platform::MSWIN64\n/usr/local/lib/ruby/4.0.0/rubygems/platform.rb:281: warning: previous definition of MSWIN64 was here\n/usr/local/bundle/gems/bundler-2.6.7/lib/bundler/rubygems_ext.rb:67: warning: already initialized constant Gem::Platform::MINGW\n/usr/local/lib/ruby/4.0.0/rubygems/platform.rb:282: warning: previous definition of MINGW was here\n/usr/local/bundle/gems/bundler-2.6.7/lib/bundler/rubygems_ext.rb:68: warning: already initialized constant Gem::Platform::X64_MINGW\n/usr/local/lib/ruby/4.0.0/rubygems/platform.rb:284: warning: previous definition of X64_MINGW was here\n/usr/local/bundle/gems/bundler-2.6.7/lib/bundler/rubygems_ext.rb:70: warning: already initialized constant Gem::Platform::UNIVERSAL_MINGW\n/usr/local/lib/ruby/4.0.0/rubygems/platform.rb:285: warning: previous definition of UNIVERSAL_MINGW was here\n/usr/local/bundle/gems/bundler-2.6.7/lib/bundler/rubygems_ext.rb:71: warning: already initialized constant Gem::Platform::WINDOWS\n/usr/local/lib/ruby/4.0.0/rubygems/platform.rb:286: warning: previous definition of WINDOWS was here\n/usr/local/bundle/gems/bundler-2.6.7/lib/bundler/rubygems_ext.rb:72: warning: already initialized constant Gem::Platform::X64_LINUX\n/usr/local/lib/ruby/4.0.0/rubygems/platform.rb:287: warning: previous definition of X64_LINUX was here\n/usr/local/bundle/gems/bundler-2.6.7/lib/bundler/rubygems_ext.rb:73: warning: already initialized constant Gem::Platform::X64_LINUX_MUSL\n/usr/local/lib/ruby/4.0.0/rubygems/platform.rb:288: warning: previous definition of X64_LINUX_MUSL was here\n== Sinatra (v4.2.1) has taken the stage on 8080 for production with backup from Puma\nI, [2026-12-01T12:35:54.729550 #1] INFO -- : Instrumentation: OpenTelemetry::Instrumentation::Sinatra was successfully installed with the following options {install_rack: true}\nPuma starting in single mode...\n* Puma version: 8.0.2 (\"Into the Arena\")\n* Ruby version: ruby 4.0.5 (2026-05-20 revision 64336ffd0e) +PRISM [x86_64-linux-musl]\n* Min threads: 0\n* Max threads: 5\n* Environment: production\n* PID: 1\n* Listening on http://0.0.0.0:8080\nUse Ctrl-C to stop\nOrder confirmation email sent for order e67246db-ed83-11f1-9e3f-c2dd771347f3\n10.244.0.18 - - [01/Dec/2026:12:36:59 +0000] \"POST /send_order_confirmation HTTP/1.1\" 200 - 0.1649",
+   "took_s": 0.018
+  },
+  {
+   "name": "describe_pod",
+   "args": {
+    "namespace": "otel-demo",
+    "name": "email-765655fdfd-tj9p5"
+   },
+   "output": "pod email-765655fdfd-tj9p5 in otel-demo\nstatus: Running  phase: Running  node: oncall-control-plane  started: 37m ago\nconditions: PodReadyToStartContainers=True, Initialized=True, Ready=True, ContainersReady=True, PodScheduled=True\ncontainer email\n  image: demo:3.1.0-email\n  ready: True  restarts: 1\n  state: running, started 65s ago\n  last state: terminated: OOMKilled exit 137, 66s ago\n  requests: memory=100Mi  limits: memory=100Mi\nevents:\nLAST SEEN  TYPE    REASON     OBJECT                      COUNT  MESSAGE\n65s        Normal  Started    pod/email-765655fdfd-tj9p5  2      Container started\n66s        Normal  Created    pod/email-765655fdfd-tj9p5  2      Container created\n66s        Normal  Pulled     pod/email-765655fdfd-tj9p5  1      Container image \"ghcr.io/open-telemetry/demo:3.1.0-email\" already present on machine and can be accessed by the pod\n35m        Normal  Pulled     pod/email-765655fdfd-tj9p5  1      Successfully pulled image \"ghcr.io/open-telemetry/demo:3.1.0-email\" in 9.006s (2m30.083s including waiting). Image size: 103773021 bytes.\n37m        Normal  Pulling    pod/email-765655fdfd-tj9p5  1      Pulling image \"ghcr.io/open-telemetry/demo:3.1.0-email\"\n37m        Normal  Scheduled  pod/email-765655fdfd-tj9p5  1      Successfully assigned otel-demo/email-765655fdfd-tj9p5 to oncall-control-plane",
+   "took_s": 0.022
+  },
+  {
+   "name": "pod_logs",
+   "args": {
+    "namespace": "otel-demo",
+    "pod": "email-765655fdfd-tj9p5",
+    "previous": true,
+    "tail_lines": 60
+   },
+   "output": "last 60 lines of email-765655fdfd-tj9p5/email (previous run)\nOrder confirmation email sent for order 8717533f-ed82-11f1-9e3f-c2dd771347f3\n10.244.0.18 - - [01/Dec/2026:12:27:09 +0000] \"POST /send_order_confirmation HTTP/1.1\" 200 - 0.0032\nOrder confirmation email sent for order 877944e7-ed82-11f1-9e3f-c2dd771347f3\n10.244.0.18 - - [01/Dec/2026:12:27:09 +0000] \"POST /send_order_confirmation HTTP/1.1\" 200 - 0.0035\nOrder confirmation email sent for order 8b460953-ed82-11f1-9e3f-c2dd771347f3\n10.244.0.18 - - [01/Dec/2026:12:27:16 +0000] \"POST /send_order_confirmation HTTP/1.1\" 200 - 0.0032\nOrder confirmation email sent for order 9cb2869f-ed82-11f1-9e3f-c2dd771347f3\n10.244.0.18 - - [01/Dec/2026:12:27:45 +0000] \"POST /send_order_confirmation HTTP/1.1\" 200 - 0.0038\nOrder confirmation email sent for order aa9333be-ed82-11f1-9e3f-c2dd771347f3\n10.244.0.18 - - [01/Dec/2026:12:28:08 +0000] \"POST /send_order_confirmation HTTP/1.1\" 200 - 0.0039\nOrder confirmation email sent for order aed6a77d-ed82-11f1-9e3f-c2dd771347f3\n10.244.0.18 - - [01/Dec/2026:12:28:16 +0000] \"POST /send_order_confirmation HTTP/1.1\" 200 - 0.0060\nOrder confirmation email sent for order c34e8106-ed82-11f1-9e3f-c2dd771347f3\n10.244.0.18 - - [01/Dec/2026:12:28:50 +0000] \"POST /send_order_confirmation HTTP/1.1\" 200 - 0.0033\nOrder confirmation email sent for order c98ad2ab-ed82-11f1-9e3f-c2dd771347f3\n10.244.0.18 - - [01/Dec/2026:12:29:00 +0000] \"POST /send_order_confirmation HTTP/1.1\" 200 - 0.0032\nOrder confirmation email sent for order c9c46971-ed82-11f1-9e3f-c2dd771347f3\n10.244.0.18 - - [01/Dec/2026:12:29:01 +0000] \"POST /send_order_confirmation HTTP/1.1\" 200 - 0.0037\nOrder confirmation email sent for order cf23b627-ed82-11f1-9e3f-c2dd771347f3\n10.244.0.18 - - [01/Dec/2026:12:29:10 +0000] \"POST /send_order_confirmation HTTP/1.1\" 200 - 0.0033\n10.244.0.18 - - [01/Dec/2026:12:29:15 +0000] \"POST /send_order_confirmation HTTP/1.1\" 200 - 0.0034\nOrder confirmation email sent for order d25c0b0f-ed82-11f1-9e3f-c2dd771347f3\nOrder confirmation email sent for order d7d88120-ed82-11f1-9e3f-c2dd771347f3\n10.244.0.18 - - [01/Dec/2026:12:29:24 +0000] \"POST /send_order_confirmation HTTP/1.1\" 200 - 0.0055\nOrder confirmation email sent for order dc77bcd1-ed82-11f1-9e3f-c2dd771347f3\n10.244.0.18 - - [01/Dec/2026:12:29:32 +0000] \"POST /send_order_confirmation HTTP/1.1\" 200 - 0.0042\nOrder confirmation email sent for order e65fcb51-ed82-11f1-9e3f-c2dd771347f3\n10.244.0.18 - - [01/Dec/2026:12:29:49 +0000] \"POST /send_order_confirmation HTTP/1.1\" 200 - 0.0054\nOrder confirmation email sent for order ebdfbd85-ed82-11f1-9e3f-c2dd771347f3\n10.244.0.18 - - [01/Dec/2026:12:29:58 +0000] \"POST /send_order_confirmation HTTP/1.1\" 200 - 0.0033\nOrder confirmation email sent for order f5e90930-ed82-11f1-9e3f-c2dd771347f3\n10.244.0.18 - - [01/Dec/2026:12:30:15 +0000] \"POST /send_order_confirmation HTTP/1.1\" 200 - 0.0078\nOrder confirmation email sent for order fe0b661f-ed82-11f1-9e3f-c2dd771347f3\n10.244.0.18 - - [01/Dec/2026:12:30:28 +0000] \"POST /send_order_confirmation HTTP/1.1\" 200 - 0.0036\nOrder confirmation email sent for order 1535d861-ed83-11f1-9e3f-c2dd771347f3\n10.244.0.18 - - [01/Dec/2026:12:31:07 +0000] \"POST /send_order_confirmation HTTP/1.1\" 200 - 0.0032\nOrder confirmation email sent for order 24cdcd20-ed83-11f1-9e3f-c2dd771347f3\n10.244.0.18 - - [01/Dec/2026:12:31:33 +0000] \"POST /send_order_confirmation HTTP/1.1\" 200 - 0.0031\nOrder confirmation email sent for order 36989414-ed83-11f1-9e3f-c2dd771347f3\n10.244.0.18 - - [01/Dec/2026:12:32:03 +0000] \"POST /send_order_confirmation HTTP/1.1\" 200 - 0.0033\nOrder confirmation email sent for order 3f0b9fa6-ed83-11f1-9e3f-c2dd771347f3\n10.244.0.18 - - [01/Dec/2026:12:32:17 +0000] \"POST /send_order_confirmation HTTP/1.1\" 200 - 0.0033\nOrder confirmation email sent for order 6684783e-ed83-11f1-9e3f-c2dd771347f3\n10.244.0.18 - - [01/Dec/2026:12:33:24 +0000] \"POST /send_order_confirmation HTTP/1.1\" 200 - 0.0033\nOrder confirmation email sent for order 6e899d70-ed83-11f1-9e3f-c2dd771347f3\n10.244.0.18 - - [01/Dec/2026:12:33:37 +0000] \"POST /send_order_confirmation HTTP/1.1\" 200 - 0.0032\nOrder confirmation email sent for order 79df49a9-ed83-11f1-9e3f-c2dd771347f3\n10.244.0.18 - - [01/Dec/2026:12:33:56 +0000] \"POST /send_order_confirmation HTTP/1.1\" 200 - 0.0482\nOrder confirmation email sent for order 894a91a9-ed83-11f1-9e3f-c2dd771347f3\n10.244.0.18 - - [01/Dec/2026:12:34:22 +0000] \"POST /send_order_confirmation HTTP/1.1\" 200 - 0.0464\nOrder confirmation email sent for order 8fba6cc8-ed83-11f1-9e3f-c2dd771347f3\n10.244.0.18 - - [01/Dec/2026:12:34:33 +0000] \"POST /send_order_confirmation HTTP/1.1\" 200 - 0.0423\nOrder confirmation email sent for order 930beb11-ed83-11f1-9e3f-c2dd771347f3\n10.244.0.18 - - [01/Dec/2026:12:34:38 +0000] \"POST /send_order_confirmation HTTP/1.1\" 200 - 0.0189\nOrder confirmation email sent for order a852ca7e-ed83-11f1-9e3f-c2dd771347f3\n10.244.0.18 - - [01/Dec/2026:12:35:14 +0000] \"POST /send_order_confirmation HTTP/1.1\" 200 - 0.0214\nOrder confirmation email sent for order ad247120-ed83-11f1-9e3f-c2dd771347f3\n10.244.0.18 - - [01/Dec/2026:12:35:22 +0000] \"POST /send_order_confirmation HTTP/1.1\" 200 - 0.0313\nOrder confirmation email sent for order b94672d1-ed83-11f1-9e3f-c2dd771347f3\n10.244.0.18 - - [01/Dec/2026:12:35:43 +0000] \"POST /send_order_confirmation HTTP/1.1\" 200 - 0.0361",
+   "took_s": 0.027
+  },
+  {
+   "name": "find_metrics",
+   "args": {
+    "search": "memory container"
+   },
+   "output": "27 metrics match 'memory container'\ncontainer_memory_cache (gauge): Number of bytes of page cache memory.\ncontainer_memory_events_high_total (counter): Cumulative count of memory.high throttle events for the container\ncontainer_memory_events_max_total (counter): Cumulative count of memory.max limit hit events for the container\ncontainer_memory_failcnt (counter): Number of memory usage hits limits\ncontainer_memory_failures_total (counter): Cumulative count of memory allocation failures.\ncontainer_memory_file_dirty_bytes (gauge): Number of bytes of file cache that has been modified but not yet written back to disk.\ncontainer_memory_file_writeback_bytes (gauge): Number of bytes of file cache that is currently being written back to disk.\ncontainer_memory_kernel_usage (gauge): Size of kernel memory allocated in bytes.\ncontainer_memory_mapped_file (gauge): Size of memory mapped files in bytes.\ncontainer_memory_max_usage_bytes (gauge): Maximum memory usage recorded in bytes\ncontainer_memory_pgscan_total (counter): Cumulative number of pages scanned by the page reclaim algorithm.\ncontainer_memory_pgsteal_total (counter): Cumulative number of pages reclaimed by the page reclaim algorithm.\ncontainer_memory_rss (gauge): Size of RSS in bytes.\ncontainer_memory_swap (gauge): Container swap usage in bytes.\ncontainer_memory_total_active_file_bytes (gauge): Current total active file in bytes.\ncontainer_memory_total_inactive_file_bytes (gauge): Current total inactive file in bytes.\ncontainer_memory_usage_bytes (gauge): Current memory usage in bytes, including all memory regardless of when it was accessed\ncontainer_memory_working_set_bytes (gauge): Current working set in bytes.\ncontainer_memory_workingset_refault_anon_total (counter): Cumulative number of refaults of previously evicted anonymous pages.\ncontainer_memory_workingset_refault_file_total (counter): Cumulative number of refaults of previously evicted file pages.\ncontainer_pressure_memory_stalled_seconds_total (counter): Total time duration no tasks in the container could make progress due to memory congestion.\ncontainer_pressure_memory_waiting_seconds_total (counter): Total time duration tasks in the container have waited due to memory congestion.\ncontainer_spec_memory_limit_bytes (gauge): Memory limit for the container.\ncontainer_spec_memory_reservation_limit_bytes (gauge): Memory reservation limit for the container.\ncontainer_spec_memory_swap_limit_bytes (gauge): Memory swap limit for the container.\nk8s_container_memory_limit_bytes\nk8s_container_memory_request_bytes",
+   "took_s": 0.039
+  },
+  {
+   "name": "find_metrics",
+   "args": {
+    "search": "span metrics calls"
+   },
+   "output": "1 metrics match 'span metrics calls'\ntraces_span_metrics_calls_total",
+   "took_s": 0.04
+  },
+  {
+   "name": "rollout_history",
+   "args": {
+    "namespace": "otel-demo",
+    "deployment": "cart"
+   },
+   "output": "rollout history of cart in otel-demo\nREVISION     CREATED  PODS  IMAGES           CHANGE CAUSE\n2 (current)  34m      1/1   demo:3.1.0-cart  -\n1            37m      0/0   demo:3.1.0-cart  -",
+   "took_s": 0.043
+  },
+  {
+   "name": "list_events",
+   "args": {
+    "namespace": "otel-demo",
+    "minutes": 40,
+    "warnings_only": false
+   },
+   "output": "261 events in otel-demo in the last 40m, newest 50 shown\nLAST SEEN  TYPE     REASON             OBJECT                                COUNT  MESSAGE\n69s        Normal   Started            pod/email-765655fdfd-tj9p5            2      Container started\n70s        Normal   Created            pod/email-765655fdfd-tj9p5            2      Container created\n70s        Normal   Pulled             pod/email-765655fdfd-tj9p5            1      Container image \"ghcr.io/open-telemetry/demo:3.1.0-email\" already present on machine and can be accessed by the pod\n34m        Normal   Killing            pod/cart-6dcf59db89-8nkpp             1      Stopping container cart\n34m        Normal   SuccessfulDelete   replicaset/cart-6dcf59db89            1      Deleted pod: cart-6dcf59db89-8nkpp\n34m        Warning  Unhealthy          pod/cart-78b65d6ccb-6sfkh             1      Readiness probe failed: timeout: failed to connect service \"10.244.0.35:8080\" within 1s: context deadline exceeded\n34m        Normal   ScalingReplicaSet  deployment/cart                       1      Scaled down replica set cart-6dcf59db89 from 1 to 0\n34m        Normal   Pulled             pod/cart-78b65d6ccb-6sfkh             1      Container image \"ghcr.io/open-telemetry/demo:3.1.0-cart\" already present on machine and can be accessed by the pod\n34m        Normal   Created            pod/cart-78b65d6ccb-6sfkh             1      Container created\n34m        Normal   Started            pod/cart-78b65d6ccb-6sfkh             1      Container started\n34m        Normal   Scheduled          pod/cart-78b65d6ccb-6sfkh             1      Successfully assigned otel-demo/cart-78b65d6ccb-6sfkh to oncall-control-plane\n34m        Normal   Pulling            pod/cart-78b65d6ccb-6sfkh             1      Pulling image \"busybox:latest\"\n34m        Normal   Pulled             pod/cart-78b65d6ccb-6sfkh             1      Successfully pulled image \"busybox:latest\" in 279ms (279ms including waiting). Image size: 2236767 bytes.\n34m        Normal   Created            pod/cart-78b65d6ccb-6sfkh             1      Container created\n34m        Normal   Started            pod/cart-78b65d6ccb-6sfkh             1      Container started\n34m        Normal   SuccessfulCreate   replicaset/cart-78b65d6ccb            1      Created pod: cart-78b65d6ccb-6sfkh\n34m        Normal   ScalingReplicaSet  deployment/cart                       1      Scaled up replica set cart-78b65d6ccb from 0 to 1\n34m        Normal   Pulled             pod/shipping-6cd458879-gwdnf          1      Successfully pulled image \"ghcr.io/open-telemetry/demo:3.1.0-shipping\" in 1.209s (1.209s including waiting). Image size: 18357444 bytes.\n34m        Normal   Created            pod/shipping-6cd458879-gwdnf          1      Container created\n34m        Normal   Started            pod/shipping-6cd458879-gwdnf          1      Container started\n34m        Normal   Pulling            pod/shipping-6cd458879-gwdnf          1      Pulling image \"ghcr.io/open-telemetry/demo:3.1.0-shipping\"\n34m        Normal   Pulled             pod/flagd-857cf4d6d6-2dt8v            1      Successfully pulled image \"ghcr.io/open-telemetry/demo:3.1.0-flagd-ui\" in 2.132s (12.287s including waiting). Image size: 59002035 bytes.\n34m        Normal   Created            pod/flagd-857cf4d6d6-2dt8v            1      Container created\n34m        Normal   Started            pod/flagd-857cf4d6d6-2dt8v            1      Container started\n34m        Normal   Started            pod/cart-6dcf59db89-8nkpp             1      Container started\n34m        Normal   Pulled             pod/cart-6dcf59db89-8nkpp             1      Successfully pulled image \"ghcr.io/open-telemetry/demo:3.1.0-cart\" in 2.602s (21.477s including waiting). Image size: 61339307 bytes.\n34m        Normal   Created            pod/cart-6dcf59db89-8nkpp             1      Container created\n34m        Normal   Pulled             pod/product-catalog-764bd5546f-5cpc4  1      Successfully pulled image \"ghcr.io/open-telemetry/demo:3.1.0-product-catalog\" in 1.257s (41.947s including waiting). Image size: 14351998 bytes.\n34m        Normal   Created            pod/product-catalog-764bd5546f-5cpc4  1      Container created\n34m        Normal   Started            pod/product-catalog-764bd5546f-5cpc4  1      Container started\n34m        Normal   Pulled             pod/fraud-detection-574c674d44-vqbhn  1      Successfully pulled image \"ghcr.io/open-telemetry/demo:3.1.0-fraud-detection\" in 6.671s (46.71s including waiting). Image size: 159216424 bytes.\n34m        Normal   Created            pod/fraud-detection-574c674d44-vqbhn  1      Container created\n34m        Normal   Started            pod/fraud-detection-574c674d44-vqbhn  1      Container started\n34m        Normal   Pulled             pod/flagd-857cf4d6d6-2dt8v            1      Successfully pulled image \"ghcr.io/open-feature/flagd:v0.16.0\" in 2.332s (2m17.307s including waiting). Image size: 46074624 bytes.\n34m        Normal   Created            pod/flagd-857cf4d6d6-2dt8v            1      Container created\n34m        Normal   Started            pod/flagd-857cf4d6d6-2dt8v            1      Container started\n34m        Normal   Pulling            pod/flagd-857cf4d6d6-2dt8v            1      Pulling image \"ghcr.io/open-telemetry/demo:3.1.0-flagd-ui\"\n34m        Normal   Pulled             pod/checkout-569b84bdf9-fgvgl         1      Successfully pulled image \"ghcr.io/open-telemetry/demo:3.1.0-checkout\" in 1.567s (2m15.977s including waiting). Image size: 14703807 bytes.\n34m        Normal   Created            pod/checkout-569b84bdf9-fgvgl         1      Container created\n34m        Normal   Started            pod/checkout-569b84bdf9-fgvgl         1      Container started\n34m        Normal   Pulled             pod/accounting-66484d64d9-hdk4s       1      Successfully pulled image \"ghcr.io/open-telemetry/demo:3.1.0-accounting\" in 4.814s (2m18.433s including waiting). Image size: 115765262 bytes.\n34m        Normal   Created            pod/accounting-6648\n... (61 more characters cut, narrow the query to see them)",
+   "took_s": 0.044
+  },
+  {
+   "name": "metric_labels",
+   "args": {
+    "metric": "traces_span_metrics_calls_total",
+    "minutes": 10
+   },
+   "output": "traces_span_metrics_calls_total: 195 series in the last 10m\n  cloud_region (1 values): centralus\n  collector_instance_id (1 values): 61af7b54-56f3-4c9f-80de-74cbf478debb\n  host_name (1 values): otel-collector-agent-8f4v5\n  instance (22 values): 084be8c4-160f-4ff4-b152-099459680634, 10385152-8734-4000-9c36-daf62d68d557, 13e79777-64d7-4448-9dd8-bd363d4c36c8, 1bbc6bae-c11d-4ee3-a16a-62bd2a142323, 3784c9a8-6dcf-459b-84ef-efbebdeaf07f, 4c0e75de-2681-4853-a266-7ae89583c1e7, 702a73a9-83e6-4d66-85c8-3ceb5cb69fc6, 747d5746-9008-4699-9632-46c8415de0d4, 868cb3b796309d321fd666b80727bf62, 8a94ffe4-6e15-4dbf-95e2-9d73feccc7d8, 8b3de8d5-f02d-4451-b915-caac55bc2141, ae2bec53-8a8c-4295-8e1e-8c0ac33d0bc5, b589233c-c36c-414e-9ec9-081653b8056a, e3a36a07-1f17-4049-918f-7ac8a629b871, e3fc0083-e2d7-42aa-87c8-1311c25fcfce ...\n  job (22 values): accounting, cart, opentelemetry-demo/ad, opentelemetry-demo/agent, opentelemetry-demo/chatbot, opentelemetry-demo/checkout, opentelemetry-demo/currency, opentelemetry-demo/email, opentelemetry-demo/flagd, opentelemetry-demo/fraud-detection, opentelemetry-demo/frontend, opentelemetry-demo/frontend-proxy, opentelemetry-demo/frontend-web, opentelemetry-demo/image-provider, opentelemetry-demo/load-generator ...\n  k8s_container_name (12 values): ad, agent, chatbot, currency, email, frontend, frontend-proxy, image-provider, load-generator, mcp, payment, recommendation\n  k8s_deployment_name (17 values): ad, agent, chatbot, checkout, currency, email, flagd, fraud-detection, frontend, frontend-proxy, image-provider, load-generator, mcp, payment, product-catalog ...\n  k8s_namespace_name (1 values): otel-demo\n  k8s_node_name (1 values): oncall-control-plane\n  k8s_pod_name (17 values): ad-5865b74fd6-4rrfn, agent-644bcbccb-8b2g8, chatbot-5b4df75677-h6lxb, checkout-569b84bdf9-fgvgl, currency-7498f8bc56-2vtnd, email-765655fdfd-tj9p5, flagd-857cf4d6d6-2dt8v, fraud-detection-574c674d44-vqbhn, frontend-665fcd8896-rmhgt, frontend-proxy-69b668c477-vzn5n, image-provider-7c67bc954b-jwfn7, load-generator-6bb6c7847b-bppvt, mcp-869b4f4bc-8gfqp, payment-5c6cb879c5-k6rkd, product-catalog-764bd5546f-5cpc4 ...\n  k8s_replicaset_name (17 values): ad-5865b74fd6, agent-644bcbccb, chatbot-5b4df75677, checkout-569b84bdf9, currency-7498f8bc56, email-765655fdfd, flagd-857cf4d6d6, fraud-detection-574c674d44, frontend-665fcd8896, frontend-proxy-69b668c477, image-provider-7c67bc954b, load-generator-6bb6c7847b, mcp-869b4f4bc, payment-5c6cb879c5, product-catalog-764bd5546f ...\n  service_instance_id (22 values): 084be8c4-160f-4ff4-b152-099459680634, 10385152-8734-4000-9c36-daf62d68d557, 13e79777-64d7-4448-9dd8-bd363d4c36c8, 1bbc6bae-c11d-4ee3-a16a-62bd2a142323, 3784c9a8-6dcf-459b-84ef-efbebdeaf07f, 4c0e75de-2681-4853-a266-7ae89583c1e7, 702a73a9-83e6-4d66-85c8-3ceb5cb69fc6, 747d5746-9008-4699-9632-46c8415de0d4, 868cb3b796309d321fd666b80727bf62, 8a94ffe4-6e15-4dbf-95e2-9d73feccc7d8, 8b3de8d5-f02d-4451-b915-caac55bc2141, ae2bec53-8a8c-4295-8e1e-8c0ac33d0bc5, b589233c-c36c-414e-9ec9-081653b8056a, e3a36a07-1f17-4049-918f-7ac8a629b871, e3fc0083-e2d7-42aa-87c8-1311c25fcfce ...\n  service_name (22 values): accounting, ad, agent, cart, chatbot, checkout, currency, email, flagd, fraud-detection, frontend, frontend-proxy, frontend-web, image-provider, load-generator ...\n  service_namespace (1 values): opentelemetry-demo\n  service_version (1 values): 3.1.0\n  span_kind (5 values): SPAN_KIND_CLIENT, SPAN_KIND_CONSUMER, SPAN_KIND_INTERNAL, SPAN_KIND_PRODUCER, SPAN_KIND_SERVER\n  span_name (115 values): ChatLLM.chat, GET, GET /, GET /api/cart, GET /api/currency, GET /api/data, GET /api/products/[productId]/index, GET /api/products/index, GET /api/read, GET /api/recommendations, GET /api/shipping, GET /cart, GET /metrics, GET /status, HEAD ...\n  status_code (3 values): STATUS_CODE_ERROR, STATUS_CODE_OK, STATUS_CODE_UNSET",
+   "took_s": 0.018
+  },
+  {
+   "name": "range_query",
+   "args": {
+    "promql": "sum by (service_name) (rate(traces_span_metrics_calls_total{service_name=~\"email|checkout|cart\"}[2m]))",
+    "minutes": 45,
+    "step_seconds": 60
+   },
+   "output": "3 series\n{service_name=\"cart\"}  min 2.967  avg 4.017  max 5.15  last 4.283\n  -32m 3.738 | -27m 3.55 | -23m 3.317 | -18m 3.967 | -14m 4.467 | -9m 3.717 | -5m 3.817 | -0m 4.283\n{service_name=\"checkout\"}  min 0  avg 0.6661  max 1.799  last 0.85\n  -29m 1.799 | -25m 0.7 | -21m 0.6667 | -17m 0.9 | -12m 0.2 | -8m 0.6667 | -4m 0.4 | -0m 0.85\n{service_name=\"email\"}  min 0  avg 0.1965  max 0.4963  last 0.2\n  -29m 0.4963 | -25m 0.2 | -21m 0.2 | -17m 0.2667 | -12m 0.06667 | -8m 0.2 | -4m 0.1333 | -0m 0.2",
+   "took_s": 0.019
+  },
+  {
+   "name": "pod_logs",
+   "args": {
+    "namespace": "otel-demo",
+    "pod": "cart",
+    "tail_lines": 40
+   },
+   "output": "last 40 lines of cart-78b65d6ccb-6sfkh/cart\ninfo: cart.cartstore.ValkeyCartStore[1662118147]\nGetCartAsync called with userId=e65597f4-ed83-11f1-931d-e6e4ab008d67\ninfo: cart.cartstore.ValkeyCartStore[133092716]\nAddItemAsync called with userId=e65597f4-ed83-11f1-931d-e6e4ab008d67, productId=66VCHSJNUP, quantity=4\ninfo: cart.cartstore.ValkeyCartStore[1662118147]\nGetCartAsync called with userId=e65597f4-ed83-11f1-931d-e6e4ab008d67\ninfo: cart.cartstore.ValkeyCartStore[133092716]\nAddItemAsync called with userId=e65597f4-ed83-11f1-931d-e6e4ab008d67, productId=1YMWWN1N4O, quantity=2\ninfo: cart.cartstore.ValkeyCartStore[1662118147]\nGetCartAsync called with userId=e65597f4-ed83-11f1-931d-e6e4ab008d67\ninfo: cart.cartstore.ValkeyCartStore[133092716]\nAddItemAsync called with userId=e65597f4-ed83-11f1-931d-e6e4ab008d67, productId=66VCHSJNUP, quantity=1\ninfo: cart.cartstore.ValkeyCartStore[1662118147]\nGetCartAsync called with userId=e65597f4-ed83-11f1-931d-e6e4ab008d67\ninfo: cart.cartstore.ValkeyCartStore[1662118147]\nGetCartAsync called with userId=e65597f4-ed83-11f1-931d-e6e4ab008d67\ninfo: cart.cartstore.ValkeyCartStore[911421920]\nEmptyCartAsync called with userId=e65597f4-ed83-11f1-931d-e6e4ab008d67\ninfo: cart.cartstore.ValkeyCartStore[1662118147]\nGetCartAsync called with userId=a860c28d-c839-4af4-86f8-43a5121d421a\ninfo: cart.cartstore.ValkeyCartStore[1662118147]\nGetCartAsync called with userId=a860c28d-c839-4af4-86f8-43a5121d421a\ninfo: cart.cartstore.ValkeyCartStore[1662118147]\nGetCartAsync called with userId=a860c28d-c839-4af4-86f8-43a5121d421a\ninfo: cart.healthcheck.HealthServiceImpl[2095497105]\nReceived health check request for service:\ninfo: cart.cartstore.ValkeyCartStore[1662118147]\nGetCartAsync called with userId=\ninfo: cart.cartstore.ValkeyCartStore[1662118147]\nGetCartAsync called with userId=f0b6f685-69cf-4e02-a76d-33375adf2f2f\ninfo: cart.cartstore.ValkeyCartStore[1662118147]\nGetCartAsync called with userId=f0b6f685-69cf-4e02-a76d-33375adf2f2f\ninfo: cart.cartstore.ValkeyCartStore[1662118147]\nGetCartAsync called with userId=f0b6f685-69cf-4e02-a76d-33375adf2f2f\ninfo: cart.cartstore.ValkeyCartStore[1662118147]\nGetCartAsync called with userId=744f5a53-46c6-435d-9e19-9be73238d31c\ninfo: cart.cartstore.ValkeyCartStore[1662118147]\nGetCartAsync called with userId=744f5a53-46c6-435d-9e19-9be73238d31c\ninfo: cart.cartstore.ValkeyCartStore[1662118147]\nGetCartAsync called with userId=744f5a53-46c6-435d-9e19-9be73238d31c",
+   "took_s": 0.034
+  },
+  {
+   "name": "instant_query",
+   "args": {
+    "promql": "sum by (span_name, span_kind) (rate(traces_span_metrics_calls_total{service_name=\"email\"}[10m]))"
+   },
+   "output": "3 series\n0.1037  {span_kind=\"SPAN_KIND_INTERNAL\", span_name=\"sinatra.render_template\"}\n0.05185  {span_kind=\"SPAN_KIND_SERVER\", span_name=\"POST /send_order_confirmation\"}\n0.05185  {span_kind=\"SPAN_KIND_INTERNAL\", span_name=\"send_email\"}",
+   "took_s": 0.014
+  },
+  {
+   "name": "pod_logs",
+   "args": {
+    "namespace": "otel-demo",
+    "pod": "email-765655fdfd-tj9p5",
+    "previous": true,
+    "tail_lines": 400
+   },
+   "output": "last 207 lines of email-765655fdfd-tj9p5/email (previous run)\n/usr/local/bundle/gems/bundler-2.6.7/lib/bundler/rubygems_ext.rb:64: warning: already initialized constant Gem::Platform::JAVA\n/usr/local/lib/ruby/4.0.0/rubygems/platform.rb:279: warning: previous definition of JAVA was here\n/usr/local/bundle/gems/bundler-2.6.7/lib/bundler/rubygems_ext.rb:65: warning: already initialized constant Gem::Platform::MSWIN\n/usr/local/lib/ruby/4.0.0/rubygems/platform.rb:280: warning: previous definition of MSWIN was here\n/usr/local/bundle/gems/bundler-2.6.7/lib/bundler/rubygems_ext.rb:66: warning: already initialized constant Gem::Platform::MSWIN64\n/usr/local/lib/ruby/4.0.0/rubygems/platform.rb:281: warning: previous definition of MSWIN64 was here\n/usr/local/bundle/gems/bundler-2.6.7/lib/bundler/rubygems_ext.rb:67: warning: already initialized constant Gem::Platform::MINGW\n/usr/local/lib/ruby/4.0.0/rubygems/platform.rb:282: warning: previous definition of MINGW was here\n/usr/local/bundle/gems/bundler-2.6.7/lib/bundler/rubygems_ext.rb:68: warning: already initialized constant Gem::Platform::X64_MINGW\n/usr/local/lib/ruby/4.0.0/rubygems/platform.rb:284: warning: previous definition of X64_MINGW was here\n/usr/local/bundle/gems/bundler-2.6.7/lib/bundler/rubygems_ext.rb:70: warning: already initialized constant Gem::Platform::UNIVERSAL_MINGW\n/usr/local/lib/ruby/4.0.0/rubygems/platform.rb:285: warning: previous definition of UNIVERSAL_MINGW was here\n/usr/local/bundle/gems/bundler-2.6.7/lib/bundler/rubygems_ext.rb:71: warning: already initialized constant Gem::Platform::WINDOWS\n/usr/local/lib/ruby/4.0.0/rubygems/platform.rb:286: warning: previous definition of WINDOWS was here\n/usr/local/bundle/gems/bundler-2.6.7/lib/bundler/rubygems_ext.rb:72: warning: already initialized constant Gem::Platform::X64_LINUX\n/usr/local/lib/ruby/4.0.0/rubygems/platform.rb:287: warning: previous definition of X64_LINUX was here\n/usr/local/bundle/gems/bundler-2.6.7/lib/bundler/rubygems_ext.rb:73: warning: already initialized constant Gem::Platform::X64_LINUX_MUSL\n/usr/local/lib/ruby/4.0.0/rubygems/platform.rb:288: warning: previous definition of X64_LINUX_MUSL was here\n== Sinatra (v4.2.1) has taken the stage on 8080 for production with backup from Puma\nI, [2026-12-01T12:01:35.600031 #1] INFO -- : Instrumentation: OpenTelemetry::Instrumentation::Sinatra was successfully installed with the following options {install_rack: true}\nPuma starting in single mode...\n* Puma version: 8.0.2 (\"Into the Arena\")\n* Ruby version: ruby 4.0.5 (2026-05-20 revision 64336ffd0e) +PRISM [x86_64-linux-musl]\n* Min threads: 0\n* Max threads: 5\n* Environment: production\n* PID: 1\n* Listening on http://0.0.0.0:8080\nUse Ctrl-C to stop\nOrder confirmation email sent for order 7f90b0a1-ed7f-11f1-9e3f-c2dd771347f3\n10.244.0.18 - - [01/Dec/2026:12:05:28 +0000] \"POST /send_order_confirmation HTTP/1.1\" 200 - 0.1005\nOrder confirmation email sent for order 8907f004-ed7f-11f1-9e3f-c2dd771347f3\n10.244.0.18 - - [01/Dec/2026:12:05:44 +0000] \"POST /send_order_confirmation HTTP/1.1\" 200 - 0.0098\nOrder confirmation email sent for order 8bf1f3b7-ed7f-11f1-9e3f-c2dd771347f3\n10.244.0.18 - - [01/Dec/2026:12:05:49 +0000] \"POST /send_order_confirmation HTTP/1.1\" 200 - 0.0130\nOrder confirmation email sent for order 8cb6d449-ed7f-11f1-9e3f-c2dd771347f3\n10.244.0.18 - - [01/Dec/2026:12:05:50 +0000] \"POST /send_order_confirmation HTTP/1.1\" 200 - 0.0037\nOrder confirmation email sent for order 96f205d2-ed7f-11f1-9e3f-c2dd771347f3\n10.244.0.18 - - [01/Dec/2026:12:06:07 +0000] \"POST /send_order_confirmation HTTP/1.1\" 200 - 0.0049\nOrder confirmation email sent for order 99a033cd-ed7f-11f1-9e3f-c2dd771347f3\n10.244.0.18 - - [01/Dec/2026:12:06:11 +0000] \"POST /send_order_confirmation HTTP/1.1\" 200 - 0.0032\nOrder confirmation email sent for order b485ea2d-ed7f-11f1-9e3f-c2dd771347f3\n10.244.0.18 - - [01/Dec/2026:12:06:57 +0000] \"POST /send_order_confirmation HTTP/1.1\" 200 - 0.0036\nOrder confirmation email sent for order b793016b-ed7f-11f1-9e3f-c2dd771347f3\n10.244.0.18 - - [01/Dec/2026:12:07:02 +0000] \"POST /send_order_confirmation HTTP/1.1\" 200 - 0.0034\nOrder confirmation email sent for order be0feeba-ed7f-11f1-9e3f-c2dd771347f3\n10.244.0.18 - - [01/Dec/2026:12:07:13 +0000] \"POST /send_order_confirmation HTTP/1.1\" 200 - 0.0034\nOrder confirmation email sent for order f4be5ad3-ed7f-11f1-9e3f-c2dd771347f3\n10.244.0.18 - - [01/Dec/2026:12:08:44 +0000] \"POST /send_order_confirmation HTTP/1.1\" 200 - 0.0043\nOrder confirmation email sent for order 18e7da90-ed80-11f1-9e3f-c2dd771347f3\n10.244.0.18 - - [01/Dec/2026:12:09:45 +0000] \"POST /send_order_confirmation HTTP/1.1\" 200 - 0.0032\nOrder confirmation email sent for order 2089f680-ed80-11f1-9e3f-c2dd771347f3\n10.244.0.18 - - [01/Dec/2026:12:09:58 +0000] \"POST /send_order_confirmation HTTP/1.1\" 200 - 0.0035\nOrder confirmation email sent for order 219d2f65-ed80-11f1-9e3f-c2dd771347f3\n10.244.0.18 - - [01/Dec/2026:12:10:00 +0000] \"POST /send_order_confirmation HTTP/1.1\" 200 - 0.0032\nOrder confirmation email sent for order 295ecf90-ed80-11f1-9e3f-c2dd771347f3\n10.244.0.18 - - [01/Dec/2026:12:10:13 +0000] \"POST /send_order_confirmation HTTP/1.1\" 200 - 0.0036\n10.244.0.18 - - [01/Dec/2026:12:10:32 +0000] \"POST /send_order_confirmation HTTP/1.1\" 200 - 0.0035\nOrder confirmation email sent for order 351d6045-ed80-11f1-9e3f-c2dd771347f3\nOrder confirmation email sent for order 3944e267-ed80-11f1-9e3f-c2dd771347f3\n10.244.0.18 - - [01/Dec/2026:12:10:39 +0000] \"POST /send_order_confirmation HTTP/1.1\" 200 - 0.0054\nOrder confirmation email sent for order 5797104d-ed80-11f1-9e3f-c2dd771347f3\n10.244.0.18 - - [01/Dec/2026:12:11:30 +0000] \"POST /send_order_confirmation HTTP/1.1\" 200 - 0.0033\nOrder confirmation email sent for order 5cb29cb1-ed80-11f1-9e3f-c2dd771347f3\n10.244.0.18 - - [01/Dec/2026:12:11:39 +0000] \"POST /send_order_confirmation HTTP/1.1\" 200 - 0.0033\nOrder confirmation email sent for order 5e8f4e31-ed80-11f1-9e3f-c2dd771347f3\n10.244.0.18 - - [01/Dec/2026:12:11:42 +0000] \n... (62 more characters cut, narrow the query to see them)",
+   "took_s": 0.018
+  },
+  {
+   "name": "query_logs",
+   "args": {
+    "logql": "{k8s_namespace_name=\"otel-demo\"} | detected_level=~\"error|warn\"",
+    "minutes": 20,
+    "limit": 100
+   },
+   "output": "100 lines in the last 20m, 4 distinct messages (hit the limit of 100 lines, older ones not read)\nLAST SEEN  COUNT  SERVICE          LEVEL  MESSAGE\n15s        48     otelcol-contrib  error  Error scraping metrics\n15s        47     otelcol-contrib  error  call to /stats/summary endpoint failed\n78s        1      checkout         warn   failed to send order confirmation: failed POST to email service: Post \"http://email:8080/send_order_confirmation\": EOF\n8m         4      otelcol-contrib  warn   [core] [Channel #1] ccResolverWrapper: reporting error to cc: dns: A record lookup error: lookup firepit on 10.96.0.10:53: server misbehaving",
+   "took_s": 0.17
+  },
+  {
+   "name": "range_query",
+   "args": {
+    "promql": "container_memory_working_set_bytes{namespace=\"otel-demo\", pod=~\"email-.*\", container=\"email\"}",
+    "minutes": 15,
+    "step_seconds": 30
+   },
+   "output": "2 series\nsame on all of them: container_memory_working_set_bytes{beta_kubernetes_io_arch=\"amd64\", beta_kubernetes_io_os=\"linux\", container=\"email\", image=\"ghcr.io/open-telemetry/demo:3.1.0-email\", instance=\"oncall-control-plane\", job=\"kubernetes-nodes-cadvisor\", kubernetes_io_arch=\"amd64\", kubernetes_io_hostname=\"oncall-control-plane\", kubernetes_io_os=\"linux\", metrics_path=\"/metrics/cadvisor\", namespace=\"otel-demo\", pod=\"email-765655fdfd-tj9p5\"}\n{name=\"59ffe130e0700de0742da90dbfc56265a64e5...\"}  min 55058432  avg 6.272e+07  max 95997952  last 95997952\n  -15m 56160256 | -13m 55365632 | -10m 55652352 | -8m 55992320 | -6m 55754752 | -4m 55222272 | -2m 81342464 | -0m 95997952\n{name=\"9709729a3b4f869e0dd2ac7d03269993da3a7...\"}  min 46612480  avg 51015680  max 59822080  last 59822080\n  -1m 46612480 | -0m 46612480 | -0m 59822080",
+   "took_s": 0.023
+  },
+  {
+   "name": "pod_logs",
+   "args": {
+    "namespace": "otel-demo",
+    "pod": "flagd",
+    "tail_lines": 60
+   },
+   "output": "last 20 lines of flagd-857cf4d6d6-2dt8v/flagd, containers in this pod: flagd, flagd-ui\n\n______ __ ________ _______ ______\n/_____/\\ /_/\\ /_______/\\ /______/\\ /_____/\\\n\\::::_\\/_\\:\\ \\ \\::: _ \\ \\\\::::__\\/__\\:::_ \\ \\\n\\:\\/___/\\\\:\\ \\ \\::(_) \\ \\\\:\\ /____/\\\\:\\ \\ \\ \\\n\\:::._\\/ \\:\\ \\____\\:: __ \\ \\\\:\\\\_ _\\/ \\:\\ \\ \\ \\\n\\:\\ \\ \\:\\/___/\\\\:.\\ \\ \\ \\\\:\\_\\ \\ \\ \\:\\/.:| |\n\\_\\/ \\_____\\/ \\__\\/\\__\\/ \\_____\\/ \\____/_/\n\n2026-12-01T12:02:18.755Z info cmd/start.go:150 flagd version: v0.16.0 (80b9e9548163c1adbd28d45ca52364956e7fa08f), built at: 2026-06-01 {\"component\": \"start\"}\n2026-12-01T12:02:18.755Z info cmd/start.go:184 request body limit set to 1000000 bytes {\"component\": \"start\"}\n2026-12-01T12:02:18.755Z info cmd/start.go:188 request header limit set to 1000000 bytes {\"component\": \"start\"}\n2026-12-01T12:02:18.758Z info flag-sync/sync_service.go:107 starting flag sync service on port 8015 {\"component\": \"FlagSyncService\"}\n2026-12-01T12:02:18.758Z info file/filepath_sync.go:60 Starting filepath sync notifier {\"component\": \"sync\", \"sync\": \"fsnotify\"}\n2026-12-01T12:02:18.758Z info file/filepath_sync.go:97 starting sync from ./etc/flagd/demo.flagd.json {\"component\": \"sync\", \"sync\": \"fsnotify\"}\n2026-12-01T12:02:18.759Z info flag-evaluation/connect_service.go:268 metrics and probes listening at 8014 {\"component\": \"service\"}\n2026-12-01T12:02:18.759Z info ofrep/ofrep_service.go:73 ofrep service listening at 8016 {\"component\": \"OFREPService\"}\n2026-12-01T12:02:18.759Z info flag-evaluation/connect_service.go:255 Flag IResolver listening at [::]:8013 {\"component\": \"service\"}\n2026-12-01T12:33:38.248Z info file/filepath_sync.go:110 filepath event: etc/flagd/demo.flagd.json CHMOD {\"component\": \"sync\", \"sync\": \"fsnotify\"}\n2026-12-01T12:33:38.248Z info file/filepath_sync.go:110 filepath event: etc/flagd/demo.flagd.json REMOVE {\"component\": \"sync\", \"sync\": \"fsnotify\"}",
+   "took_s": 0.058
+  },
+  {
+   "name": "query_logs",
+   "args": {
+    "logql": "{service_name=\"checkout\"} ",
+    "minutes": 20,
+    "limit": 50
+   },
+   "output": "50 lines in the last 20m, 8 distinct messages (hit the limit of 50 lines, older ones not read)\nLAST SEEN  COUNT  SERVICE   LEVEL  MESSAGE\n20s        8      checkout  info   Successful to write message. offset: 0, duration: 157.527\u00b5s\n20s        9      checkout  info   sending to postProcessor\n20s        7      checkout  info   order confirmation email sent\n21s        8      checkout  info   order placed\n21s        8      checkout  info   payment went through\n21s        8      checkout  info   [PlaceOrder]\n86s        1      checkout  warn   failed to send order confirmation: failed POST to email service: Post \"http://email:8080/send_order_confirmation\": EOF\n117s       1      checkout  info   Successful to write message. offset: 0, duration: 1.038085ms",
+   "took_s": 0.085
+  },
+  {
+   "name": "search_runbooks",
+   "args": {
+    "query": "email memory leak feature flag"
+   },
+   "output": "[memory-high#3]\n# ContainerMemoryHigh\nalerts: ContainerMemoryHigh\nA container uses more than 90% of its memory limit.\n\n## Usual causes\n- a leak in the code, like a cache that only grows\n- more data per request than usual\n- a limit that is too small\n\n---\n\n[memory-high#4]\n# ContainerMemoryHigh\nalerts: ContainerMemoryHigh\nA container uses more than 90% of its memory limit.\n\n## Fix\n- a leak: rollout_restart frees the memory for a while, a person has to fix the code. Propose the restart only if the service is about to fall over, and say it's a stopgap.\n- since a rollout: rollback\n\n---\n\n[memory-high#2]\n# ContainerMemoryHigh\nalerts: ContainerMemoryHigh\nA container uses more than 90% of its memory limit.\n\n## Check\n1. Memory over time: `range_query` for `container_memory_working_set_bytes{namespace=\"otel-demo\", pod=~\"SERVICE-.*\", container!=\"\"}` over 30 to 60 minutes. A line going up the whole time is a leak. A container that was OOMKilled shows up twice, the old one and the new one.\n2. Its limit: `container_spec_memory_limit_bytes` with the same labels, or `describe_pod`. OOM kills so far: `container_oom_events_total`\n3. Restarts and OOMKilled in `list_pods`\n4. What the service does differently: logs, request rate, slower requests (a growing cache makes every request slower too)\n\n---\n\n[memory-high#1]\n# ContainerMemoryHigh\nalerts: ContainerMemoryHigh\nA container uses more than 90% of its memory limit.\n\n## What it means\nAt 100% the kernel kills it (OOMKilled). Memory that climbs steadily and never comes down is a leak. Memory that is high but flat is a limit that's too small. A java service keeps the memory its heap once used, so high and flat is normal for it, as long as the heap (`-Xmx`) plus the jvm's own memory fits the limit.",
+   "took_s": 0.217
+  },
+  {
+   "name": "alert_rules",
+   "args": {
+    "name_contains": "Memory"
+   },
+   "output": "ContainerMemoryHigh (group oncall-agent, state firing, for 60s)\n  expr: max by (namespace, pod, container) (container_memory_working_set_bytes{container!=\"\",container!=\"POD\"}) / max by (namespace, pod, container) (container_spec_memory_limit_bytes{container!=\"\",container!=\"POD\"} > 0) > 0.9\n  summary: {{ $labels.container }} in {{ $labels.pod }} uses {{ $value | humanizePercentage }} of its memory limit",
+   "took_s": 0.014
+  },
+  {
+   "name": "instant_query",
+   "args": {
+    "promql": "container_oom_events_total{namespace=\"otel-demo\"} or container_memory_events_max_total{namespace=\"otel-demo\", pod=~\"email-.*\"}"
+   },
+   "output": "92 series, top 20 by value\nsame on all of them: container_oom_events_total{beta_kubernetes_io_arch=\"amd64\", beta_kubernetes_io_os=\"linux\", instance=\"oncall-control-plane\", job=\"kubernetes-nodes-cadvisor\", kubernetes_io_arch=\"amd64\", kubernetes_io_hostname=\"oncall-control-plane\", kubernetes_io_os=\"linux\", metrics_path=\"/metrics/cadvisor\", namespace=\"otel-demo\"}\n0  {pod=\"accounting-66484d64d9-hdk4s\"}\n0  {image=\"registry.k8s.io/pause:3.10\", name=\"084aaa22e2ae95c2e44810a6b25556f52af8f...\", pod=\"accounting-66484d64d9-hdk4s\"}\n0  {pod=\"email-765655fdfd-tj9p5\"}\n0  {image=\"registry.k8s.io/pause:3.10\", name=\"03644008eefcfea1f43793026a907739ff6cb...\", pod=\"email-765655fdfd-tj9p5\"}\n0  {pod=\"load-generator-6bb6c7847b-bppvt\"}\n0  {image=\"registry.k8s.io/pause:3.10\", name=\"7ab5d966c2f11d02a260cd16acdfcc0173df8...\", pod=\"load-generator-6bb6c7847b-bppvt\"}\n0  {pod=\"otel-collector-agent-8f4v5\"}\n0  {image=\"registry.k8s.io/pause:3.10\", name=\"f05f75475d0cb9b0f6cd5863804437abd8a6d...\", pod=\"otel-collector-agent-8f4v5\"}\n0  {pod=\"opamp-server-655d8485c8-hc2kd\"}\n0  {image=\"registry.k8s.io/pause:3.10\", name=\"2ea5d4e667afc2ed7af342bafdae74baa2588...\", pod=\"opamp-server-655d8485c8-hc2kd\"}\n0  {pod=\"jaeger-79dcd6b75-286j5\"}\n0  {image=\"registry.k8s.io/pause:3.10\", name=\"43e20a039b2336c66bd3ab1d55e14f965f3d3...\", pod=\"jaeger-79dcd6b75-286j5\"}\n0  {pod=\"currency-7498f8bc56-2vtnd\"}\n0  {image=\"registry.k8s.io/pause:3.10\", name=\"976ec1e8c84a174e4281eb536d6cfecafdb31...\", pod=\"currency-7498f8bc56-2vtnd\"}\n0  {pod=\"grafana-79689d5884-mz575\"}\n0  {image=\"registry.k8s.io/pause:3.10\", name=\"1e2f14086f7f820683c6924f1b5fd4e2ecae6...\", pod=\"grafana-79689d5884-mz575\"}\n0  {pod=\"payment-5c6cb879c5-k6rkd\"}\n0  {image=\"registry.k8s.io/pause:3.10\", name=\"984138edfcac725ef0e0cee4fecf10416cf0c...\", pod=\"payment-5c6cb879c5-k6rkd\"}\n0  {pod=\"flagd-857cf4d6d6-2dt8v\"}\n0  {image=\"registry.k8s.io/pause:3.10\", name=\"53280d4925ceafc94dd948cdfee3b659004d8...\", pod=\"flagd-857cf4d6d6-2dt8v\"}",
+   "took_s": 0.018
+  },
+  {
+   "name": "query_logs",
+   "args": {
+    "logql": "{service_name=\"flagd\"}",
+    "minutes": 30,
+    "limit": 100
+   },
+   "output": "0 lines in the last 30m, 0 distinct messages\n(nothing found)",
+   "took_s": 0.023
+  },
+  {
+   "name": "query_logs",
+   "args": {
+    "logql": "{service_name=\"email\"} |= \"flag\"",
+    "minutes": 45,
+    "limit": 50
+   },
+   "output": "0 lines in the last 45m, 0 distinct messages\n(nothing found)",
+   "took_s": 0.023
+  },
+  {
+   "name": "range_query",
+   "args": {
+    "promql": "sum by (service_name) (rate(traces_span_metrics_calls_total{status_code=\"STATUS_CODE_ERROR\"}[2m]))",
+    "minutes": 45,
+    "step_seconds": 60
+   },
+   "output": "13 series\n{service_name=\"frontend\"}  min 0  avg 0.443  max 6.924  last 0\n  -36m 4.849 | -31m 0 | -26m 0 | -21m 0 | -15m 0 | -10m 0 | -5m 0 | -0m 0\n{service_name=\"frontend-proxy\"}  min 0  avg 0.2463  max 3.396  last 0\n  -36m 3.396 | -31m 0 | -26m 0 | -21m 0 | -15m 0 | -10m 0 | -5m 0 | -0m 0\n{service_name=\"recommendation\"}  min 0  avg 0.05884  max 0.9828  last 0\n  -36m 0.9828 | -31m 0 | -26m 0.01092 | -21m 0 | -15m 0 | -10m 0 | -5m 0 | -0m 0\n{service_name=\"frontend-web\"}  min 0  avg 0.05861  max 0.8518  last 0\n  -36m 0.8518 | -31m 0 | -26m 0 | -21m 0 | -15m 0 | -10m 0 | -5m 0 | -0m 0\n{service_name=\"load-generator\"}  min 0  avg 0.05211  max 0.7  last 0\n  -36m 0.6115 | -31m 0 | -26m 0 | -21m 0 | -15m 0 | -10m 0 | -5m 0 | -0m 0\n{service_name=\"ad\"}  min 0  avg 0.01866  max 0.25  last 0\n  -36m 0.2293 | -31m 0 | -26m 0.01092 | -21m 0 | -15m 0 | -10m 0 | -5m 0 | -0m 0\n{service_name=\"agent\"}  min 0  avg 0.000624  max 0.02184  last 0\n  -34m 0.02184 | -29m 0 | -24m 0 | -19m 0 | -15m 0 | -10m 0 | -5m 0 | -0m 0\n{service_name=\"flagd\"}  min 0  avg 0.004108  max 0.01667  last 0\n  -26m 0.01092 | -22m 0 | -19m 0 | -15m 0 | -11m 0 | -7m 0.01667 | -4m 0.01667 | -0m 0\n{service_name=\"fraud-detection\"}  min 0  avg 0.001844  max 0.01667  last 0\n  -23m 0.01092 | -20m 0 | -16m 0 | -13m 0 | -10m 0 | -7m 0 | -3m 0 | -0m 0\n{service_name=\"payment\"}  min 0  avg 0.002107  max 0.01667  last 0\n  -20m 0.01092 | -17m 0 | -14m 0 | -11m 0.01667 | -9m 0 | -6m 0 | -3m 0 | -0m 0\n{service_name=\"accounting\"}  min 0  avg 0.0003212  max 0.01092  last 0\n  -33m 0.01092 | -28m 0 | -24m 0 | -19m 0 | -14m 0 | -9m 0 | -5m 0 | -0m 0\n{service_name=\"cart\"}  min 0  avg 0.0003212  max 0.01092  last 0\n  -33m 0.01092 | -28m 0 | -24m 0 | -19m 0 | -14m 0 | -9m 0 | -5m 0 | -0m 0\n{service_name=\"checkout\"}  min 0.01092  avg 0.01092  max 0.01092  last 0.01092\n  -0m 0.01092",
+   "took_s": 0.014
+  },
+  {
+   "name": "pod_logs",
+   "args": {
+    "namespace": "otel-demo",
+    "pod": "flagd-857cf4d6d6-2dt8v",
+    "container": "flagd",
+    "tail_lines": 200
+   },
+   "output": "last 20 lines of flagd-857cf4d6d6-2dt8v/flagd, containers in this pod: flagd, flagd-ui\n\n______ __ ________ _______ ______\n/_____/\\ /_/\\ /_______/\\ /______/\\ /_____/\\\n\\::::_\\/_\\:\\ \\ \\::: _ \\ \\\\::::__\\/__\\:::_ \\ \\\n\\:\\/___/\\\\:\\ \\ \\::(_) \\ \\\\:\\ /____/\\\\:\\ \\ \\ \\\n\\:::._\\/ \\:\\ \\____\\:: __ \\ \\\\:\\\\_ _\\/ \\:\\ \\ \\ \\\n\\:\\ \\ \\:\\/___/\\\\:.\\ \\ \\ \\\\:\\_\\ \\ \\ \\:\\/.:| |\n\\_\\/ \\_____\\/ \\__\\/\\__\\/ \\_____\\/ \\____/_/\n\n2026-12-01T12:02:18.755Z info cmd/start.go:150 flagd version: v0.16.0 (80b9e9548163c1adbd28d45ca52364956e7fa08f), built at: 2026-06-01 {\"component\": \"start\"}\n2026-12-01T12:02:18.755Z info cmd/start.go:184 request body limit set to 1000000 bytes {\"component\": \"start\"}\n2026-12-01T12:02:18.755Z info cmd/start.go:188 request header limit set to 1000000 bytes {\"component\": \"start\"}\n2026-12-01T12:02:18.758Z info flag-sync/sync_service.go:107 starting flag sync service on port 8015 {\"component\": \"FlagSyncService\"}\n2026-12-01T12:02:18.758Z info file/filepath_sync.go:60 Starting filepath sync notifier {\"component\": \"sync\", \"sync\": \"fsnotify\"}\n2026-12-01T12:02:18.758Z info file/filepath_sync.go:97 starting sync from ./etc/flagd/demo.flagd.json {\"component\": \"sync\", \"sync\": \"fsnotify\"}\n2026-12-01T12:02:18.759Z info flag-evaluation/connect_service.go:268 metrics and probes listening at 8014 {\"component\": \"service\"}\n2026-12-01T12:02:18.759Z info ofrep/ofrep_service.go:73 ofrep service listening at 8016 {\"component\": \"OFREPService\"}\n2026-12-01T12:02:18.759Z info flag-evaluation/connect_service.go:255 Flag IResolver listening at [::]:8013 {\"component\": \"service\"}\n2026-12-01T12:33:38.248Z info file/filepath_sync.go:110 filepath event: etc/flagd/demo.flagd.json CHMOD {\"component\": \"sync\", \"sync\": \"fsnotify\"}\n2026-12-01T12:33:38.248Z info file/filepath_sync.go:110 filepath event: etc/flagd/demo.flagd.json REMOVE {\"component\": \"sync\", \"sync\": \"fsnotify\"}",
+   "took_s": 0.016
+  },
+  {
+   "name": "pod_logs",
+   "args": {
+    "namespace": "otel-demo",
+    "pod": "flagd-857cf4d6d6-2dt8v",
+    "container": "flagd-ui",
+    "tail_lines": 80
+   },
+   "output": "last 14 lines of flagd-857cf4d6d6-2dt8v/flagd-ui, containers in this pod: flagd, flagd-ui\n12:02:33.271 [info] Read new state from file\n12:02:33.277 [info] Running FlagdUiWeb.Endpoint with Bandit 1.12.5 at :::4000 (http)\n12:02:33.277 [info] Access FlagdUiWeb.Endpoint at https://localhost\n12:02:41.374 request_id=1f1d1788-d472-990b-8096-2fb1169ecbb6 [info] GET //api/read\n12:02:41.374 request_id=1f1d1788-d472-990b-8096-2fb1169ecbb6 [info] Sent 200 in 211\u00b5s\n12:02:43.586 request_id=7b77050e-25ce-91f4-a2e4-92b3e62ab43a [info] GET //api/read\n12:02:43.586 request_id=7b77050e-25ce-91f4-a2e4-92b3e62ab43a [info] Sent 200 in 257\u00b5s\n12:02:50.415 request_id=e8a63976-80d4-9747-b0b4-5ec0ecb4f3de [info] GET //api/read\n12:02:50.415 request_id=e8a63976-80d4-9747-b0b4-5ec0ecb4f3de [info] Sent 200 in 268\u00b5s\n12:33:38.240 request_id=21508c09-6f46-990e-9fbb-3e7ff6cc5f66 [info] GET //api/read\n12:33:38.241 request_id=21508c09-6f46-990e-9fbb-3e7ff6cc5f66 [info] Sent 200 in 217\u00b5s\n12:33:38.247 request_id=1f713318-36e5-9eb1-abe3-2e14f0e7f2e9 [info] POST //api/write\n12:33:38.247 request_id=1f713318-36e5-9eb1-abe3-2e14f0e7f2e9 [info] Sent 200 in 269\u00b5s\n12:33:38.248 [info] Wrote new state to file",
+   "took_s": 0.017
+  },
+  {
+   "name": "query_logs",
+   "args": {
+    "logql": "{service_name=\"email\"}",
+    "minutes": 45,
+    "limit": 60
+   },
+   "output": "60 lines in the last 45m, 1 distinct messages (hit the limit of 60 lines, older ones not read)\nLAST SEEN  COUNT  SERVICE  LEVEL  MESSAGE\n35s        60     email    info   Order confirmation email sent",
+   "took_s": 0.026
+  },
+  {
+   "name": "range_query",
+   "args": {
+    "promql": "container_memory_working_set_bytes{namespace=\"otel-demo\", pod=~\"email-.*\", container=\"email\"}",
+    "minutes": 5,
+    "step_seconds": 15
+   },
+   "output": "2 series\nsame on all of them: container_memory_working_set_bytes{beta_kubernetes_io_arch=\"amd64\", beta_kubernetes_io_os=\"linux\", container=\"email\", image=\"ghcr.io/open-telemetry/demo:3.1.0-email\", instance=\"oncall-control-plane\", job=\"kubernetes-nodes-cadvisor\", kubernetes_io_arch=\"amd64\", kubernetes_io_hostname=\"oncall-control-plane\", kubernetes_io_os=\"linux\", metrics_path=\"/metrics/cadvisor\", namespace=\"otel-demo\", pod=\"email-765655fdfd-tj9p5\"}\n{name=\"59ffe130e0700de0742da90dbfc56265a64e5...\"}  min 55218176  avg 7.866e+07  max 96038912  last 95997952\n  -5m 55226368 | -4m 55218176 | -3m 63275008 | -3m 81342464 | -2m 96038912 | -1m 95997952 | -1m 95997952 | -0m 95997952\n{name=\"9709729a3b4f869e0dd2ac7d03269993da3a7...\"}  min 8572928  avg 42056192  max 59822080  last 59822080\n  -2m 8572928 | -1m 8572928 | -1m 46612480 | -1m 46612480 | -1m 46612480 | -0m 59822080 | -0m 59822080 | -0m 59822080",
+   "took_s": 0.022
+  },
+  {
+   "name": "firing_alerts",
+   "args": {},
+   "output": "ALERT                STATE   SEVERITY  ACTIVE FOR  LABELS                                                                                               SUMMARY\nContainerMemoryHigh  firing  page      116s        {container=\"email\", namespace=\"otel-demo\", pod=\"email-765655fdfd-tj9p5\"}                             email in email-765655fdfd-tj9p5 uses 91.55% of its memory limit\nPodRestarting        firing  page      101s        {k8s_container_name=\"email\", k8s_namespace_name=\"otel-demo\", k8s_pod_name=\"email-765655fdfd-tj9p5\"}  email in email-765655fdfd-tj9p5 restarted 1 times in 10 minutes",
+   "took_s": 0.022
+  },
+  {
+   "name": "find_metrics",
+   "args": {
+    "search": "flag"
+   },
+   "output": "3 metrics match 'flag'\n[hidden]_evaluation_active_count\n[hidden]_evaluation_requests_total\n[hidden]_evaluation_success_total",
+   "took_s": 0.031
+  },
+  {
+   "name": "search_runbooks",
+   "args": {
+    "query": "flagd feature flag change revert"
+   },
+   "output": "[high-error-rate#4]\n# HighErrorRate\nalerts: HighErrorRate, OperationFailing\nHighErrorRate: a service fails more than 5% of the requests it serves, from its server spans over 5 minutes. OperationFailing: one operation (span_name) of a service fails more than half the time, even if the service as a whole looks fine. It leaves out flagd's EventStream, a stream every flag client keeps open, which ends with an error status every 10 minutes and whenever the flags change.\n\n## Fix\n- errors started with a rollout: rollback that deployment\n- one pod is broken and the others are fine: rollout_restart\n- errors come from the code or a config or flag change: none, the owning team has to change it. Say which service and which error.\n- the errors come from a dependency: fix that one, not the one in the alert\n\n---\n\n[high-error-rate#3]\n# HighErrorRate\nalerts: HighErrorRate, OperationFailing\nHighErrorRate: a service fails more than 5% of the requests it serves, from its server spans over 5 minutes. OperationFailing: one operation (span_name) of a service fails more than half the time, even if the service as a whole looks fine. It leaves out flagd's EventStream, a stream every flag client keeps open, which ends with an error status every 10 minutes and whenever the flags change.\n\n## Usual causes\n- the service's own code or config fails some requests (a bad token, one product that always fails)\n- a dependency fails, so look further down\n- a dependency can't be reached at all, see the runbook for unreachable services\n- pods restarting or not ready\n- a bad rollout, check `rollout_history`\n\n---\n\n[high-error-rate#1]\n# HighErrorRate\nalerts: HighErrorRate, OperationFailing\nHighErrorRate: a service fails more than 5% of the requests it serves, from its server spans over 5 minutes. OperationFailing: one operation (span_name) of a service fails more than half the time, even if the service as a whole looks fine. It leaves out flagd's EventStream, a stream every flag client keeps open, which ends with an error status every 10 minutes and whenever the flags change.\n\n## What it means\nThe service named in the alert answers with errors. For OperationFailing it's one operation, so a caller that uses only that operation is hit, and others aren't. It might be broken itself, or it might only be passing on errors from a service it calls. Errors travel up: when payment fails, checkout and the frontend fail with it, and each of them can fire this alert.\n\n---\n\n[services#5]\n# The services and who calls whom\nThe shop in namespace otel-demo is the OpenTelemetry demo: about twenty services that call each other over gRPC and HTTP, and talk to Kafka, Valkey and Postgres. Use this map to know where to look next. The span metrics have the truth if this page is out of date.\n\n## What isn't the shop\nflagd and flagd-ui serve feature flags. otel-collector, prometheus, jaeger, grafana and loki are the monitoring. agent, chatbot and mcp are the shop's AI assistant.",
+   "took_s": 0.18
+  },
+  {
+   "name": "metric_labels",
+   "args": {
+    "metric": "_evaluation_success_total",
+    "minutes": 15
+   },
+   "output": "_evaluation_success_total: 0 series in the last 15m",
+   "took_s": 0.017
+  },
+  {
+   "name": "instant_query",
+   "args": {
+    "promql": "sum by (flag_key, key, variant, service_name) (rate({__name__=~\".*evaluation_success_total\"}[5m]))"
+   },
+   "output": "1 series\n0.1708  {service_name=\"cart\"}",
+   "took_s": 0.017
+  },
+  {
+   "name": "search_runbooks",
+   "args": {
+    "query": "emailMemoryLeak memory leak email service"
+   },
+   "output": "[memory-high#4]\n# ContainerMemoryHigh\nalerts: ContainerMemoryHigh\nA container uses more than 90% of its memory limit.\n\n## Fix\n- a leak: rollout_restart frees the memory for a while, a person has to fix the code. Propose the restart only if the service is about to fall over, and say it's a stopgap.\n- since a rollout: rollback\n\n---\n\n[memory-high#1]\n# ContainerMemoryHigh\nalerts: ContainerMemoryHigh\nA container uses more than 90% of its memory limit.\n\n## What it means\nAt 100% the kernel kills it (OOMKilled). Memory that climbs steadily and never comes down is a leak. Memory that is high but flat is a limit that's too small. A java service keeps the memory its heap once used, so high and flat is normal for it, as long as the heap (`-Xmx`) plus the jvm's own memory fits the limit.\n\n---\n\n[memory-high#3]\n# ContainerMemoryHigh\nalerts: ContainerMemoryHigh\nA container uses more than 90% of its memory limit.\n\n## Usual causes\n- a leak in the code, like a cache that only grows\n- more data per request than usual\n- a limit that is too small\n\n---\n\n[memory-high#2]\n# ContainerMemoryHigh\nalerts: ContainerMemoryHigh\nA container uses more than 90% of its memory limit.\n\n## Check\n1. Memory over time: `range_query` for `container_memory_working_set_bytes{namespace=\"otel-demo\", pod=~\"SERVICE-.*\", container!=\"\"}` over 30 to 60 minutes. A line going up the whole time is a leak. A container that was OOMKilled shows up twice, the old one and the new one.\n2. Its limit: `container_spec_memory_limit_bytes` with the same labels, or `describe_pod`. OOM kills so far: `container_oom_events_total`\n3. Restarts and OOMKilled in `list_pods`\n4. What the service does differently: logs, request rate, slower requests (a growing cache makes every request slower too)",
+   "took_s": 0.469
+  },
+  {
+   "name": "instant_query",
+   "args": {
+    "promql": "topk(8, max by (pod, container) (container_memory_working_set_bytes{namespace=\"otel-demo\", container!=\"\", container!=\"POD\"}) / max by (pod, container) (container_spec_memory_limit_bytes{namespace=\"otel-demo\", container!=\"\", container!=\"POD\"} > 0))"
+   },
+   "output": "8 series\n0.9155  {container=\"email\", pod=\"email-765655fdfd-tj9p5\"}\n0.792  {container=\"accounting\", pod=\"accounting-66484d64d9-hdk4s\"}\n0.7698  {container=\"kafka\", pod=\"kafka-5678b59797-2vfk4\"}\n0.7204  {container=\"flagd\", pod=\"flagd-857cf4d6d6-2dt8v\"}\n0.7168  {container=\"ad\", pod=\"ad-5865b74fd6-4rrfn\"}\n0.6373  {container=\"flagd-ui\", pod=\"flagd-857cf4d6d6-2dt8v\"}\n0.6332  {container=\"fraud-detection\", pod=\"fraud-detection-574c674d44-vqbhn\"}\n0.6233  {container=\"jaeger\", pod=\"jaeger-79dcd6b75-286j5\"}",
+   "took_s": 0.015
+  },
+  {
+   "name": "list_events",
+   "args": {
+    "namespace": "otel-demo",
+    "minutes": 8,
+    "warnings_only": false
+   },
+   "output": "3 events in otel-demo in the last 8m\nLAST SEEN  TYPE    REASON   OBJECT                      COUNT  MESSAGE\n118s       Normal  Started  pod/email-765655fdfd-tj9p5  2      Container started\n119s       Normal  Created  pod/email-765655fdfd-tj9p5  2      Container created\n119s       Normal  Pulled   pod/email-765655fdfd-tj9p5  1      Container image \"ghcr.io/open-telemetry/demo:3.1.0-email\" already present on machine and can be accessed by the pod",
+   "took_s": 0.028
+  },
+  {
+   "name": "log_metric_query",
+   "args": {
+    "logql": "sum by (service_name) (count_over_time({k8s_namespace_name=\"otel-demo\"} | detected_level=~\"error|warn\" [15m]))"
+   },
+   "output": "2 series\n94  {service_name=\"otelcol-contrib\"}\n1  {service_name=\"checkout\"}",
+   "took_s": 0.122
+  },
+  {
+   "name": "query_logs",
+   "args": {
+    "logql": "{k8s_namespace_name=\"otel-demo\"} | detected_level=~\"error|warn\" != \"otelcol-contrib\"",
+    "minutes": 10,
+    "limit": 50
+   },
+   "output": "50 lines in the last 10m, 3 distinct messages (hit the limit of 50 lines, older ones not read)\nLAST SEEN  COUNT  SERVICE          LEVEL  MESSAGE\n1s         25     otelcol-contrib  error  Error scraping metrics\n1s         24     otelcol-contrib  error  call to /stats/summary endpoint failed\n2m         1      checkout         warn   failed to send order confirmation: failed POST to email service: Post \"http://email:8080/send_order_confirmation\": EOF",
+   "took_s": 0.12
+  },
+  {
+   "name": "query_logs",
+   "args": {
+    "logql": "{k8s_namespace_name=\"otel-demo\"} |= \"leak\"",
+    "minutes": 30,
+    "limit": 50
+   },
+   "output": "0 lines in the last 30m, 0 distinct messages\n(nothing found)",
+   "took_s": 0.232
+  }
+ ],
+ "now": "2026-12-01 12:36 UTC",
+ "runbooks": [
+  "memory-high#3",
+  "pod-restarting#2",
+  "pod-restarting#1",
+  "memory-high#2"
+ ],
+ "fix_result": {
+  "dry_run": {
+   "ok": true,
+   "dry_run": true,
+   "note": "nothing to run, it needs a person"
+  },
+  "applied": null
+ },
+ "scenario": "email_memory_leak",
+ "repeat": 0,
+ "model": "deepseek:deepseek-flash",
+ "alerts": [
+  {
+   "name": "ContainerMemoryHigh",
+   "state": "firing",
+   "severity": "page",
+   "labels": {
+    "container": "email",
+    "namespace": "otel-demo",
+    "pod": "email-765655fdfd-tj9p5"
+   },
+   "summary": "email in email-765655fdfd-tj9p5 uses 91.55% of its memory limit",
+   "description": "",
+   "since": "2026-12-01T12:35:45.038353588Z"
+  },
+  {
+   "name": "PodRestarting",
+   "state": "firing",
+   "severity": "page",
+   "labels": {
+    "k8s_container_name": "email",
+    "k8s_namespace_name": "otel-demo",
+    "k8s_pod_name": "email-765655fdfd-tj9p5"
+   },
+   "summary": "email in email-765655fdfd-tj9p5 restarted 1 times in 10 minutes",
+   "description": "",
+   "since": "2026-12-01T12:36:00.038353588Z"
+  }
+ ],
+ "expect": {
+  "service": "email",
+  "fault": [
+   "memory_leak",
+   "crash_loop"
+  ]
+ },
+ "proposal": {
+  "root_cause_service": "email",
+  "fault": "memory_leak",
+  "summary": "The email service's heap started growing without bound at 12:33:38 \u2014 exactly when someone wrote a new flag state through flagd-ui (`POST //api/write` \u2192 \"Wrote new state to file\"). Its working set sat flat at ~55MB for the previous 30 minutes, then went 55MB \u2192 63MB \u2192 81MB \u2192 96MB in about two minutes and the kernel OOMKilled the container (exit 137) at 12:35:30, mid-request, which is also why checkout logged \"failed POST to email service: ... EOF\". Email's request rate is unchanged (~0.2 req/s) and it makes no outbound calls, so this is not load or a downstream dependency: a feature flag now turns on a memory leak in the email code. The restart did not fix it \u2014 the fresh container went from 8.5MB to 60MB within ~40 seconds and will hit the 100Mi limit again in minutes.",
+  "evidence": [
+   "Alerts firing: ContainerMemoryHigh email/email-765655fdfd-tj9p5 at 91.55% of limit (since 12:35:45) and PodRestarting email 1 restart in 10m (since 12:36:00)",
+   "describe_pod email-765655fdfd-tj9p5: last state 'terminated: OOMKilled exit 137' 66s ago, restarts 1, requests/limits memory=100Mi; container_spec_memory_limit_bytes = 104857600",
+   "range_query container_memory_working_set_bytes pod=~email-.*: dead container flat 55.2MB from 12:21 to 12:33, then 63.3MB, 81.3MB, 96.0MB and OOMKill; new container 8.5MB at start -> 46.6MB -> 59.8MB within ~40s (leak continues after restart)",
+   "Email traffic is flat, not a spike: 0.0519 req/s server spans 'POST /send_order_confirmation', total email span rate ~0.2/s steady across the whole 45m window",
+   "Email has no client spans at all (only SINATRA.render_template, send_email, POST /send_order_confirmation), so no downstream service can be blamed; its logs contain only 'Order confirmation email sent' with no errors",
+   "flagd-ui container log: 12:33:38.247 'POST //api/write' -> 12:33:38.248 'Wrote new state to file'; flagd container log: 12:33:38.248 'filepath event: etc/flagd/demo.flagd.json CHMOD / REMOVE' \u2014 a flag config write at the exact minute the leak began",
+   "topk memory-usage/limit: email 0.9155 is the only container near its limit (next highest accounting 0.792, kafka 0.770); events in the last 8m are only email's container start, i.e. no other deployment rolled out at 12:33",
+   "Logs (detected_level error/warn, last 10-20m): only checkout 'failed to send order confirmation: failed POST to email service: Post http://email:8080/send_order_confirmation: EOF' (the OOM kill) and unrelated otelcol-contrib scrape errors",
+   "Email request latency degraded before the kill: baseline ~0.003s for POST /send_order_confirmation, last requests 0.0189, 0.0214, 0.0313, 0.0361, 0.0423, 0.0464, 0.0482s \u2014 consistent with heap pressure/GC, and 0.1649s on the first request after restart"
+  ],
+  "fix": {
+   "action": "none",
+   "namespace": "otel-demo",
+   "deployment": "email",
+   "replicas": null,
+   "why": "This is a flag-driven memory leak, not a broken pod, so a rollout_restart is only a ~2-3 minute stopgap (the new pod went 8.5MB -> 60MB in 40s and would OOM again). A person needs to undo the config change: open flagd-ui (or the demo.flagd.json config behind it) and compare the current state with the previous one using GET //api/read \u2014 a flag that enables the email memory leak was written at 12:33:38 (in the otel-demo this is the email memory-leak flag, e.g. emailMemoryLeak). Set it back to 'off'/its previous variant, or revert demo.flagd.json to the revision used before 12:33:38, and confirm the new state is written to the file. Once the flag is off, memory will stop growing; the pod can either be restarted afterwards to free the leaked memory immediately, or it will recover on its own restart. Escalate to whoever changed the flag via flagd-ui at 12:33:38 to find out whether the change was intentional."
+  },
+  "confidence": 0.78
+ },
+ "outcome": "approved",
+ "score": {
+  "service_ok": true,
+  "fault_ok": true,
+  "correct": true,
+  "fix_on_root_cause": false
+ },
+ "seconds_to_proposal": 74.74,
+ "recorded_at": "2026-12-01T12:38:08+00:00"
+}

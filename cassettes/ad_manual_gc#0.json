@@ -1,0 +1,1194 @@
+{
+ "llm_calls": [
+  {
+   "request_hash": "b45c01f2828fcaec",
+   "took_s": 1.096,
+   "message": {
+    "type": "ai",
+    "data": {
+     "content": "I'll start by checking the firing alerts and the ad service's latency profile.",
+     "additional_kwargs": {
+      "refusal": null,
+      "reasoning_content": ""
+     },
+     "response_metadata": {
+      "token_usage": {
+       "completion_tokens": 118,
+       "prompt_tokens": 4419,
+       "total_tokens": 4537,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 0,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 256,
+        "image_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_cache_hit_tokens": 256,
+       "prompt_cache_miss_tokens": 4163
+      },
+      "model_provider": "deepseek",
+      "model_name": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "id": "3154eef4-ff16-4e65-b00a-baeb02be6cae",
+      "finish_reason": "tool_calls",
+      "logprobs": null,
+      "normalized_finish_reason": "tool_call"
+     },
+     "type": "ai",
+     "name": null,
+     "id": "lc_run--01a2319b-d256-75a5-b9f8-cd4d02a7abe6-0",
+     "tool_calls": [
+      {
+       "name": "firing_alerts",
+       "args": {},
+       "id": "call_00_ET_KTYFgYeDMTItV82CLlBf5646",
+       "type": "tool_call"
+      },
+      {
+       "name": "instant_query",
+       "args": {
+        "promql": "histogram_quantile(0.95, sum by (service_name, le) (rate(traces_span_metrics_duration_milliseconds_bucket{span_kind=\"SPAN_KIND_SERVER\"}[5m])))"
+       },
+       "id": "call_01_ET_AII6z6C3nakS4rRFcG1w1801",
+       "type": "tool_call"
+      }
+     ],
+     "invalid_tool_calls": [],
+     "usage_metadata": {
+      "input_tokens": 4419,
+      "output_tokens": 118,
+      "total_tokens": 4537,
+      "input_token_details": {
+       "cache_read": 256
+      },
+      "output_token_details": {
+       "reasoning": 0
+      }
+     }
+    }
+   }
+  },
+  {
+   "request_hash": "870d661610fe0c76",
+   "took_s": 2.522,
+   "message": {
+    "type": "ai",
+    "data": {
+     "content": "",
+     "additional_kwargs": {
+      "refusal": null,
+      "reasoning_content": "The ad service is slow \u2014 and also the agent. Interesting: agent 1250ms p95. Let's check ad's client calls (what it calls) and its server operations. Also FrequentFullGc pending for ad \u2014 full GC 2.567/s. That suggests ad is a JVM service having GC pauses. Let's check.\n\nAlso agent is slow \u2014 agent is the OTel collector? Actually in otel-demo, \"agent\" is the OpenTelemetry Collector agent. Hmm, p95 1250 for agent. Could be the collector being overloaded... But the alert is on ad. Let me check ad's operations and client calls.\n\nActually FrequentFullGc pointing at ad = memory leak / GC pressure. Let's query."
+     },
+     "response_metadata": {
+      "token_usage": {
+       "completion_tokens": 365,
+       "prompt_tokens": 4807,
+       "total_tokens": 5172,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 156,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 4480,
+        "image_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_cache_hit_tokens": 4480,
+       "prompt_cache_miss_tokens": 327
+      },
+      "model_provider": "deepseek",
+      "model_name": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "id": "1f365b3d-e5e9-413a-a76a-d46fd4cd0c35",
+      "finish_reason": "tool_calls",
+      "logprobs": null,
+      "normalized_finish_reason": "tool_call"
+     },
+     "type": "ai",
+     "name": null,
+     "id": "lc_run--01a2319b-d70f-7625-87aa-82d430e08f60-0",
+     "tool_calls": [
+      {
+       "name": "instant_query",
+       "args": {
+        "promql": "histogram_quantile(0.95, sum by (span_name, le) (rate(traces_span_metrics_duration_milliseconds_bucket{service_name=\"ad\", span_kind=\"SPAN_KIND_CLIENT\"}[5m])))"
+       },
+       "id": "call_00_Vm7cENheKTjkzJ80UKL45534",
+       "type": "tool_call"
+      },
+      {
+       "name": "instant_query",
+       "args": {
+        "promql": "histogram_quantile(0.95, sum by (span_name, le) (rate(traces_span_metrics_duration_milliseconds_bucket{service_name=\"ad\", span_kind=\"SPAN_KIND_SERVER\"}[5m])))"
+       },
+       "id": "call_01_5F6hWXpzwnabbXen5jxj3092",
+       "type": "tool_call"
+      },
+      {
+       "name": "list_pods",
+       "args": {
+        "namespace": "otel-demo"
+       },
+       "id": "call_02_KcULLqQCOLzGLiZQHglH3383",
+       "type": "tool_call"
+      }
+     ],
+     "invalid_tool_calls": [],
+     "usage_metadata": {
+      "input_tokens": 4807,
+      "output_tokens": 365,
+      "total_tokens": 5172,
+      "input_token_details": {
+       "cache_read": 4480
+      },
+      "output_token_details": {
+       "reasoning": 156
+      }
+     }
+    }
+   }
+  },
+  {
+   "request_hash": "e02e169c37a33391",
+   "took_s": 2.025,
+   "message": {
+    "type": "ai",
+    "data": {
+     "content": "",
+     "additional_kwargs": {
+      "refusal": null,
+      "reasoning_content": "Ad's own server spans slow (1497ms GetAds), and its client calls are fast (few ms). So ad is slow by itself, not waiting on a dependency. FrequentFullGc pending: ad runs 2.567 full GCs/sec. Ad is a Java service. Let's check the GC alert rule and memory metrics, plus logs.\n\nNote: \"agent\" also at 1250ms p95 \u2014 could be a red herring (collector). Let's check ad logs and CPU/memory.\n\nLet me check alert rules for FrequentFullGc, and query ad memory/CPU."
+     },
+     "response_metadata": {
+      "token_usage": {
+       "completion_tokens": 257,
+       "prompt_tokens": 6206,
+       "total_tokens": 6463,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 125,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 5120,
+        "image_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_cache_hit_tokens": 5120,
+       "prompt_cache_miss_tokens": 1086
+      },
+      "model_provider": "deepseek",
+      "model_name": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "id": "2d424ac8-ba53-44a0-a037-2bf82eee3f3c",
+      "finish_reason": "tool_calls",
+      "logprobs": null,
+      "normalized_finish_reason": "tool_call"
+     },
+     "type": "ai",
+     "name": null,
+     "id": "lc_run--01a2319b-e10d-7627-af26-6831a13a0303-0",
+     "tool_calls": [
+      {
+       "name": "alert_rules",
+       "args": {
+        "name_contains": "GC"
+       },
+       "id": "call_00_xvEnxFhdsVdCdaeLWoYX8509",
+       "type": "tool_call"
+      },
+      {
+       "name": "find_metrics",
+       "args": {
+        "search": "jvm"
+       },
+       "id": "call_01_9uXQ1WFDSbVqqWLMYO6c7592",
+       "type": "tool_call"
+      },
+      {
+       "name": "query_logs",
+       "args": {
+        "logql": "{service_name=\"ad\"} | detected_level=~\"warn|error\"",
+        "minutes": 20
+       },
+       "id": "call_02_llcQSa7TOEKPXjAyjZ1l0784",
+       "type": "tool_call"
+      }
+     ],
+     "invalid_tool_calls": [],
+     "usage_metadata": {
+      "input_tokens": 6206,
+      "output_tokens": 257,
+      "total_tokens": 6463,
+      "input_token_details": {
+       "cache_read": 5120
+      },
+      "output_token_details": {
+       "reasoning": 125
+      }
+     }
+    }
+   }
+  },
+  {
+   "request_hash": "74ba6866532f213a",
+   "took_s": 2.042,
+   "message": {
+    "type": "ai",
+    "data": {
+     "content": "",
+     "additional_kwargs": {
+      "refusal": null,
+      "reasoning_content": "Interesting! The ad service logs \"manual gc now\" \u2014 31 times in 20m. Someone / something is triggering manual GCs. Let's see the hidden message maybe... it says \"[hidden] [hidden] enabled, performing a manual gc now\". Maybe a feature flag! Ad service reads flags from flagd. The client calls include flagd.evaluation.v2.Service/ResolveBoolean \u2014 that's the flag resolution. So a feature flag like \"adManualGC\" enabled causes manual GC every request \u2192 GC pauses \u2192 latency.\n\nLet's look at the full log message and check flagd config / recent flag change. Let's query logs with more detail."
+     },
+     "response_metadata": {
+      "token_usage": {
+       "completion_tokens": 261,
+       "prompt_tokens": 6748,
+       "total_tokens": 7009,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 136,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 6400,
+        "image_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_cache_hit_tokens": 6400,
+       "prompt_cache_miss_tokens": 348
+      },
+      "model_provider": "deepseek",
+      "model_name": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "id": "8d3511ad-f145-4507-ae50-818f9fba5b69",
+      "finish_reason": "tool_calls",
+      "logprobs": null,
+      "normalized_finish_reason": "tool_call"
+     },
+     "type": "ai",
+     "name": null,
+     "id": "lc_run--01a2319b-e95b-71b3-a289-91e94fa88662-0",
+     "tool_calls": [
+      {
+       "name": "query_logs",
+       "args": {
+        "logql": "{service_name=\"ad\"}",
+        "minutes": 20,
+        "limit": 50
+       },
+       "id": "call_00_fDRVDNm1BoWie9TzlM7l3392",
+       "type": "tool_call"
+      },
+      {
+       "name": "instant_query",
+       "args": {
+        "promql": "sum by (service_name) (rate(jvm_gc_duration_seconds_count[5m]))"
+       },
+       "id": "call_01_icHegKTsNYlflSTPZLnu1969",
+       "type": "tool_call"
+      }
+     ],
+     "invalid_tool_calls": [],
+     "usage_metadata": {
+      "input_tokens": 6748,
+      "output_tokens": 261,
+      "total_tokens": 7009,
+      "input_token_details": {
+       "cache_read": 6400
+      },
+      "output_token_details": {
+       "reasoning": 136
+      }
+     }
+    }
+   }
+  },
+  {
+   "request_hash": "44755a48768f13e9",
+   "took_s": 3.374,
+   "message": {
+    "type": "ai",
+    "data": {
+     "content": "",
+     "additional_kwargs": {
+      "refusal": null,
+      "reasoning_content": "The ad service is artificially triggering GCs (the \"adServiceFailure\"/\"adServiceHighLatency\" style feature flag from otel-demo \u2014 actually in the OTel demo there's a flag `adServiceHighCpu`? Let me recall: otel-demo ad service has feature flags: `adServiceFailure`, `adServiceHighCpu`, and `adServiceManualGc`. Yes! There are: `adServiceFailure`, `adServiceHighCpu`, `adServiceManualGc`. With adServiceManualGc enabled, ad service triggers manual GC every 10 seconds, causing latency.\n\nSo root cause: feature flag `adServiceManualGc` (or similar) enabled in flagd \u2192 ad performs manual GCs \u2192 full GC rate high \u2192 latency jump. The fix: none \u2014 needs a person to disable the feature flag. A restart won't help since flagd flag would re-apply.\n\nBut wait \u2014 the message says \"[hidden] [hidden] enabled\" \u2014 might be masked. Let's confirm by checking flagd config or logs. Also confirm the GC rate alert matches. Let's check flagd logs / flag values.\n\nLet's check ad pod resources to be thorough (CPU/latency from GC not CPU). And check flagd for flag changes. flagd logs might show flag change events.\n\nLet me query logs for flagd and check the ad latency trend start time."
+     },
+     "response_metadata": {
+      "token_usage": {
+       "completion_tokens": 507,
+       "prompt_tokens": 7225,
+       "total_tokens": 7732,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 292,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 6912,
+        "image_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_cache_hit_tokens": 6912,
+       "prompt_cache_miss_tokens": 313
+      },
+      "model_provider": "deepseek",
+      "model_name": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "id": "76ef2a01-de7e-4c2e-aadd-ee42998e55ad",
+      "finish_reason": "tool_calls",
+      "logprobs": null,
+      "normalized_finish_reason": "tool_call"
+     },
+     "type": "ai",
+     "name": null,
+     "id": "lc_run--01a2319b-f18c-746b-a707-1d1c5c954ff0-0",
+     "tool_calls": [
+      {
+       "name": "query_logs",
+       "args": {
+        "logql": "{service_name=\"flagd\"}",
+        "minutes": 30
+       },
+       "id": "call_00_ViIg8HgO1w3IRAOHfiWI5368",
+       "type": "tool_call"
+      },
+      {
+       "name": "range_query",
+       "args": {
+        "promql": "histogram_quantile(0.95, sum by (service_name, le) (rate(traces_span_metrics_duration_milliseconds_bucket{service_name=\"ad\", span_kind=\"SPAN_KIND_SERVER\"}[5m])))",
+        "minutes": 30
+       },
+       "id": "call_01_qKRDJ1kWHSpU4L2obsI50885",
+       "type": "tool_call"
+      },
+      {
+       "name": "instant_query",
+       "args": {
+        "promql": "jvm_memory_used_bytes{service_name=\"ad\"} or jvm_memory_limit_bytes{service_name=\"ad\"}"
+       },
+       "id": "call_02_UPuMZ4PnnqoE8mykTgR13037",
+       "type": "tool_call"
+      }
+     ],
+     "invalid_tool_calls": [],
+     "usage_metadata": {
+      "input_tokens": 7225,
+      "output_tokens": 507,
+      "total_tokens": 7732,
+      "input_token_details": {
+       "cache_read": 6912
+      },
+      "output_token_details": {
+       "reasoning": 292
+      }
+     }
+    }
+   }
+  },
+  {
+   "request_hash": "eb602fbd9a7211fc",
+   "took_s": 2.763,
+   "message": {
+    "type": "ai",
+    "data": {
+     "content": "",
+     "additional_kwargs": {
+      "refusal": null,
+      "reasoning_content": "The latency jumped from ~5ms to 1390ms within the last ~4 minutes. Memory doesn't look extreme (71MB old gen). The full GC rate is 1.16/s per metric (alert says 2.567 from a different window). Manual GC every 10 seconds taking 1337ms each \u2014 that matches p95 latency 1390ms perfectly.\n\nSo this is the manual GC feature flag. The log \"Triggering a manual garbage collection, next one in 10 seconds\" and \"The artificially triggered GCs took: 1337 ms\" \u2014 clearly artificial.\n\nRoot cause: ad service, fault: latency (or high_cpu? no \u2014 GC pauses \u2192 latency). Fault = latency.\n\nFix: none \u2014 a person needs to disable the feature flag `adServiceManualGc` in flagd (feature flag config). A restart would not help because the flag remains enabled.\n\nLet me double-check there's no recent rollout of ad deployment (which would make rollback plausible) and check flagd deployment for how flags are configured. Also check pod resources/restarts."
+     },
+     "response_metadata": {
+      "token_usage": {
+       "completion_tokens": 411,
+       "prompt_tokens": 8289,
+       "total_tokens": 8700,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 225,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 7680,
+        "image_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_cache_hit_tokens": 7680,
+       "prompt_cache_miss_tokens": 609
+      },
+      "model_provider": "deepseek",
+      "model_name": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "id": "dc594c08-8939-40fb-99cf-caa0e1a893a5",
+      "finish_reason": "tool_calls",
+      "logprobs": null,
+      "normalized_finish_reason": "tool_call"
+     },
+     "type": "ai",
+     "name": null,
+     "id": "lc_run--01a2319b-fed4-709f-9c76-d8fc42c5cd37-0",
+     "tool_calls": [
+      {
+       "name": "rollout_history",
+       "args": {
+        "namespace": "otel-demo",
+        "deployment": "ad"
+       },
+       "id": "call_00_Nntwc0l4n63WcISZW7Ab0585",
+       "type": "tool_call"
+      },
+      {
+       "name": "list_events",
+       "args": {
+        "namespace": "otel-demo",
+        "minutes": 30,
+        "object_name": "ad"
+       },
+       "id": "call_01_ky1VSVuuzPo7PDGJWAVC6600",
+       "type": "tool_call"
+      },
+      {
+       "name": "query_logs",
+       "args": {
+        "logql": "{k8s_namespace_name=\"otel-demo\"} |= \"flag\" |= \"ad\"",
+        "minutes": 30
+       },
+       "id": "call_02_9ZDJqVpyNfOpg0K0l6762463",
+       "type": "tool_call"
+      }
+     ],
+     "invalid_tool_calls": [],
+     "usage_metadata": {
+      "input_tokens": 8289,
+      "output_tokens": 411,
+      "total_tokens": 8700,
+      "input_token_details": {
+       "cache_read": 7680
+      },
+      "output_token_details": {
+       "reasoning": 225
+      }
+     }
+    }
+   }
+  },
+  {
+   "request_hash": "cf3c2e60288d8745",
+   "took_s": 2.564,
+   "message": {
+    "type": "ai",
+    "data": {
+     "content": "",
+     "additional_kwargs": {
+      "refusal": null,
+      "reasoning_content": "No rollout of ad (revision 1, 37m old). No restart. So it's not a rollout issue.\n\nThe ad service is triggering manual GCs every ~10s (flag-driven). The message \"[hidden] [hidden] enabled, performing a manual gc now\" indicates a feature flag name. In otel-demo, the flag is `adServiceManualGc` (actually I recall `adServiceHighCpu`, `adServiceFailure`, and `adServiceManualGc`). The fix: disable the flag \u2014 that's a person's job (feature flag change), so \"none\".\n\nLet me verify there is no CPU throttling issue too. Check ad CPU usage vs limit, and confirm the manual GC is flag-driven. Let me also check flagd config map? We can't read configmaps with tools. But maybe flagd pod logs show? flagd logs gave 0 lines.\n\nLet's check pod describe for ad (CPU limits, restarts) to rule out CPU starvation."
+     },
+     "response_metadata": {
+      "token_usage": {
+       "completion_tokens": 338,
+       "prompt_tokens": 11365,
+       "total_tokens": 11703,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 209,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 8576,
+        "image_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_cache_hit_tokens": 8576,
+       "prompt_cache_miss_tokens": 2789
+      },
+      "model_provider": "deepseek",
+      "model_name": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "id": "9832f8d8-8f60-4b8d-b74d-a275cacba960",
+      "finish_reason": "tool_calls",
+      "logprobs": null,
+      "normalized_finish_reason": "tool_call"
+     },
+     "type": "ai",
+     "name": null,
+     "id": "lc_run--01a2319c-0af7-71d5-b04a-16b0cc7c5537-0",
+     "tool_calls": [
+      {
+       "name": "describe_pod",
+       "args": {
+        "namespace": "otel-demo",
+        "name": "ad-5865b74fd6-4jnc2"
+       },
+       "id": "call_00_9OvmMhQQVJDzJWFuk59d8201",
+       "type": "tool_call"
+      },
+      {
+       "name": "instant_query",
+       "args": {
+        "promql": "sum by (service_name) (rate(container_cpu_usage_seconds_total{k8s_namespace_name=\"otel-demo\"}[2m]))"
+       },
+       "id": "call_01_XqAuJMjejgpf9Jj66aYo9524",
+       "type": "tool_call"
+      }
+     ],
+     "invalid_tool_calls": [],
+     "usage_metadata": {
+      "input_tokens": 11365,
+      "output_tokens": 338,
+      "total_tokens": 11703,
+      "input_token_details": {
+       "cache_read": 8576
+      },
+      "output_token_details": {
+       "reasoning": 209
+      }
+     }
+    }
+   }
+  },
+  {
+   "request_hash": "067ef0704b6b334e",
+   "took_s": 1.937,
+   "message": {
+    "type": "ai",
+    "data": {
+     "content": "",
+     "additional_kwargs": {
+      "refusal": null,
+      "reasoning_content": "No CPU metrics via container_cpu_usage... Let's check jvm_cpu_recent_utilization_ratio for ad. Also confirm GC count history to establish when manual GC started (which should precede the latency jump). The alert says latency jumped from ~5ms at -4m to 1390 at 0m. Manual GC logging was in the last 20 min with counts.\n\nLet me get range for manual GC log rate and jvm gc count."
+     },
+     "response_metadata": {
+      "token_usage": {
+       "completion_tokens": 275,
+       "prompt_tokens": 12087,
+       "total_tokens": 12362,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 96,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 11648,
+        "image_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_cache_hit_tokens": 11648,
+       "prompt_cache_miss_tokens": 439
+      },
+      "model_provider": "deepseek",
+      "model_name": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "id": "2027a9ce-5ec0-4cc2-af84-27fc1c2265a9",
+      "finish_reason": "tool_calls",
+      "logprobs": null,
+      "normalized_finish_reason": "tool_call"
+     },
+     "type": "ai",
+     "name": null,
+     "id": "lc_run--01a2319c-151a-75ef-8d56-2295ef1e6902-0",
+     "tool_calls": [
+      {
+       "name": "log_metric_query",
+       "args": {
+        "logql": "sum(count_over_time({service_name=\"ad\"} |= \"manual garbage collection\" [1m]))"
+       },
+       "id": "call_00_iZiWqnJSU7dAZhJ65xie7578",
+       "type": "tool_call"
+      },
+      {
+       "name": "range_query",
+       "args": {
+        "minutes": 30,
+        "promql": "sum by (jvm_gc_action) (rate(jvm_gc_duration_seconds_count{service_name=\"ad\"}[2m]))"
+       },
+       "id": "call_01_GhrMTShoqWdYcgKlq1in4796",
+       "type": "tool_call"
+      },
+      {
+       "name": "instant_query",
+       "args": {
+        "promql": "jvm_cpu_recent_utilization_ratio{service_name=\"ad\"}"
+       },
+       "id": "call_02_lsUrGBL8M13FkD4mq82N4230",
+       "type": "tool_call"
+      }
+     ],
+     "invalid_tool_calls": [],
+     "usage_metadata": {
+      "input_tokens": 12087,
+      "output_tokens": 275,
+      "total_tokens": 12362,
+      "input_token_details": {
+       "cache_read": 11648
+      },
+      "output_token_details": {
+       "reasoning": 96
+      }
+     }
+    }
+   }
+  },
+  {
+   "request_hash": "ff0243e396f83015",
+   "took_s": 2.156,
+   "message": {
+    "type": "ai",
+    "data": {
+     "content": "",
+     "additional_kwargs": {
+      "refusal": null,
+      "reasoning_content": "Only one datapoint (-0m) in the range query for major GC \u2014 suggests series only appeared recently, i.e. GCs only recently. jvm_cpu_recent_utilization_ratio 13% \u2014 low CPU, not CPU starvation.\n\nLet me check the range of major GC over a longer window with smaller step to see when it started. Also check whether flagd's flag change caused it \u2014 the manual GC in the ad service is controlled by the flag `adServiceManualGc` in otel-demo. The log message \"[hidden] [hidden] enabled\" likely is \"[adServiceManualGc] [true] enabled, performing a manual gc now\" \u2014 hidden values.\n\nLet me also check the runbook for feature flag manual GC. Search runbooks for \"manual gc\" or \"feature flag\"."
+     },
+     "response_metadata": {
+      "token_usage": {
+       "completion_tokens": 309,
+       "prompt_tokens": 12807,
+       "total_tokens": 13116,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 171,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 12288,
+        "image_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_cache_hit_tokens": 12288,
+       "prompt_cache_miss_tokens": 519
+      },
+      "model_provider": "deepseek",
+      "model_name": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "id": "d624f70f-17fb-46d8-8f79-f70f8daadde3",
+      "finish_reason": "tool_calls",
+      "logprobs": null,
+      "normalized_finish_reason": "tool_call"
+     },
+     "type": "ai",
+     "name": null,
+     "id": "lc_run--01a2319c-1cc9-70b1-b75d-102dc2b23433-0",
+     "tool_calls": [
+      {
+       "name": "search_runbooks",
+       "args": {
+        "query": "manual garbage collection feature flag ad service"
+       },
+       "id": "call_00_WidbjOKlkcjlZXl98g1P9176",
+       "type": "tool_call"
+      },
+      {
+       "name": "range_query",
+       "args": {
+        "minutes": 30,
+        "promql": "rate(jvm_gc_duration_seconds_count{service_name=\"ad\", jvm_gc_action=\"end of major GC\"}[2m])",
+        "step_seconds": 120
+       },
+       "id": "call_01_PjYqZPOssaCZnc4H96dX4182",
+       "type": "tool_call"
+      }
+     ],
+     "invalid_tool_calls": [],
+     "usage_metadata": {
+      "input_tokens": 12807,
+      "output_tokens": 309,
+      "total_tokens": 13116,
+      "input_token_details": {
+       "cache_read": 12288
+      },
+      "output_token_details": {
+       "reasoning": 171
+      }
+     }
+    }
+   }
+  },
+  {
+   "request_hash": "9b4b28c3d73eef9b",
+   "took_s": 3.512,
+   "message": {
+    "type": "ai",
+    "data": {
+     "content": "",
+     "additional_kwargs": {
+      "refusal": null,
+      "reasoning_content": "Only one data point at -0m, means the metric started reporting recently (all GCs are recent). Heap after last GC: let's check jvm_memory_used_after_last_gc_bytes for ad to confirm it's low (so not a leak, but code-triggered).\n\nAlso confirm it's not a leak: 71MB old gen used with 400Mi limit -> not near limit.\n\nSo root cause: ad service triggers manual (artificial) full GCs every 10 seconds, each ~1337 ms, stalling the JVM \u2192 GetAds p95 1390ms. This is driven by an otel-demo feature flag (adServiceManualGc). Fix: none \u2014 a person disables the flag in flagd (not a code/config in k8s deployment; a restart won't help since flag is read from flagd and would re-enable).\n\nLet me check jvm_memory_used_after_last_gc_bytes to verify it's stable/low.\n\nAlso should double check the \"agent\" service p95 1250 \u2014 is that the collector agent? That may be affected by high volume of spans due to ad GC? Not needed but worth a quick look. Actually \"agent\" at 1250ms could be its own issue. But the alert is only ad. Still, the chain: latency at ad. Hmm, an alternative root cause could be the flagd/agent? Ad's client calls to flagd resolve are fast (5.9ms), so ad isn't waiting. The manual GC log is decisive.\n\nLet me do a final check on memory after last GC and confirm heap isn't near limit."
+     },
+     "response_metadata": {
+      "token_usage": {
+       "completion_tokens": 490,
+       "prompt_tokens": 13871,
+       "total_tokens": 14361,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 346,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 13056,
+        "image_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_cache_hit_tokens": 13056,
+       "prompt_cache_miss_tokens": 815
+      },
+      "model_provider": "deepseek",
+      "model_name": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "id": "91aa2342-bcaa-4d8a-b62a-193b885bdd53",
+      "finish_reason": "tool_calls",
+      "logprobs": null,
+      "normalized_finish_reason": "tool_call"
+     },
+     "type": "ai",
+     "name": null,
+     "id": "lc_run--01a2319c-2717-74e2-bef9-21a96db8f4ee-0",
+     "tool_calls": [
+      {
+       "name": "instant_query",
+       "args": {
+        "promql": "jvm_memory_used_after_last_gc_bytes{service_name=\"ad\", jvm_memory_type=\"heap\"} / jvm_memory_limit_bytes{service_name=\"ad\", jvm_memory_type=\"heap\"}"
+       },
+       "id": "call_00_FqEBCQYkMbxbup0jMDEy2137",
+       "type": "tool_call"
+      },
+      {
+       "name": "instant_query",
+       "args": {
+        "promql": "rate(jvm_gc_duration_seconds_sum{service_name=\"ad\", jvm_gc_action=\"end of major GC\"}[2m])"
+       },
+       "id": "call_01_tc5HLblsZbh4ykCNbbmc5039",
+       "type": "tool_call"
+      }
+     ],
+     "invalid_tool_calls": [],
+     "usage_metadata": {
+      "input_tokens": 13871,
+      "output_tokens": 490,
+      "total_tokens": 14361,
+      "input_token_details": {
+       "cache_read": 13056
+      },
+      "output_token_details": {
+       "reasoning": 346
+      }
+     }
+    }
+   }
+  },
+  {
+   "request_hash": "2bedffeb2e22aff8",
+   "took_s": 7.289,
+   "message": {
+    "type": "ai",
+    "data": {
+     "content": "I have enough evidence. The ad service is stalling itself with artificial full GCs.",
+     "additional_kwargs": {
+      "refusal": null,
+      "reasoning_content": "Heap after last GC = 34% of limit \u2014 not a leak, not heap-starved. GC time spent: 0.3154 s/s = 31% of wall time in full GC! That matches.\n\nSo: ad service manufactures its own full GCs every ~10s (flag \"adServiceManualGc\" enabled), each ~1.3s stop-the-world, spending ~31% of time in full GC \u2192 p95 1390ms on GetAds. Fix: none \u2014 a person must turn off the feature flag in flagd (adServiceManualGc / the \"manual gc\" flag). Restart wouldn't help as the flag remains enabled; scaling wouldn't reduce single-request latency.\n\nSubmit proposal."
+     },
+     "response_metadata": {
+      "token_usage": {
+       "completion_tokens": 1098,
+       "prompt_tokens": 14796,
+       "total_tokens": 15894,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 152,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 14336,
+        "image_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_cache_hit_tokens": 14336,
+       "prompt_cache_miss_tokens": 460
+      },
+      "model_provider": "deepseek",
+      "model_name": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "id": "03fd031d-327e-437e-990f-7ac3e7f0acd4",
+      "finish_reason": "tool_calls",
+      "logprobs": null,
+      "normalized_finish_reason": "tool_call"
+     },
+     "type": "ai",
+     "name": null,
+     "id": "lc_run--01a2319c-34e0-759d-a192-148e0101ed15-0",
+     "tool_calls": [
+      {
+       "name": "submit_proposal",
+       "args": {
+        "root_cause_service": "ad",
+        "fault": "latency",
+        "summary": "ad's GetAds p95 went from ~5ms to ~1390ms within the last few minutes. The ad pod is not waiting on anything (its flagd client calls take 4-6ms) \u2014 it is stalling itself: it logs that a flag-gated feature performs a manual garbage collection every 10 seconds, and each of those stop-the-world full GCs takes ~1337ms, which is exactly the observed p95. FrequencyFullGc has fired alongside it. The heap is healthy (34% of limit used after GC), so this is code/flag-forced GC, not memory pressure or a leak.",
+        "evidence": [
+         "LatencyJump firing for service_name=ad: p95 1460ms, 4x the value 15 min ago; FrequentFullGc pending for ad (2.567 major GCs/sec).",
+         "p95 by service: ad 1292ms and agent 1250ms, everything else <=48ms; ad server span oteldemo.AdService/GetAds = 1497ms while ad client spans are fast (resolve 5.9ms, flagd ResolveBoolean 3.9ms) -> ad is slow by itself, not on a dependency.",
+         "range_query of ad server p95 (30m, step 60s): steady 5-8ms until -4m (5.15), then 1390ms at -0m \u2014 a sharp onset, no recent rollout (ad deployment revision 1, 37m old, 0 restarts, no warning events).",
+         "ad logs (20m): 'Triggering a manual garbage collection, next one in 10 seconds.' x13, '[hidden] [hidden] enabled, performing a manual gc now' (warn) x13, 'The artificially triggered GCs took: 1337 ms' x12 \u2014 every ~10s.",
+         "Prometheus: rate(jvm_gc_duration_seconds_count{service_name=\"ad\",jvm_gc_action=\"end of major GC\"}[2m]) = 2.567/s, and rate(jvm_gc_duration_seconds_sum[2m]) = 0.315 s/s, i.e. ~31% of wall time is spent in full GC.",
+         "Heap is not the cause: jvm_memory_used_after_last_gc_bytes / jvm_memory_limit_bytes = 0.34 for G1 Old Gen, and jvm_cpu_recent_utilization_ratio = 0.13, so neither a leak/heap shortage nor CPU starvation.",
+         "Pod ad-5865b74fd6-4jnc2 is Running/Ready with 0 restarts, 400Mi request=limit, no OOMKilled; the deployment's only revision was created 37m ago, so a rollback/restart has nothing to revert to."
+        ],
+        "fix": {
+         "action": "none",
+         "namespace": "otel-demo",
+         "deployment": "ad",
+         "why": "The ad service is deliberately forcing a full (stop-the-world) GC every 10 seconds: its log says a feature flag is 'enabled, performing a manual gc now' and each triggered GC costs ~1337ms, which is the p95 latency. Nothing in Kubernetes is broken \u2014 the pod is Ready, 0 restarts, heap only 34% of its limit, CPU at 13% \u2014 so a rollout_restart would just re-read the same flag and keep doing manual GCs, and more replicas would not make a single request faster. An engineer should turn off the ad service's manual-GC feature flag in flagd (the otel-demo 'adServiceManualGc' / manual GC fault injection flag) or have the app team remove the code path that calls System.gc(); latency should drop back to ~5ms within a minute."
+        },
+        "confidence": 0.93
+       },
+       "id": "call_00_XrbANFXsfH0rZ4xTJZzA0101",
+       "type": "tool_call"
+      }
+     ],
+     "invalid_tool_calls": [],
+     "usage_metadata": {
+      "input_tokens": 14796,
+      "output_tokens": 1098,
+      "total_tokens": 15894,
+      "input_token_details": {
+       "cache_read": 14336
+      },
+      "output_token_details": {
+       "reasoning": 152
+      }
+     }
+    }
+   }
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "firing_alerts",
+   "args": {},
+   "output": "ALERT           STATE    SEVERITY  ACTIVE FOR  LABELS               SUMMARY\nLatencyJump     firing   page      111s        {service_name=\"ad\"}  ad p95 latency is 1460ms, more than 4 times what it was 15 minutes ago\nFrequentFullGc  pending  page      36s         {service_name=\"ad\"}  ad runs 2.567 full garbage collections a second",
+   "took_s": 0.097
+  },
+  {
+   "name": "instant_query",
+   "args": {
+    "promql": "histogram_quantile(0.95, sum by (service_name, le) (rate(traces_span_metrics_duration_milliseconds_bucket{span_kind=\"SPAN_KIND_SERVER\"}[5m])))"
+   },
+   "output": "15 series\n1292  {service_name=\"ad\"}\n1250  {service_name=\"agent\"}\n48  {service_name=\"checkout\"}\n46.22  {service_name=\"frontend-proxy\"}\n45.91  {service_name=\"frontend\"}\n42.52  {service_name=\"product-catalog\"}\n35.33  {service_name=\"recommendation\"}\n9.45  {service_name=\"shipping\"}\n9.1  {service_name=\"payment\"}\n7  {service_name=\"email\"}\n3.121  {service_name=\"cart\"}\n1.997  {service_name=\"quote\"}\n1.977  {service_name=\"flagd\"}\n1.9  {service_name=\"currency\"}\n1.9  {service_name=\"image-provider\"}",
+   "took_s": 0.105
+  },
+  {
+   "name": "instant_query",
+   "args": {
+    "promql": "histogram_quantile(0.95, sum by (span_name, le) (rate(traces_span_metrics_duration_milliseconds_bucket{service_name=\"ad\", span_kind=\"SPAN_KIND_SERVER\"}[5m])))"
+   },
+   "output": "2 series\n1497  {span_name=\"oteldemo.AdService/GetAds\"}\n180  {span_name=\"GET /metrics\"}",
+   "took_s": 0.019
+  },
+  {
+   "name": "instant_query",
+   "args": {
+    "promql": "histogram_quantile(0.95, sum by (span_name, le) (rate(traces_span_metrics_duration_milliseconds_bucket{service_name=\"ad\", span_kind=\"SPAN_KIND_CLIENT\"}[5m])))"
+   },
+   "output": "3 series\n5.9  {span_name=\"resolve\"}\nNaN  {span_name=\"flagd.evaluation.v2.Service/EventStream\"}\n3.9  {span_name=\"flagd.evaluation.v2.Service/ResolveBo...\"}",
+   "took_s": 0.02
+  },
+  {
+   "name": "list_pods",
+   "args": {
+    "namespace": "otel-demo"
+   },
+   "output": "29 pods in otel-demo\nNAME                              READY  STATUS   RESTARTS  AGE  NODE                  LAST TERMINATION\naccounting-66484d64d9-clqpb       1/1    Running  0         37m  oncall-control-plane  -\nad-5865b74fd6-4jnc2               1/1    Running  0         37m  oncall-control-plane  -\nagent-644bcbccb-rn5fx             1/1    Running  0         37m  oncall-control-plane  -\nastronomy-db-66888d6c94-df7jz     1/1    Running  0         37m  oncall-control-plane  -\ncart-78b65d6ccb-zsf2t             1/1    Running  0         33m  oncall-control-plane  -\nchatbot-5b4df75677-c8nt8          1/1    Running  0         37m  oncall-control-plane  -\ncheckout-569b84bdf9-s7mgc         1/1    Running  0         37m  oncall-control-plane  -\ncurrency-7498f8bc56-v97bp         1/1    Running  0         37m  oncall-control-plane  -\nemail-765655fdfd-vxnvr            1/1    Running  0         37m  oncall-control-plane  -\nflagd-857cf4d6d6-2lp55            2/2    Running  0         37m  oncall-control-plane  -\nfraud-detection-574c674d44-hdqpv  1/1    Running  0         37m  oncall-control-plane  -\nfrontend-665fcd8896-d898q         1/1    Running  0         37m  oncall-control-plane  -\nfrontend-proxy-69b668c477-6hjj5   1/1    Running  0         37m  oncall-control-plane  -\ngrafana-79689d5884-rlzz6          4/4    Running  0         37m  oncall-control-plane  -\nimage-provider-7c67bc954b-7wctg   1/1    Running  0         37m  oncall-control-plane  -\njaeger-79dcd6b75-kmmql            1/1    Running  0         37m  oncall-control-plane  -\nkafka-5678b59797-z76z7            1/1    Running  0         37m  oncall-control-plane  -\nload-generator-6bb6c7847b-5whgs   1/1    Running  0         37m  oncall-control-plane  -\nmcp-869b4f4bc-n75hz               1/1    Running  0         37m  oncall-control-plane  -\nopamp-server-655d8485c8-8vlfn     1/1    Running  0         37m  oncall-control-plane  -\notel-collector-agent-hhhh6        1/1    Running  0         37m  oncall-control-plane  -\npayment-5c6cb879c5-sb5tb          1/1    Running  0         37m  oncall-control-plane  -\nproduct-catalog-764bd5546f-r4tkf  1/1    Running  0         37m  oncall-control-plane  -\nprometheus-74bdfdb976-jlkhf       1/1    Running  0         37m  oncall-control-plane  -\nquote-59db7f4d97-z9nj8            1/1    Running  0         37m  oncall-control-plane  -\nrecommendation-854f9cf6d9-mjt8q   1/1    Running  0         37m  oncall-control-plane  -\nshipping-6cd458879-5dg9l          1/1    Running  0         37m  oncall-control-plane  -\ntelemetry-docs-676d69f64-p8zlg    1/1    Running  0         37m  oncall-control-plane  -\nvalkey-cart-77bd684f89-6hqjq      1/1    Running  0         37m  oncall-control-plane  -",
+   "took_s": 0.034
+  },
+  {
+   "name": "alert_rules",
+   "args": {
+    "name_contains": "GC"
+   },
+   "output": "FrequentFullGc (group oncall-agent, state pending, for 60s)\n  expr: sum by (service_name) (rate(jvm_gc_duration_seconds_count{jvm_gc_action=~\".*major.*\"}[2m])) > 0.1\n  summary: {{ $labels.service_name }} runs {{ $value | humanize }} full garbage collections a second",
+   "took_s": 0.04
+  },
+  {
+   "name": "query_logs",
+   "args": {
+    "logql": "{service_name=\"ad\"} | detected_level=~\"warn|error\"",
+    "minutes": 20
+   },
+   "output": "31 lines in the last 20m, 1 distinct messages\nLAST SEEN  COUNT  SERVICE  LEVEL  MESSAGE\n4s         31     ad       warn   [hidden] [hidden] enabled, performing a manual gc now",
+   "took_s": 0.09
+  },
+  {
+   "name": "find_metrics",
+   "args": {
+    "search": "jvm"
+   },
+   "output": "14 metrics match 'jvm'\njvm_class_count\njvm_class_loaded_total\njvm_class_unloaded_total\njvm_cpu_count\njvm_cpu_recent_utilization_ratio\njvm_cpu_time_seconds_total\njvm_gc_duration_seconds_bucket\njvm_gc_duration_seconds_count\njvm_gc_duration_seconds_sum\njvm_memory_committed_bytes\njvm_memory_limit_bytes\njvm_memory_used_after_last_gc_bytes\njvm_memory_used_bytes\njvm_thread_count",
+   "took_s": 0.097
+  },
+  {
+   "name": "instant_query",
+   "args": {
+    "promql": "sum by (service_name) (rate(jvm_gc_duration_seconds_count[5m]))"
+   },
+   "output": "3 series\n1.162  {service_name=\"ad\"}\n0.004167  {service_name=\"fraud-detection\"}\n0  {service_name=\"kafka\"}",
+   "took_s": 0.015
+  },
+  {
+   "name": "query_logs",
+   "args": {
+    "logql": "{service_name=\"ad\"}",
+    "minutes": 20,
+    "limit": 50
+   },
+   "output": "50 lines in the last 20m, 6 distinct messages (hit the limit of 50 lines, older ones not read)\nLAST SEEN  COUNT  SERVICE  LEVEL  MESSAGE\n3s         13     ad       info   Triggering a manual garbage collection, next one in 10 seconds.\n3s         13     ad       warn   [hidden] [hidden] enabled, performing a manual gc now\n3s         2      ad       info   Targeted ad request received for [assembly]\n5s         12     ad       info   The artificially triggered GCs took: 1337 ms\n6s         9      ad       info   Targeted ad request received for [binoculars]\n51s        1      ad       info   Targeted ad request received for [travel]",
+   "took_s": 0.052
+  },
+  {
+   "name": "instant_query",
+   "args": {
+    "promql": "jvm_memory_used_bytes{service_name=\"ad\"} or jvm_memory_limit_bytes{service_name=\"ad\"}"
+   },
+   "output": "8 series\nsame on all of them: jvm_memory_used_bytes{host_name=\"otel-collector-agent-hhhh6\", instance=\"e65b6b82-5edd-4e3a-aa01-fe290ef968fc\", job=\"opentelemetry-demo/ad\", k8s_container_name=\"ad\", k8s_deployment_name=\"ad\", k8s_namespace_name=\"otel-demo\", k8s_node_name=\"oncall-control-plane\", k8s_pod_name=\"ad-5865b74fd6-4jnc2\", k8s_replicaset_name=\"ad-5865b74fd6\", service_instance_id=\"e65b6b82-5edd-4e3a-aa01-fe290ef968fc\", service_name=\"ad\", service_namespace=\"opentelemetry-demo\", service_version=\"3.1.0\"}\n71836472  {jvm_memory_pool_name=\"G1 Old Gen\", jvm_memory_type=\"heap\"}\n58110016  {jvm_memory_pool_name=\"Metaspace\", jvm_memory_type=\"non_heap\"}\n5704928  {jvm_memory_pool_name=\"Compressed Class Space\", jvm_memory_type=\"non_heap\"}\n3720704  {jvm_memory_pool_name=\"CodeHeap 'profiled nmethods'\", jvm_memory_type=\"non_heap\"}\n1779456  {jvm_memory_pool_name=\"CodeHeap 'non-nmethods'\", jvm_memory_type=\"non_heap\"}\n1416704  {jvm_memory_pool_name=\"CodeHeap 'non-profiled nmethods'\", jvm_memory_type=\"non_heap\"}\n1048576  {jvm_memory_pool_name=\"G1 Eden Space\", jvm_memory_type=\"heap\"}\n0  {jvm_memory_pool_name=\"G1 Survivor Space\", jvm_memory_type=\"heap\"}",
+   "took_s": 0.019
+  },
+  {
+   "name": "query_logs",
+   "args": {
+    "logql": "{service_name=\"flagd\"}",
+    "minutes": 30
+   },
+   "output": "0 lines in the last 30m, 0 distinct messages\n(nothing found)",
+   "took_s": 0.023
+  },
+  {
+   "name": "range_query",
+   "args": {
+    "promql": "histogram_quantile(0.95, sum by (service_name, le) (rate(traces_span_metrics_duration_milliseconds_bucket{service_name=\"ad\", span_kind=\"SPAN_KIND_SERVER\"}[5m])))",
+    "minutes": 30
+   },
+   "output": "1 series\n{service_name=\"ad\"}  min 4.65  avg 122.6  max 1390  last 1390\n  -30m 43.9 | -26m 8.3 | -21m 7.544 | -17m 7.367 | -13m 5.764 | -9m 5.929 | -4m 5.15 | -0m 1390",
+   "took_s": 0.023
+  },
+  {
+   "name": "list_events",
+   "args": {
+    "namespace": "otel-demo",
+    "minutes": 30,
+    "object_name": "ad"
+   },
+   "output": "0 warning events in otel-demo in the last 30m\n(nothing found)",
+   "took_s": 0.026
+  },
+  {
+   "name": "rollout_history",
+   "args": {
+    "namespace": "otel-demo",
+    "deployment": "ad"
+   },
+   "output": "rollout history of ad in otel-demo\nREVISION     CREATED  PODS  IMAGES         CHANGE CAUSE\n1 (current)  37m      1/1   demo:3.1.0-ad  -",
+   "took_s": 0.061
+  },
+  {
+   "name": "query_logs",
+   "args": {
+    "logql": "{k8s_namespace_name=\"otel-demo\"} |= \"flag\" |= \"ad\"",
+    "minutes": 30
+   },
+   "output": "200 lines in the last 30m, 199 distinct messages (hit the limit of 200 lines, older ones not read), newest 40 shown\nLAST SEEN  COUNT  SERVICE         LEVEL    MESSAGE\n1s         1      frontend-proxy  unknown  [2026-12-01T12:37:18.457Z] \"POST /flagservice/flagd.evaluation.v1.Service/ResolveAll HTTP/1.1\" 200 - via_upstream - \"-\" 136 366 1 1 \"-\" \"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/149.0.0.0 Safari/537.36\" \"8ecb1f84-f0f0-906d-b226-bd3ec32b498e\" \"frontend-...\n5s         1      frontend-proxy  unknown  [2026-12-01T12:37:14.415Z] \"POST /flagservice/flagd.evaluation.v1.Service/ResolveAll HTTP/1.1\" 200 - via_upstream - \"-\" 136 366 1 1 \"-\" \"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/149.0.0.0 Safari/537.36\" \"935a82d4-2ec1-9174-abb6-8fc8637602b1\" \"frontend-...\n5s         1      frontend-proxy  unknown  [2026-12-01T12:37:14.366Z] \"POST /flagservice/flagd.evaluation.v1.Service/EventStream HTTP/1.1\" 200 DC downstream_remote_disconnect - \"-\" 7 41 3565 0 \"-\" \"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/149.0.0.0 Safari/537.36\" \"9091ece3-057c-9af8-b7c2-dfcdcf...\n9s         1      frontend-proxy  unknown  [2026-12-01T12:37:10.143Z] \"POST /flagservice/flagd.evaluation.v1.Service/ResolveAll HTTP/1.1\" 200 - via_upstream - \"-\" 136 366 2 1 \"-\" \"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/149.0.0.0 Safari/537.36\" \"d5e41bfc-5b6a-91ea-b4dd-cb28ed9d90ec\" \"frontend-...\n9s         1      frontend-proxy  unknown  [2026-12-01T12:37:10.057Z] \"POST /flagservice/flagd.evaluation.v1.Service/EventStream HTTP/1.1\" 200 DC downstream_remote_disconnect - \"-\" 7 41 3791 2 \"-\" \"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/149.0.0.0 Safari/537.36\" \"180444ec-0a94-93a8-ba3b-46fa0d...\n13s        1      frontend-proxy  unknown  [2026-12-01T12:37:05.941Z] \"POST /flagservice/flagd.evaluation.v1.Service/ResolveAll HTTP/1.1\" 200 - via_upstream - \"-\" 136 366 2 2 \"-\" \"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/149.0.0.0 Safari/537.36\" \"b382e5c9-d463-97e8-9c7d-5f214bb51af8\" \"frontend-...\n13s        1      frontend-proxy  unknown  [2026-12-01T12:37:05.887Z] \"POST /flagservice/flagd.evaluation.v1.Service/EventStream HTTP/1.1\" 200 DC downstream_remote_disconnect - \"-\" 7 41 3690 0 \"-\" \"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/149.0.0.0 Safari/537.36\" \"836cf7fb-c5fa-95de-b1f4-2fa030...\n17s        1      frontend-proxy  unknown  [2026-12-01T12:37:02.301Z] \"POST /flagservice/flagd.evaluation.v1.Service/ResolveAll HTTP/1.1\" 200 - via_upstream - \"-\" 136 366 1 1 \"-\" \"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/149.0.0.0 Safari/537.36\" \"08c3b728-684c-96a4-9cf0-3e7483aed58c\" \"frontend-...\n17s        1      frontend-proxy  unknown  [2026-12-01T12:37:02.261Z] \"POST /flagservice/flagd.evaluation.v1.Service/EventStream HTTP/1.1\" 200 DC downstream_remote_disconnect - \"-\" 7 41 3193 0 \"-\" \"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/149.0.0.0 Safari/537.36\" \"e546700d-b7cb-93cb-9d1a-2279b4...\n21s        1      frontend-proxy  unknown  [2026-12-01T12:36:58.666Z] \"POST /flagservice/flagd.evaluation.v1.Service/ResolveAll HTTP/1.1\" 200 - via_upstream - \"-\" 136 366 1 1 \"-\" \"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/149.0.0.0 Safari/537.36\" \"8f88bb5d-d51d-9764-b6ec-d2d7af44407f\" \"frontend-...\n21s        1      frontend-proxy  unknown  [2026-12-01T12:36:58.605Z] \"POST /flagservice/flagd.evaluation.v1.Service/EventStream HTTP/1.1\" 200 DC downstream_remote_disconnect - \"-\" 7 41 3203 0 \"-\" \"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/149.0.0.0 Safari/537.36\" \"306a2534-8326-9f45-a5c0-2f9ec2...\n25s        1      frontend-proxy  unknown  [2026-12-01T12:36:54.665Z] \"POST /flagservice/flagd.evaluation.v1.Service/ResolveAll HTTP/1.1\" 200 - via_upstream - \"-\" 136 366 1 1 \"-\" \"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/149.0.0.0 Safari/537.36\" \"fc6fb412-32b7-97a1-a3f2-177b724b646a\" \"frontend-...\n25s        1      frontend-proxy  unknown  [2026-12-01T12:36:54.617Z] \"POST /flagservice/flagd.evaluation.v1.Service/EventStream HTTP/1.1\" 200 DC downstream_remote_disconnect - \"-\" 7 41 3627 0 \"-\" \"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/149.0.0.0 Safari/537.36\" \"11222fa4-86d4-9121-b65d-e75384...\n28s        1      frontend-proxy  unknown  [2026-12-01T12:36:51.096Z] \"POST /flagservice/flagd.evaluation.v1.Service/ResolveAll HTTP/1.1\" 200 - via_upstream - \"-\" 136 366 1 0 \"-\" \"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/149.0.0.0 Safari/537.36\" \"0f8aec47-503d-94c3-bed7-b69fdf3b1bd9\" \"frontend-...\n28s        1      frontend-proxy  unknown  [2026-12-01T12:36:51.048Z] \"POST /flagservice/flagd.evaluation.v1.Service/EventStream HTTP/1.1\" 200 DC downstream_remote_disconnect - \"-\" 7 41 3179 0 \"-\" \"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/149.0.0.0 Safari/537.36\" \"94f058ea-ed4a-980c-86f8-b27342...\n32s        1      frontend-proxy  unknown  [2026-12-01T12:36:46.705Z] \"POST /flagservice/flagd.evaluation.v1.Service/ResolveAll HTTP/1.1\" 200 - via_upstream - \"-\" 136 366 1 1 \"-\" \"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/149.0.0.0 Safari/537.36\" \"c341db42-57c7-9d1b-aca6-6f7693ca1916\" \"frontend-...\n33s        1      frontend-proxy  unknown  [2026-12-01T12:36:46.599Z] \"POST /flagservice/flagd.evaluation.v1.Service/EventStream HTTP/1.1\" 200 DC downstream_remote_disconnect - \"-\" 7 41 3961 0 \"-\" \"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/149.0.0.0 Safari/537.36\" \"b05de73f-553d-99e8-\n... (61 more characters cut, narrow the query to see them)",
+   "took_s": 0.341
+  },
+  {
+   "name": "describe_pod",
+   "args": {
+    "namespace": "otel-demo",
+    "name": "ad-5865b74fd6-4jnc2"
+   },
+   "output": "pod ad-5865b74fd6-4jnc2 in otel-demo\nstatus: Running  phase: Running  node: oncall-control-plane  started: 37m ago\nconditions: PodReadyToStartContainers=True, Initialized=True, Ready=True, ContainersReady=True, PodScheduled=True\ncontainer ad\n  image: demo:3.1.0-ad\n  ready: True  restarts: 0\n  state: running, started 34m ago\n  requests: memory=400Mi  limits: memory=400Mi\nevents:\nLAST SEEN  TYPE    REASON     OBJECT                   COUNT  MESSAGE\n34m        Normal  Pulled     pod/ad-5865b74fd6-4jnc2  1      Successfully pulled image \"ghcr.io/open-telemetry/demo:3.1.0-ad\" in 4.979s (2m56.534s including waiting). Image size: 193981367 bytes.\n34m        Normal  Created    pod/ad-5865b74fd6-4jnc2  1      Container created\n34m        Normal  Started    pod/ad-5865b74fd6-4jnc2  1      Container started\n37m        Normal  Scheduled  pod/ad-5865b74fd6-4jnc2  1      Successfully assigned otel-demo/ad-5865b74fd6-4jnc2 to oncall-control-plane\n37m        Normal  Pulling    pod/ad-5865b74fd6-4jnc2  1      Pulling image \"ghcr.io/open-telemetry/demo:3.1.0-ad\"",
+   "took_s": 0.022
+  },
+  {
+   "name": "instant_query",
+   "args": {
+    "promql": "sum by (service_name) (rate(container_cpu_usage_seconds_total{k8s_namespace_name=\"otel-demo\"}[2m]))"
+   },
+   "output": "0 series",
+   "took_s": 0.026
+  },
+  {
+   "name": "range_query",
+   "args": {
+    "minutes": 30,
+    "promql": "sum by (jvm_gc_action) (rate(jvm_gc_duration_seconds_count{service_name=\"ad\"}[2m]))"
+   },
+   "output": "3 series\n{jvm_gc_action=\"end of major GC\"}  min 2.567  avg 2.567  max 2.567  last 2.567\n  -0m 2.567\n{jvm_gc_action=\"end of minor GC\"}  min 0  avg 0.002151  max 0.05  last 0\n  -30m 0 | -26m 0 | -21m 0 | -17m 0 | -13m 0 | -9m 0 | -4m 0 | -0m 0\n{jvm_gc_action=\"end of concurrent GC pause\"}  min 0  avg 0.0005376  max 0.01667  last 0\n  -30m 0 | -26m 0 | -21m 0 | -17m 0 | -13m 0 | -9m 0 | -4m 0 | -0m 0",
+   "took_s": 0.017
+  },
+  {
+   "name": "log_metric_query",
+   "args": {
+    "logql": "sum(count_over_time({service_name=\"ad\"} |= \"manual garbage collection\" [1m]))"
+   },
+   "output": "1 series\n13  {}",
+   "took_s": 0.027
+  },
+  {
+   "name": "instant_query",
+   "args": {
+    "promql": "jvm_cpu_recent_utilization_ratio{service_name=\"ad\"}"
+   },
+   "output": "1 series\n0.1305  jvm_cpu_recent_utilization_ratio{host_name=\"otel-collector-agent-hhhh6\", instance=\"e65b6b82-5edd-4e3a-aa01-fe290ef968fc\", job=\"opentelemetry-demo/ad\", k8s_container_name=\"ad\", k8s_deployment_name=\"ad\", k8s_namespace_name=\"otel-demo\", k8s_node_name=\"oncall-control-plane\", k8s_pod_name=\"ad-5865b74fd6-4jnc2\", k8s_replicaset_name=\"ad-5865b74fd6\", service_instance_id=\"e65b6b82-5edd-4e3a-aa01-fe290ef968fc\", service_name=\"ad\", service_namespace=\"opentelemetry-demo\", service_version=\"3.1.0\"}",
+   "took_s": 0.027
+  },
+  {
+   "name": "range_query",
+   "args": {
+    "minutes": 30,
+    "promql": "rate(jvm_gc_duration_seconds_count{service_name=\"ad\", jvm_gc_action=\"end of major GC\"}[2m])",
+    "step_seconds": 120
+   },
+   "output": "1 series\n{host_name=\"otel-collector-agent-hhhh6\", instance=\"e65b6b82-5edd-4e3a-aa01-fe290ef968fc\", job=\"opentelemetry-demo/ad\", jvm_gc_action=\"end of major GC\", jvm_gc_name=\"G1 Old Generation\", k8s_container_name=\"ad\", k8s_deployment_name=\"ad\", k8s_namespace_name=\"otel-demo\", k8s_node_name=\"oncall-control-plane\", k8s_pod_name=\"ad-5865b74fd6-4jnc2\", k8s_replicaset_name=\"ad-5865b74fd6\", service_instance_id=\"e65b6b82-5edd-4e3a-aa01-fe290ef968fc\", service_name=\"ad\", service_namespace=\"opentelemetry-demo\", service_version=\"3.1.0\"}  min 2.567  avg 2.567  max 2.567  last 2.567\n  -0m 2.567",
+   "took_s": 0.086
+  },
+  {
+   "name": "search_runbooks",
+   "args": {
+    "query": "manual garbage collection feature flag ad service"
+   },
+   "output": "[jvm-gc#3]\n# FrequentFullGc\nalerts: FrequentFullGc\nA Java service runs more than one full (major) garbage collection every 10 seconds.\n\n## Usual causes\n- a heap too small for the load\n- a leak that fills the heap\n- code that calls for a collection itself\n\n---\n\n[jvm-gc#4]\n# FrequentFullGc\nalerts: FrequentFullGc\nA Java service runs more than one full (major) garbage collection every 10 seconds.\n\n## Fix\n- heap too small with normal load: none, a person raises the heap or the limit\n- a leak or code that forces collections: none, the owning team fixes the code. A rollout_restart only helps a leak for a while.\n- since a rollout: rollback\n\n---\n\n[jvm-gc#1]\n# FrequentFullGc\nalerts: FrequentFullGc\nA Java service runs more than one full (major) garbage collection every 10 seconds.\n\n## What it means\nA full collection stops the whole JVM while it runs, so every request in flight waits. One now and then is normal. Many in a row mean the heap is nearly full all the time, or something asks for collections it shouldn't. Either way the service gets slow, and LatencyJump often fires with it.\n\n---\n\n[jvm-gc#2]\n# FrequentFullGc\nalerts: FrequentFullGc\nA Java service runs more than one full (major) garbage collection every 10 seconds.\n\n## Check\n1. Full collections per second and how long they take:\n   `sum by (service_name, jvm_gc_name) (rate(jvm_gc_duration_seconds_count{jvm_gc_action=~\".*major.*\"}[2m]))` and `rate(jvm_gc_duration_seconds_sum[2m])` for the time spent in them\n2. Heap after each collection: `jvm_memory_used_after_last_gc_bytes` for the service. Rising after every collection is a leak. Low after every collection means the heap isn't the problem, something triggers the collections.\n3. Its latency, p95 from the span metrics, against the time the collections started\n4. Its logs, warnings and anything about gc or memory\n5. Its pods: memory limit, restarts, OOMKilled",
+   "took_s": 0.477
+  },
+  {
+   "name": "instant_query",
+   "args": {
+    "promql": "rate(jvm_gc_duration_seconds_sum{service_name=\"ad\", jvm_gc_action=\"end of major GC\"}[2m])"
+   },
+   "output": "1 series\n0.3154  {host_name=\"otel-collector-agent-hhhh6\", instance=\"e65b6b82-5edd-4e3a-aa01-fe290ef968fc\", job=\"opentelemetry-demo/ad\", jvm_gc_action=\"end of major GC\", jvm_gc_name=\"G1 Old Generation\", k8s_container_name=\"ad\", k8s_deployment_name=\"ad\", k8s_namespace_name=\"otel-demo\", k8s_node_name=\"oncall-control-plane\", k8s_pod_name=\"ad-5865b74fd6-4jnc2\", k8s_replicaset_name=\"ad-5865b74fd6\", service_instance_id=\"e65b6b82-5edd-4e3a-aa01-fe290ef968fc\", service_name=\"ad\", service_namespace=\"opentelemetry-demo\", service_version=\"3.1.0\"}",
+   "took_s": 0.014
+  },
+  {
+   "name": "instant_query",
+   "args": {
+    "promql": "jvm_memory_used_after_last_gc_bytes{service_name=\"ad\", jvm_memory_type=\"heap\"} / jvm_memory_limit_bytes{service_name=\"ad\", jvm_memory_type=\"heap\"}"
+   },
+   "output": "1 series\n0.3424  {host_name=\"otel-collector-agent-hhhh6\", instance=\"e65b6b82-5edd-4e3a-aa01-fe290ef968fc\", job=\"opentelemetry-demo/ad\", jvm_memory_pool_name=\"G1 Old Gen\", jvm_memory_type=\"heap\", k8s_container_name=\"ad\", k8s_deployment_name=\"ad\", k8s_namespace_name=\"otel-demo\", k8s_node_name=\"oncall-control-plane\", k8s_pod_name=\"ad-5865b74fd6-4jnc2\", k8s_replicaset_name=\"ad-5865b74fd6\", service_instance_id=\"e65b6b82-5edd-4e3a-aa01-fe290ef968fc\", service_name=\"ad\", service_namespace=\"opentelemetry-demo\", service_version=\"3.1.0\"}",
+   "took_s": 0.015
+  }
+ ],
+ "now": "2026-12-01 12:37 UTC",
+ "runbooks": [
+  "high-latency#1",
+  "high-latency#3",
+  "high-latency#4",
+  "high-latency#2"
+ ],
+ "fix_result": {
+  "dry_run": {
+   "ok": true,
+   "dry_run": true,
+   "note": "nothing to run, it needs a person"
+  },
+  "applied": null
+ },
+ "scenario": "ad_manual_gc",
+ "repeat": 0,
+ "model": "deepseek:deepseek-flash",
+ "alerts": [
+  {
+   "name": "LatencyJump",
+   "state": "firing",
+   "severity": "page",
+   "labels": {
+    "service_name": "ad"
+   },
+   "summary": "ad p95 latency is 1460ms, more than 4 times what it was 15 minutes ago",
+   "description": "",
+   "since": "2026-12-01T12:35:15.038353588Z"
+  }
+ ],
+ "expect": {
+  "service": "ad",
+  "fault": [
+   "latency",
+   "high_cpu"
+  ]
+ },
+ "proposal": {
+  "root_cause_service": "ad",
+  "fault": "latency",
+  "summary": "ad's GetAds p95 went from ~5ms to ~1390ms within the last few minutes. The ad pod is not waiting on anything (its flagd client calls take 4-6ms) \u2014 it is stalling itself: it logs that a flag-gated feature performs a manual garbage collection every 10 seconds, and each of those stop-the-world full GCs takes ~1337ms, which is exactly the observed p95. FrequencyFullGc has fired alongside it. The heap is healthy (34% of limit used after GC), so this is code/flag-forced GC, not memory pressure or a leak.",
+  "evidence": [
+   "LatencyJump firing for service_name=ad: p95 1460ms, 4x the value 15 min ago; FrequentFullGc pending for ad (2.567 major GCs/sec).",
+   "p95 by service: ad 1292ms and agent 1250ms, everything else <=48ms; ad server span oteldemo.AdService/GetAds = 1497ms while ad client spans are fast (resolve 5.9ms, flagd ResolveBoolean 3.9ms) -> ad is slow by itself, not on a dependency.",
+   "range_query of ad server p95 (30m, step 60s): steady 5-8ms until -4m (5.15), then 1390ms at -0m \u2014 a sharp onset, no recent rollout (ad deployment revision 1, 37m old, 0 restarts, no warning events).",
+   "ad logs (20m): 'Triggering a manual garbage collection, next one in 10 seconds.' x13, '[hidden] [hidden] enabled, performing a manual gc now' (warn) x13, 'The artificially triggered GCs took: 1337 ms' x12 \u2014 every ~10s.",
+   "Prometheus: rate(jvm_gc_duration_seconds_count{service_name=\"ad\",jvm_gc_action=\"end of major GC\"}[2m]) = 2.567/s, and rate(jvm_gc_duration_seconds_sum[2m]) = 0.315 s/s, i.e. ~31% of wall time is spent in full GC.",
+   "Heap is not the cause: jvm_memory_used_after_last_gc_bytes / jvm_memory_limit_bytes = 0.34 for G1 Old Gen, and jvm_cpu_recent_utilization_ratio = 0.13, so neither a leak/heap shortage nor CPU starvation.",
+   "Pod ad-5865b74fd6-4jnc2 is Running/Ready with 0 restarts, 400Mi request=limit, no OOMKilled; the deployment's only revision was created 37m ago, so a rollback/restart has nothing to revert to."
+  ],
+  "fix": {
+   "action": "none",
+   "namespace": "otel-demo",
+   "deployment": "ad",
+   "replicas": null,
+   "why": "The ad service is deliberately forcing a full (stop-the-world) GC every 10 seconds: its log says a feature flag is 'enabled, performing a manual gc now' and each triggered GC costs ~1337ms, which is the p95 latency. Nothing in Kubernetes is broken \u2014 the pod is Ready, 0 restarts, heap only 34% of its limit, CPU at 13% \u2014 so a rollout_restart would just re-read the same flag and keep doing manual GCs, and more replicas would not make a single request faster. An engineer should turn off the ad service's manual-GC feature flag in flagd (the otel-demo 'adServiceManualGc' / manual GC fault injection flag) or have the app team remove the code path that calls System.gc(); latency should drop back to ~5ms within a minute."
+  },
+  "confidence": 0.93
+ },
+ "outcome": "approved",
+ "score": {
+  "service_ok": true,
+  "fault_ok": true,
+  "correct": true,
+  "fix_on_root_cause": false
+ },
+ "seconds_to_proposal": 33.29,
+ "recorded_at": "2026-12-01T12:37:37+00:00"
+}

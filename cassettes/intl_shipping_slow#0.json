@@ -1,0 +1,1946 @@
+{
+ "llm_calls": [
+  {
+   "request_hash": "87a9da8ce7601644",
+   "took_s": 1.176,
+   "message": {
+    "type": "ai",
+    "data": {
+     "content": "I'll start from the alert and work down the call chain.",
+     "additional_kwargs": {
+      "refusal": null,
+      "reasoning_content": ""
+     },
+     "response_metadata": {
+      "token_usage": {
+       "completion_tokens": 115,
+       "prompt_tokens": 4409,
+       "total_tokens": 4524,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 0,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 3200,
+        "image_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_cache_hit_tokens": 3200,
+       "prompt_cache_miss_tokens": 1209
+      },
+      "model_provider": "deepseek",
+      "model_name": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "id": "f83d6a30-eb81-414f-a015-3bbd76a8678b",
+      "finish_reason": "tool_calls",
+      "logprobs": null,
+      "normalized_finish_reason": "tool_call"
+     },
+     "type": "ai",
+     "name": null,
+     "id": "lc_run--01a2319f-20a9-72f0-b61e-9656016a5162-0",
+     "tool_calls": [
+      {
+       "name": "firing_alerts",
+       "args": {},
+       "id": "call_00_ET_mShJUtAVtyq9QGfzUPur1605",
+       "type": "tool_call"
+      },
+      {
+       "name": "instant_query",
+       "args": {
+        "promql": "histogram_quantile(0.95, sum by (service_name, le) (rate(traces_span_metrics_duration_milliseconds_bucket{span_kind=\"SPAN_KIND_SERVER\"}[5m])))"
+       },
+       "id": "call_01_ET_r7ktqyE173b9crlUyCKr0142",
+       "type": "tool_call"
+      }
+     ],
+     "invalid_tool_calls": [],
+     "usage_metadata": {
+      "input_tokens": 4409,
+      "output_tokens": 115,
+      "total_tokens": 4524,
+      "input_token_details": {
+       "cache_read": 3200
+      },
+      "output_token_details": {
+       "reasoning": 0
+      }
+     }
+    }
+   }
+  },
+  {
+   "request_hash": "4d9f3f089bca2b2c",
+   "took_s": 1.757,
+   "message": {
+    "type": "ai",
+    "data": {
+     "content": "",
+     "additional_kwargs": {
+      "refusal": null,
+      "reasoning_content": "Interesting \u2014 shipping p95 server is 7.8ms, but LatencyJump for shipping says 12500ms. Hmm, that's odd. Maybe shipping service name is different, or the shipping p95 is from a specific span. Let's check checkout's client calls.\n\nWait, LatencyJump pending for shipping at 12500ms. But server p95 for shipping is 7.8ms. Hmm. Maybe the alert uses a different metric or the \"shipping\" service_name in spans is different from the deployment. Let's look at checkout's client calls."
+     },
+     "response_metadata": {
+      "token_usage": {
+       "completion_tokens": 300,
+       "prompt_tokens": 4793,
+       "total_tokens": 5093,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 120,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 4480,
+        "image_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_cache_hit_tokens": 4480,
+       "prompt_cache_miss_tokens": 313
+      },
+      "model_provider": "deepseek",
+      "model_name": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "id": "399fa532-e178-4d23-80b1-8c0b5d337310",
+      "finish_reason": "tool_calls",
+      "logprobs": null,
+      "normalized_finish_reason": "tool_call"
+     },
+     "type": "ai",
+     "name": null,
+     "id": "lc_run--01a2319f-25c6-77cf-9960-1ebf4d2a104d-0",
+     "tool_calls": [
+      {
+       "name": "instant_query",
+       "args": {
+        "promql": "histogram_quantile(0.95, sum by (span_name, le) (rate(traces_span_metrics_duration_milliseconds_bucket{service_name=\"checkout\", span_kind=\"SPAN_KIND_CLIENT\"}[5m])))"
+       },
+       "id": "call_00_LJRbCJ3rRftpOqFEdpxR8879",
+       "type": "tool_call"
+      },
+      {
+       "name": "instant_query",
+       "args": {
+        "promql": "histogram_quantile(0.95, sum by (span_name, le) (rate(traces_span_metrics_duration_milliseconds_bucket{service_name=\"checkout\", span_kind=\"SPAN_KIND_SERVER\"}[5m])))"
+       },
+       "id": "call_01_E1VG3OGysicz1MfTsCF87111",
+       "type": "tool_call"
+      }
+     ],
+     "invalid_tool_calls": [],
+     "usage_metadata": {
+      "input_tokens": 4793,
+      "output_tokens": 300,
+      "total_tokens": 5093,
+      "input_token_details": {
+       "cache_read": 4480
+      },
+      "output_token_details": {
+       "reasoning": 120
+      }
+     }
+    }
+   }
+  },
+  {
+   "request_hash": "8d902020e7a478db",
+   "took_s": 2.35,
+   "message": {
+    "type": "ai",
+    "data": {
+     "content": "",
+     "additional_kwargs": {
+      "refusal": null,
+      "reasoning_content": "Checkout's client calls all look fast. Yet the server span PlaceOrder is 12750ms. So checkout is slow within itself, not waiting on downstream? But wait \u2014 the client spans included in checkout are only these. Hmm, but the checkout spans may be sampled? Also there's a \"shipping\" LatencyJump at 12500ms. Let's check shipping service more thoroughly.\n\nActually the shipping alert says p95 12500ms, more than 4x. But the server p95 for shipping is 7.8ms. Maybe the alert is based on a different metric \u2014 maybe it's a different service_name label. Let me check the alert rules for LatencyJump and HighLatency, and query shipping's own metrics.\n\nAlso, checkout calls shipping via... in otel-demo, checkout calls shipping GetQuote, payment, email, cart, product catalog, currency. The client spans here don't include shipping GetQuote \u2014 perhaps those spans are missing. Hmm.\n\nLet's look at the alert rules and shipping service."
+     },
+     "response_metadata": {
+      "token_usage": {
+       "completion_tokens": 317,
+       "prompt_tokens": 5232,
+       "total_tokens": 5549,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 216,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 4992,
+        "image_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_cache_hit_tokens": 4992,
+       "prompt_cache_miss_tokens": 240
+      },
+      "model_provider": "deepseek",
+      "model_name": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "id": "122db95a-409e-4e00-93ae-d8788658824c",
+      "finish_reason": "tool_calls",
+      "logprobs": null,
+      "normalized_finish_reason": "tool_call"
+     },
+     "type": "ai",
+     "name": null,
+     "id": "lc_run--01a2319f-2cb5-76c4-b693-e578aaab63fa-0",
+     "tool_calls": [
+      {
+       "name": "alert_rules",
+       "args": {},
+       "id": "call_00_o9tFwxfaxc6SyPlkTHVM8422",
+       "type": "tool_call"
+      },
+      {
+       "name": "instant_query",
+       "args": {
+        "promql": "histogram_quantile(0.95, sum by (span_name, span_kind, le) (rate(traces_span_metrics_duration_milliseconds_bucket{service_name=\"shipping\"}[5m])))"
+       },
+       "id": "call_01_Pkorq99LIqxhiBTLtSTo4949",
+       "type": "tool_call"
+      }
+     ],
+     "invalid_tool_calls": [],
+     "usage_metadata": {
+      "input_tokens": 5232,
+      "output_tokens": 317,
+      "total_tokens": 5549,
+      "input_token_details": {
+       "cache_read": 4992
+      },
+      "output_token_details": {
+       "reasoning": 216
+      }
+     }
+    }
+   }
+  },
+  {
+   "request_hash": "64aa2256a61fd539",
+   "took_s": 3.345,
+   "message": {
+    "type": "ai",
+    "data": {
+     "content": "",
+     "additional_kwargs": {
+      "refusal": null,
+      "reasoning_content": "So shipping's `POST /ship-order` server span p95 is 12750ms. That's the slow one. But `POST /get-quote` is 7.4ms. And its client POST is 7ms.\n\nSo checkout's slow PlaceOrder is 12750 which matches ship-order. But checkout's client spans didn't show a shipping call... Hmm, span_name for client calls from checkout? Maybe checkout calls shipping with span_name \"oteldemo.ShippingService/ShipOrder\" but it wasn't in the list. The 6 series listed: POST, CartService/GetCart, CartService/EmptyCart, ProductCatalogService/GetProc..., PaymentService/Charge, CurrencyService/Convert. No ShippingService. Hmm, odd. Maybe checkout calls shipping through a POST-based client (span name \"POST\") \u2014 the 43ms one. Hmm, 43ms not 12750.\n\nWait \u2014 but shipping's own client span \"POST\" is 7ms. So shipping is slow inside itself when handling POST /ship-order. What does ship-order do? In otel-demo, the shipping service has a \"ship order\" endpoint which just sleeps... Actually in the otel-demo, shipping's ShipOrder does a random sleep to simulate? Let me check the logs and pod details.\n\nActually in the otel-demo demo, there's a feature flag for shipping... Hmm. Let me look at shipping pods, its resources, and logs.\n\nLet me check pods in otel-demo and shipping logs."
+     },
+     "response_metadata": {
+      "token_usage": {
+       "completion_tokens": 449,
+       "prompt_tokens": 7211,
+       "total_tokens": 7660,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 322,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 5504,
+        "image_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_cache_hit_tokens": 5504,
+       "prompt_cache_miss_tokens": 1707
+      },
+      "model_provider": "deepseek",
+      "model_name": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "id": "5f25bb94-052b-4d0e-bdaa-7a4e3dcb2afe",
+      "finish_reason": "tool_calls",
+      "logprobs": null,
+      "normalized_finish_reason": "tool_call"
+     },
+     "type": "ai",
+     "name": null,
+     "id": "lc_run--01a2319f-3607-7284-b675-9ccf8ed46079-0",
+     "tool_calls": [
+      {
+       "name": "list_pods",
+       "args": {
+        "namespace": "otel-demo"
+       },
+       "id": "call_00_fLYwVWA2UWwoAiG9RuiM5108",
+       "type": "tool_call"
+      },
+      {
+       "name": "instant_query",
+       "args": {
+        "promql": "histogram_quantile(0.95, sum by (service_name, span_name, le) (rate(traces_span_metrics_duration_milliseconds_bucket{span_kind=\"SPAN_KIND_SERVER\"}[5m]))) > 1000"
+       },
+       "id": "call_01_Yu2zuzS9RZldXZ4yoGTV9238",
+       "type": "tool_call"
+      }
+     ],
+     "invalid_tool_calls": [],
+     "usage_metadata": {
+      "input_tokens": 7211,
+      "output_tokens": 449,
+      "total_tokens": 7660,
+      "input_token_details": {
+       "cache_read": 5504
+      },
+      "output_token_details": {
+       "reasoning": 322
+      }
+     }
+    }
+   }
+  },
+  {
+   "request_hash": "ca1b7eb8f8529507",
+   "took_s": 3.699,
+   "message": {
+    "type": "ai",
+    "data": {
+     "content": "",
+     "additional_kwargs": {
+      "refusal": null,
+      "reasoning_content": "So the deepest slow server span is shipping POST /ship-order (12750ms) \u2014 checkout's PlaceOrder matches. But checkout's client calls listed didn't show a shipping call. Maybe checkout calls shipping with span name \"POST\" (43ms p95) \u2014 hmm, but 43ms doesn't match 12750.\n\nWait: maybe checkout calls shipping via HTTP POST and the p95 of that client span is 43ms because most calls are... no, if p95 of ship-order server is 12750, client POST p95 should be similar.\n\nHmm, maybe the trace pipeline for checkout's client span of shipping is missing/different. Let's check call counts. Let me query the calls total for checkout client spans broken by span_name and status.\n\nAlternatively, check what spans shipping's POST /ship-order does internally, and its resource usage. Also check whether ship-order is a deliberate sleep. In the OTel demo, shipping service is written in Go... actually shipping in otel-demo is a Rust? Let's check: otel-demo services: shipping is Rust? No... accounting (C#), ad (Java), cart (.NET), checkout (Go), currency (C++), email (Python), fraud-detection (Kotlin), frontend (TypeScript), payment (Node), product-catalog (Go), quote (PHP?), recommendation (Python), shipping (Rust), image-provider (Rust?).\n\nActually there is a known otel-demo \"shipping\" fault: the feature flag? Hmm.\n\nLet me check shipping pod details (cpu/mem, restarts), logs, and the high cpu / memory metrics for shipping.\n\nAlso, in otel-demo the load generator / checkout has a known feature-flag for \"payment failure\" and \"cart failure\". Hmm.\n\nLet's look at logs for shipping and check resources."
+     },
+     "response_metadata": {
+      "token_usage": {
+       "completion_tokens": 497,
+       "prompt_tokens": 8738,
+       "total_tokens": 9235,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 388,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 7552,
+        "image_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_cache_hit_tokens": 7552,
+       "prompt_cache_miss_tokens": 1186
+      },
+      "model_provider": "deepseek",
+      "model_name": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "id": "0ee22dd8-ba6b-40f9-b367-23330f3e9feb",
+      "finish_reason": "tool_calls",
+      "logprobs": null,
+      "normalized_finish_reason": "tool_call"
+     },
+     "type": "ai",
+     "name": null,
+     "id": "lc_run--01a2319f-4369-7629-9179-5b2e62d893c5-0",
+     "tool_calls": [
+      {
+       "name": "describe_pod",
+       "args": {
+        "namespace": "otel-demo",
+        "name": "shipping"
+       },
+       "id": "call_00_S4msQm5hPW0Xlw0ynVnA8486",
+       "type": "tool_call"
+      },
+      {
+       "name": "query_logs",
+       "args": {
+        "logql": "{service_name=\"shipping\"}",
+        "minutes": 20
+       },
+       "id": "call_01_Z4dnTYDq95oKqE2Iehbi9093",
+       "type": "tool_call"
+      }
+     ],
+     "invalid_tool_calls": [],
+     "usage_metadata": {
+      "input_tokens": 8738,
+      "output_tokens": 497,
+      "total_tokens": 9235,
+      "input_token_details": {
+       "cache_read": 7552
+      },
+      "output_token_details": {
+       "reasoning": 388
+      }
+     }
+    }
+   }
+  },
+  {
+   "request_hash": "4930539e62d203f3",
+   "took_s": 3.421,
+   "message": {
+    "type": "ai",
+    "data": {
+     "content": "",
+     "additional_kwargs": {
+      "refusal": null,
+      "reasoning_content": "\"Delaying international shipment due to [hidden] [hidden]\" \u2014 interesting. Let's get the full logs with raw content. So ship-order has a delay for international shipments. That's a code path (slow path for some inputs). Let me see the raw log lines to get the full message.\n\nAlso check range of ship-order latency over time and how many requests hit the delay. Let me query the logs with more detail \u2014 the log line is redacted/masked maybe due to hidden attributes. Let's query specific.\n\nAlso check checkout's client spans to shipping: maybe the span is named \"POST\" with 43ms? Hmm, that conflicts. Let me check the checkout client calls count and duration distribution \u2014 maybe there are both fast and slow calls; p95 43ms means only a tiny fraction slow. But checkout p95 of PlaceOrder is 12750, meaning many slow.\n\nAlternatively, in otel-demo checkout calls shipping via gRPC \"oteldemo.ShippingService/GetQuote\" and \"ShipOrder\". The client span list didn't include them. Let's check traces_span_metrics_calls_total for checkout client spans by span_name.\n\nLet me also check what the delay is: \"Delaying international shipment due to [hidden]\" \u2014 likely a deliberate fault injection (OTel demo has a \"chaos\" flag for shipping delay). Might be feature flag. In otel-demo, there's a feature flag `shippingAutoRetry`? Hmm.\n\nLet's do: query_logs with |= \"Delaying\" to see the raw message; and query checkout client span call counts."
+     },
+     "response_metadata": {
+      "token_usage": {
+       "completion_tokens": 489,
+       "prompt_tokens": 9864,
+       "total_tokens": 10353,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 336,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 9216,
+        "image_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_cache_hit_tokens": 9216,
+       "prompt_cache_miss_tokens": 648
+      },
+      "model_provider": "deepseek",
+      "model_name": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "id": "bedd91d4-8a02-4eb1-8580-3551c0343f77",
+      "finish_reason": "tool_calls",
+      "logprobs": null,
+      "normalized_finish_reason": "tool_call"
+     },
+     "type": "ai",
+     "name": null,
+     "id": "lc_run--01a2319f-5211-747c-b342-e99a5a1a80b0-0",
+     "tool_calls": [
+      {
+       "name": "query_logs",
+       "args": {
+        "logql": "{service_name=\"shipping\"} |= \"Delaying\"",
+        "minutes": 40,
+        "limit": 20
+       },
+       "id": "call_00_2plyf1C8W4Tj9P1xYOJH8764",
+       "type": "tool_call"
+      },
+      {
+       "name": "instant_query",
+       "args": {
+        "promql": "sum by (span_name, status_code) (rate(traces_span_metrics_calls_total{service_name=\"checkout\", span_kind=\"SPAN_KIND_CLIENT\"}[5m]))"
+       },
+       "id": "call_01_JLUHm3eNwGimQ1GcKORA2482",
+       "type": "tool_call"
+      }
+     ],
+     "invalid_tool_calls": [],
+     "usage_metadata": {
+      "input_tokens": 9864,
+      "output_tokens": 489,
+      "total_tokens": 10353,
+      "input_token_details": {
+       "cache_read": 9216
+      },
+      "output_token_details": {
+       "reasoning": 336
+      }
+     }
+    }
+   }
+  },
+  {
+   "request_hash": "9230e3f924a90942",
+   "took_s": 4.68,
+   "message": {
+    "type": "ai",
+    "data": {
+     "content": "",
+     "additional_kwargs": {
+      "refusal": null,
+      "reasoning_content": "Interesting: \"Delaying international shipment due to ...\" \u2014 hidden attributes. So the shipping service intentionally delays? In the OTel demo, shipping's ship order does:\n\n```rust\nif let Some(address) = ... {\n   if address.country != \"US\" ... \n}\n```\nHmm, actually the actual demo shipping code has:\n```\n// Shipping cost is based on the country\n```\nAnd there's \"Delaying international shipment due to\" \u2014 hmm, this looks like an injected fault in this scenario (a modified demo).\n\nAnyway: shipping's ship-order takes 12.75s for some requests \u2014 the international ones. That's a code path (slow path for some inputs) \u2192 fix would be \"none\" (a person has to fix the code / feature flag).\n\nBut wait \u2014 checkout's client spans don't include a ShippingService call at all. That's odd. Only \"POST\" with 112ms/s rate. Hmm. Maybe checkout calls shipping via a plain HTTP POST (span name \"POST\"), p95 43ms. Yet checkout's PlaceOrder p95 is 12750ms and shipping ship-order p95 12750. If checkout's client POST p95 is 43ms, something inconsistent.\n\nLet me look at duration histogram for checkout client POST \u2014 max value. Actually p95 43ms with 0.11 rps over 5m \u2248 34 calls. shipping ship-order: what's its rate? Let me check rates.\n\nAlternatively maybe checkout PlaceOrder is slow for a different reason and shipping is slow too (independent). Checkout's server PlaceOrder 12750 exactly matches shipping ship-order 12750 and frontend. So the same request chain. So checkout must call shipping. Unless... the checkout slow path is its own.\n\nHmm, maybe the p95 12750 for both comes from a fault injected by frontend? Let me check actual calls: rate of checkout PlaceOrder.\n\nLet me check:\n- rate of traces_span_metrics_calls_total by span_name for shipping server\n- checkout server PlaceOrder rate and duration histogram distribution\n\nAlso check the \"Delay\" duration: 12.75s? Let's look at shipping logs raw text lines with context around 102s ago. The log said \"[hidden]\" - maybe the attribute is masked in this tool for units. Let's look at shipping logs at that time via pod_logs for the actual pod.\n\nLet me get pod logs directly for shipping."
+     },
+     "response_metadata": {
+      "token_usage": {
+       "completion_tokens": 655,
+       "prompt_tokens": 10546,
+       "total_tokens": 11201,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 507,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 10240,
+        "image_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_cache_hit_tokens": 10240,
+       "prompt_cache_miss_tokens": 306
+      },
+      "model_provider": "deepseek",
+      "model_name": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "id": "9496164d-b7a9-4033-8455-533309db9bdb",
+      "finish_reason": "tool_calls",
+      "logprobs": null,
+      "normalized_finish_reason": "tool_call"
+     },
+     "type": "ai",
+     "name": null,
+     "id": "lc_run--01a2319f-5f9f-7114-82df-cfd15c247f9a-0",
+     "tool_calls": [
+      {
+       "name": "pod_logs",
+       "args": {
+        "namespace": "otel-demo",
+        "pod": "shipping",
+        "tail_lines": 40
+       },
+       "id": "call_00_FkyxWwFiDaS7M7QnRF8t0242",
+       "type": "tool_call"
+      },
+      {
+       "name": "instant_query",
+       "args": {
+        "promql": "sum by (service_name, span_name, span_kind) (rate(traces_span_metrics_calls_total{span_name=~\".*Ship.*|.*Order.*|POST\"}[5m]))"
+       },
+       "id": "call_01_jk8lgELf1GB2WmQNa7951468",
+       "type": "tool_call"
+      }
+     ],
+     "invalid_tool_calls": [],
+     "usage_metadata": {
+      "input_tokens": 10546,
+      "output_tokens": 655,
+      "total_tokens": 11201,
+      "input_token_details": {
+       "cache_read": 10240
+      },
+      "output_token_details": {
+       "reasoning": 507
+      }
+     }
+    }
+   }
+  },
+  {
+   "request_hash": "a14f0f88c7c1b82b",
+   "took_s": 5.781,
+   "message": {
+    "type": "ai",
+    "data": {
+     "content": "",
+     "additional_kwargs": {
+      "refusal": null,
+      "reasoning_content": "Key finding: shipping logs \"Delaying international shipment due to [hidden] delay_secs=10\" \u2014 an intentional 10-second sleep in the code path for international shipments. This is the slow path for some inputs. Only 2 such requests in 40m, but that's enough to push p95 for a low-traffic service (0.0375 rps PlaceOrder \u2248 11 calls/5min... hmm, p95 with 11 calls, top one slow would give p90... anyway).\n\nWait: p95 of shipping ship-order = 12750. With only 2 delayed requests in 40 min, p95 over 5m window would be... if there are ~11 calls in 5 min, 1 slow out of 11 \u2192 p95 could be interpolated high. Yes.\n\nHmm, but the delay_secs=10 and the p95 12750. Checkout PlaceOrder 12750 too. Consistent: checkout waits for ship-order, which sleeps 10s.\n\nNow, is this \"due to [hidden] [hidden]\" \u2014 hidden values suggest two attributes are masked. Possibly \"due to international shipment\" flag. In otel-demo 3.x, shipping code has:\n\n```rust\nif let Some(()) = ... delay ...\n```\nHmm. Actually the OTel demo has a known \"shipping delay\" fault? There's a \"feature flag\"?\n\nLet me check the runbook for shipping delay / international shipment. Also check whether there is a recent rollout (deployment revision) of shipping, and whether a config/feature flag (flagd) is involved. Note flagd EventStream p95 15000ms \u2014 that's a long-lived stream, so normal-ish (5m window with long open stream inflates p95). Not necessarily a fault.\n\nImportant: is this a code path intentionally in the demo (country != US \u2192 delay) or is it a fault injection? Either way, fix = none (code/config change by a person). But let me verify options: rollout_restart wouldn't fix a sleep in code. Scale wouldn't either. Rollback only if a recent rollout caused it.\n\nLet me check shipping deployment rollout history and events, plus runbook search \"ship-order delay international\".\n\nAlso check the load generator/frontend: does the delay only affect some inputs (international addresses)? Let's check shipping ship-order duration distribution over time and whether it just started (LatencyJump says started ~15 min ago... LatencyJump: [2m] vs [10m] offset 15m, so latency recently increased). Let me range_query the shipping ship-order p95 to see when it started.\n\nAlso possible: the delay was previously not triggered because country was mostly US, and now a new pod image introduced the delay. But pod age 42m, restarted 38m. Deployment rollouts at 42m ago for everything \u2014 the whole cluster started 42m ago. So no useful \"recent rollout\" distinction.\n\nLet's check range of p95."
+     },
+     "response_metadata": {
+      "token_usage": {
+       "completion_tokens": 801,
+       "prompt_tokens": 15008,
+       "total_tokens": 15809,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 630,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 11136,
+        "image_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_cache_hit_tokens": 11136,
+       "prompt_cache_miss_tokens": 3872
+      },
+      "model_provider": "deepseek",
+      "model_name": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "id": "10debb6f-f064-4e48-9dd3-87a359d8b925",
+      "finish_reason": "tool_calls",
+      "logprobs": null,
+      "normalized_finish_reason": "tool_call"
+     },
+     "type": "ai",
+     "name": null,
+     "id": "lc_run--01a2319f-7238-709f-8b3d-0741738bd318-0",
+     "tool_calls": [
+      {
+       "name": "range_query",
+       "args": {
+        "promql": "histogram_quantile(0.95, sum by (service_name, le) (rate(traces_span_metrics_duration_milliseconds_bucket{span_kind=\"SPAN_KIND_SERVER\", service_name=~\"shipping|checkout\"}[2m])))",
+        "minutes": 40,
+        "step_seconds": 120
+       },
+       "id": "call_00_CBvvBT54ft7tghBow5CJ6489",
+       "type": "tool_call"
+      },
+      {
+       "name": "search_runbooks",
+       "args": {
+        "query": "shipping ship-order delay international shipment slow checkout"
+       },
+       "id": "call_01_PkLZ9BvqTLkRVgrQ0au61558",
+       "type": "tool_call"
+      }
+     ],
+     "invalid_tool_calls": [],
+     "usage_metadata": {
+      "input_tokens": 15008,
+      "output_tokens": 801,
+      "total_tokens": 15809,
+      "input_token_details": {
+       "cache_read": 11136
+      },
+      "output_token_details": {
+       "reasoning": 630
+      }
+     }
+    }
+   }
+  },
+  {
+   "request_hash": "9a58a222f5548726",
+   "took_s": 5.409,
+   "message": {
+    "type": "ai",
+    "data": {
+     "content": "",
+     "additional_kwargs": {
+      "refusal": null,
+      "reasoning_content": "The p95 spikes are transient: shipping spikes at a single point (1.225e4) around -20m to -30m? The trend shows spikes at some points (34 at -16m, 36 at -6m; last 5.567). The 14750 max for checkout. So the slow requests are occasional, not sustained. That fits \"slow path in the code for some inputs\": occasional international shipments get a 10s delay.\n\nAlso memory limit for shipping is 20Mi with request 20Mi \u2014 very tight! memory_leak/OOM? No restarts though. But latency isn't caused by memory (no OOM). Let me check if shipping CPU is limited. describe showed only memory requests/limits, no cpu requests/limits listed \u2014 so no CPU limit \u2192 not throttled.\n\nLet me verify the delay cause more: is there a feature flag? Check flagd config / logs for a flag related to shipping delay. Also check whether the \"Delaying international shipment\" messages existed earlier (maybe it's a fault that started at a certain time). The log query showed only 2 lines in 40m. Let's extend to 60m and count over time.\n\nAlso check the demo source? Not available. But logs clearly state delay_secs=10 deliberate.\n\nLet me check the log_metric_query count of \"Delaying\" over 60m and see if there's also repetition. And check flagd logs for flag changes.\n\nAlso worth checking: are the slow checkouts coincident with the delayed shipments (yes, p95 12750 \u2248 10s delay + overhead).\n\nAnother angle: maybe the delay is caused by a quote service / or \"Delaying international shipment\" indicates it's deliberately checking a feature flag \"shippingDelay\"? The `[hidden] [hidden]` suggests the message has parameters whose names are masked \u2014 perhaps `address.country` (PII masked). Actually masked fields might be because they're PII. The raw shows \"due to [hidden] [hidden]\" then delay_secs=10. So the message may be \"Delaying international shipment due to {country} {reason}\".\n\nLet's check flagd for a flag that controls it, and check events in namespace for anything. Also let me verify no errors in checkout.\n\nGiven evidence, the root cause service is shipping with a slow code path (intentional 10s sleep for international shipments). Fix: none \u2014 needs a code/config change (e.g., disable the delay, cap it, or set the address country). Could a rollback help? All pods 42m old, same image everywhere; shipping deployment may have revisions. Let me check rollout history of shipping to see if a recent change introduced the delay.\n\nLet me do rollout_history for shipping and check flagd logs."
+     },
+     "response_metadata": {
+      "token_usage": {
+       "completion_tokens": 699,
+       "prompt_tokens": 16952,
+       "total_tokens": 17651,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 582,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 15744,
+        "image_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_cache_hit_tokens": 15744,
+       "prompt_cache_miss_tokens": 1208
+      },
+      "model_provider": "deepseek",
+      "model_name": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "id": "6eea45ee-b13f-4f37-becb-7520f2a6af1f",
+      "finish_reason": "tool_calls",
+      "logprobs": null,
+      "normalized_finish_reason": "tool_call"
+     },
+     "type": "ai",
+     "name": null,
+     "id": "lc_run--01a2319f-8a1a-7212-8580-7ca7a84f877c-0",
+     "tool_calls": [
+      {
+       "name": "rollout_history",
+       "args": {
+        "namespace": "otel-demo",
+        "deployment": "shipping"
+       },
+       "id": "call_00_9wD9L9MYaZ1XqZHf3x8F8366",
+       "type": "tool_call"
+      },
+      {
+       "name": "log_metric_query",
+       "args": {
+        "logql": "sum by (service_name) (count_over_time({service_name=\"shipping\"} |= \"Delaying international shipment\" [60m]))"
+       },
+       "id": "call_01_RgIyCmy4AkuWwcoTe9ki0038",
+       "type": "tool_call"
+      }
+     ],
+     "invalid_tool_calls": [],
+     "usage_metadata": {
+      "input_tokens": 16952,
+      "output_tokens": 699,
+      "total_tokens": 17651,
+      "input_token_details": {
+       "cache_read": 15744
+      },
+      "output_token_details": {
+       "reasoning": 582
+      }
+     }
+    }
+   }
+  },
+  {
+   "request_hash": "8573a89f11f365d9",
+   "took_s": 5.635,
+   "message": {
+    "type": "ai",
+    "data": {
+     "content": "",
+     "additional_kwargs": {
+      "refusal": null,
+      "reasoning_content": "Only one revision, so no rollback. Delay appears 2 times in 60m.\n\nHmm, but the p95 spikes at -6m and -16m with 36ms... those are mild. The big spike 12250 happened at some point. Let's check when exactly \u2014 the alert fired at 12:38, and the \"Delaying\" logs at 12:39:15. Actually the delayed request at 12:39:15 for 10s \u2192 ship-order duration ~10s \u2192 PlaceOrder 12.75s. That happened AFTER the alert started (12:38:45)? Alert needs 60s of the condition, so it fired from data ~12:37:45. There may be earlier delayed requests too. But only 2 \"Delaying\" lines in 60m: one at 12:39:15 and one other. Hmm, the alert threshold at 12:38 needed the slow span within last 5m. The other \"Delaying\" line: \"LAST SEEN 102s\" from earlier query at ~12:40:50 \u2192 12:39:08. So both around 12:39. Both may be same burst.\n\nHmm, so both delays happened at ~12:39, but the alert fired at 12:38:45 based on 2m window in LatencyJump... p95 over 5m of checkout = 12750 at the time I queried. Let's verify: maybe there was a slow request earlier that wasn't logged as \"Delaying\" \u2014 e.g., a different reason. Let's search shipping logs for warnings/errors and for \"delay\" over 60m, and check checkout logs.\n\nActually wait: maybe checkout p95 is 12750 and matches shipping's POST /ship-order p95 12750, which is the 10s delay. The alert's timing slight mismatch is fine because windows.\n\nBut hold on: was p95 12750 only at 12:39, after alert? The alert fired at 12:38:45. Let me range query at a finer step to see the timing of spikes, and check shipping logs for delayed messages before 12:38.\n\nLet me query Loki for shipping logs with \"delay\" over 60m and also all distinct messages over 60m.\n\nActually, another idea: maybe the slowdown is not only the deliberate delay. Let me check checkout server span p95 in finer resolution, and the count of slow spans (>10s) over time.\n\nAlso \u2014 check whether there are other candidate services: \"quote\" service? shipping calls quote:8080/getquote, fast (~7ms). Fine.\n\nOne more important check: shipping's memory limit 20Mi \u2014 the delay could be caused by GC? No, delay_secs=10 explicit.\n\nLet me confirm what determines the delay: check flagd / config. Let's look at shipping logs with warnings, and search Loki for \"delay\" in all services."
+     },
+     "response_metadata": {
+      "token_usage": {
+       "completion_tokens": 829,
+       "prompt_tokens": 17735,
+       "total_tokens": 18564,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 623,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 17536,
+        "image_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_cache_hit_tokens": 17536,
+       "prompt_cache_miss_tokens": 199
+      },
+      "model_provider": "deepseek",
+      "model_name": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "id": "9139ffe9-e71d-478d-9625-e823189308ba",
+      "finish_reason": "tool_calls",
+      "logprobs": null,
+      "normalized_finish_reason": "tool_call"
+     },
+     "type": "ai",
+     "name": null,
+     "id": "lc_run--01a2319f-9f83-7629-9e91-ec4e064a6884-0",
+     "tool_calls": [
+      {
+       "name": "query_logs",
+       "args": {
+        "logql": "{service_name=\"shipping\"} |~ \"(?i)delay|warn|error\"",
+        "minutes": 60,
+        "limit": 50
+       },
+       "id": "call_00_V02TYRjWHcG3YhwFe9Xt2829",
+       "type": "tool_call"
+      },
+      {
+       "name": "range_query",
+       "args": {
+        "minutes": 40,
+        "promql": "sum by (service_name) (increase(traces_span_metrics_duration_milliseconds_bucket{service_name=~\"shipping|checkout\", span_kind=\"SPAN_KIND_SERVER\", le=\"+Inf\"}[2m]))",
+        "step_seconds": 120
+       },
+       "id": "call_01_9igTA0OBJNAY7gbTVSCS3319",
+       "type": "tool_call"
+      }
+     ],
+     "invalid_tool_calls": [],
+     "usage_metadata": {
+      "input_tokens": 17735,
+      "output_tokens": 829,
+      "total_tokens": 18564,
+      "input_token_details": {
+       "cache_read": 17536
+      },
+      "output_token_details": {
+       "reasoning": 623
+      }
+     }
+    }
+   }
+  },
+  {
+   "request_hash": "d116db12fce3110c",
+   "took_s": 3.565,
+   "message": {
+    "type": "ai",
+    "data": {
+     "content": "",
+     "additional_kwargs": {
+      "refusal": null,
+      "reasoning_content": "Only 2 \"Delaying\" messages in 60m \u2014 2 slow requests. And checkout PlaceOrder has ~2-8 requests per 2m; p95 over 5m with 1 slow out of ~10 could be 12750? Let's think: with 10 requests in 5m, p95 index = 9.5th, which is interpolated between the 10th... histogram_quantile approximates. With one very slow sample in the top bucket, p95 could land in the top bucket \u2192 ~12750. Plausible.\n\nBut the alert fired at 12:38:45 and the delays logged at ~12:39:08 and 12:39:15 \u2014 after the alert. Hmm, that's odd but alert eval with 5m window and one slow out of few samples could produce high p95 for a couple of minutes... Actually alert must have fired 60s+ of the condition, so slow span occurred before 12:37:45. But the \"Delaying\" messages are at 12:39. Unless Loki timestamps differ (log timestamps vs ingestion). Hmm.\n\nLet me look for slow span counts with a bucket > 5000ms to pinpoint when the slow requests occurred.\n\nAlso I should double check whether the checkout slowness could be caused by something else and shipping cosmetically matches. Let me look at checkout logs for that window, and check for slow spans in checkout with a different span kind (INTERNAL prepareOrderItemsAndShippingQuoteFrom...).\n\nLet me query increase of bucket le=\"5000\" and le=\"10000\" over the last 40m per service."
+     },
+     "response_metadata": {
+      "token_usage": {
+       "completion_tokens": 532,
+       "prompt_tokens": 18784,
+       "total_tokens": 19316,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 347,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 18560,
+        "image_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_cache_hit_tokens": 18560,
+       "prompt_cache_miss_tokens": 224
+      },
+      "model_provider": "deepseek",
+      "model_name": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "id": "c20c1a8e-9c62-4c0b-a0b5-e61fbdcc792f",
+      "finish_reason": "tool_calls",
+      "logprobs": null,
+      "normalized_finish_reason": "tool_call"
+     },
+     "type": "ai",
+     "name": null,
+     "id": "lc_run--01a2319f-b5b0-7539-b498-0ac1de20e10c-0",
+     "tool_calls": [
+      {
+       "name": "range_query",
+       "args": {
+        "minutes": 45,
+        "promql": "sum by (service_name, span_name) (increase(traces_span_metrics_duration_milliseconds_bucket{span_kind=\"SPAN_KIND_SERVER\", le=\"5000\"}[2m]))",
+        "step_seconds": 60
+       },
+       "id": "call_00_dUke7p6zYnEqc2JHSEFO3796",
+       "type": "tool_call"
+      },
+      {
+       "name": "query_logs",
+       "args": {
+        "logql": "{service_name=\"checkout\"}",
+        "minutes": 45,
+        "limit": 50
+       },
+       "id": "call_01_f984EEVyW2fNcctVxNHr7774",
+       "type": "tool_call"
+      }
+     ],
+     "invalid_tool_calls": [],
+     "usage_metadata": {
+      "input_tokens": 18784,
+      "output_tokens": 532,
+      "total_tokens": 19316,
+      "input_token_details": {
+       "cache_read": 18560
+      },
+      "output_token_details": {
+       "reasoning": 347
+      }
+     }
+    }
+   }
+  },
+  {
+   "request_hash": "9162dca39d6f8b4a",
+   "took_s": 6.033,
+   "message": {
+    "type": "ai",
+    "data": {
+     "content": "",
+     "additional_kwargs": {
+      "refusal": null,
+      "reasoning_content": "The bucket query isn't very targetted. Let's directly get counts of spans slower than ~10s: use le=\"10000\" as cumulative \u2014 increase over time per service for checkout PlaceOrder and shipping POST /ship-order. Actually histogram buckets: to count slow spans, compute increase(le=\"+Inf\") - increase(le=\"10000\").\n\nLet me do range_query:\nsum by (service_name, span_name) (increase(traces_span_metrics_duration_milliseconds_bucket{span_kind=\"SPAN_KIND_SERVER\", le=\"+Inf\"}[2m])) - sum by (...) (increase(... le=\"10000\"[2m]))\n\nThat's a bit verbose but fine. Also check the previous checkout log showing timestamps of place order.\n\nActually I'm fairly convinced. But one thing to double-check: whether checkout's own internal work is slow (prepareOrderItemsAndShippingQuoteFrom...). Its p95? Earlier span-level query for checkout >1000ms showed only PlaceOrder server. The INTERNAL prepare... wasn't over 1000ms perhaps. Anyway the client call to shipping... wait, checkout's client spans list did NOT include a shipping call. That's suspicious. Checkout calls shipping GetQuote and ShipOrder via gRPC. But the client span names listed: CartService/GetCart, CartService/EmptyCart, ProductCatalogService/GetProc, PaymentService/Charge, CurrencyService/Convert, and POST. Where's shipping?\n\nHmm \u2014 maybe checkout's shipping calls show up under span_name \"POST\" (0.1125 rps, p95 43ms). Since shipping service's own client is also \"POST\". But checkout's client to shipping via HTTP POST? In otel-demo 3.x, checkout (Go) calls shipping via gRPC. Hmm, but shipping here has HTTP endpoints POST /ship-order and POST /get-quote \u2014 so this deployment uses HTTP between checkout and shipping! So checkout's \"POST\" client span is the ship-order call (0.1125 rps \u2248 matches shipping ship-order rate?). shipping ship-order server rate: let's compute \u2014 shipping server total increase was ~26 per 2m across all spans (get-quote + ship-order). Checkout POST 0.1125 rps * 300 = ~34 per 5m. Hmm.\n\nCheckout's POST client p95 is 43ms \u2014 but shipping ship-order p95 is 12750. If the same calls, p95 should match. Unless the shipping p95 over 5m is dominated by very few samples. Hmm, the client p95 43ms... Both computed over 5m with same request set. Weird. Unless the client spans for the slow calls never got reported because... hmm, or maybe checkout doesn't wait? No \u2014 checkout p95 12750 matches.\n\nMaybe the client spans use different name, e.g., \"oteldemo.ShippingService/...\" truncated? The list showed exactly 6 series with no shipping. Let me directly query duration p95 for checkout client by span_name with a filter including possible names via label_values span_name for checkout.\n\nAlternatively check the trace topology: call shipping GetQuote is fine.\n\nLet's just verify with label values of span_name for service checkout."
+     },
+     "response_metadata": {
+      "token_usage": {
+       "completion_tokens": 863,
+       "prompt_tokens": 21248,
+       "total_tokens": 22111,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 686,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 19200,
+        "image_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_cache_hit_tokens": 19200,
+       "prompt_cache_miss_tokens": 2048
+      },
+      "model_provider": "deepseek",
+      "model_name": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "id": "f7bceb2a-61ae-45d7-9ff8-a52973ebdb45",
+      "finish_reason": "tool_calls",
+      "logprobs": null,
+      "normalized_finish_reason": "tool_call"
+     },
+     "type": "ai",
+     "name": null,
+     "id": "lc_run--01a2319f-c3e2-7606-a30f-fccbdf7a52f7-0",
+     "tool_calls": [
+      {
+       "name": "label_values",
+       "args": {
+        "label": "span_name",
+        "metric": "traces_span_metrics_calls_total"
+       },
+       "id": "call_00_K6FicnMjzubjq3pKpVKF7319",
+       "type": "tool_call"
+      },
+      {
+       "name": "instant_query",
+       "args": {
+        "promql": "sum by (service_name, span_name) (increase(traces_span_metrics_duration_milliseconds_bucket{span_kind=\"SPAN_KIND_SERVER\", le=\"+Inf\"}[10m]) - increase(traces_span_metrics_duration_milliseconds_bucket{span_kind=\"SPAN_KIND_SERVER\", le=\"10000\"}[10m])) > 0"
+       },
+       "id": "call_01_I5oROrPpHT3ESJJ4lYTQ4580",
+       "type": "tool_call"
+      }
+     ],
+     "invalid_tool_calls": [],
+     "usage_metadata": {
+      "input_tokens": 21248,
+      "output_tokens": 863,
+      "total_tokens": 22111,
+      "input_token_details": {
+       "cache_read": 19200
+      },
+      "output_token_details": {
+       "reasoning": 686
+      }
+     }
+    }
+   }
+  },
+  {
+   "request_hash": "c2f2ba6040fce945",
+   "took_s": 3.041,
+   "message": {
+    "type": "ai",
+    "data": {
+     "content": "",
+     "additional_kwargs": {
+      "refusal": null,
+      "reasoning_content": "Hmm, no spans over 10s in the last 10m window. So the slow ones happened earlier (>10m ago)? The alert fired at 12:38:45, now ~12:42. Alert would resolve. Actually alert firing now means condition holds. Let me requery the current p95 for checkout server.\n\nWait my earlier query at start showed checkout p95 12750. That used 5m rate. Let's requery now and also compute spans over 10s in last 5m.\n\nAlso note there's \"GET /api/shipping\" and \"POST /get-quote\" spans. And checkout's client to shipping might be \"POST\" (HTTP).\n\nLet me run: current p95 checkout and shipping; count of span durations > 1000ms in last 5m by service."
+     },
+     "response_metadata": {
+      "token_usage": {
+       "completion_tokens": 405,
+       "prompt_tokens": 22916,
+       "total_tokens": 23321,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 173,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 22016,
+        "image_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_cache_hit_tokens": 22016,
+       "prompt_cache_miss_tokens": 900
+      },
+      "model_provider": "deepseek",
+      "model_name": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "id": "2226ca3c-856d-481f-b1f3-dad0ae727cc8",
+      "finish_reason": "tool_calls",
+      "logprobs": null,
+      "normalized_finish_reason": "tool_call"
+     },
+     "type": "ai",
+     "name": null,
+     "id": "lc_run--01a2319f-db86-7143-b271-7d97edcb0eb2-0",
+     "tool_calls": [
+      {
+       "name": "instant_query",
+       "args": {
+        "promql": "histogram_quantile(0.95, sum by (service_name, span_name, le) (rate(traces_span_metrics_duration_milliseconds_bucket{span_kind=\"SPAN_KIND_SERVER\"}[5m]))) > 1000"
+       },
+       "id": "call_00_ME1fY5d3gC6Yh45qp5hm1866",
+       "type": "tool_call"
+      },
+      {
+       "name": "instant_query",
+       "args": {
+        "promql": "sum by (service_name, span_name, span_kind) (increase(traces_span_metrics_duration_milliseconds_bucket{span_kind=~\"SPAN_KIND_SERVER|SPAN_KIND_CLIENT\", le=\"+Inf\"}[10m]) - increase(traces_span_metrics_duration_milliseconds_bucket{span_kind=~\"SPAN_KIND_SERVER|SPAN_KIND_CLIENT\", le=\"5000\"}[10m])) > 0"
+       },
+       "id": "call_01_kd4xAnJUjcypPyuMhkGJ7083",
+       "type": "tool_call"
+      }
+     ],
+     "invalid_tool_calls": [],
+     "usage_metadata": {
+      "input_tokens": 22916,
+      "output_tokens": 405,
+      "total_tokens": 23321,
+      "input_token_details": {
+       "cache_read": 22016
+      },
+      "output_token_details": {
+       "reasoning": 173
+      }
+     }
+    }
+   }
+  },
+  {
+   "request_hash": "4955e4366a50e412",
+   "took_s": 2.065,
+   "message": {
+    "type": "ai",
+    "data": {
+     "content": "",
+     "additional_kwargs": {
+      "refusal": null,
+      "reasoning_content": "No spans >5s in last 10m by this count query, yet p95 is 12750 over 5m? Contradiction. Unless the histogram bucket boundaries are unusual \u2014 maybe there is no le=\"5000\" bucket and increase() on missing bucket... Actually if le=\"5000\" bucket doesn't exist, the query returns nothing \u2192 0 series. Similarly le=\"10000\" didn't exist. Let me check bucket boundaries.\n\nSo the counts queries were bogus. Let's get the bucket values."
+     },
+     "response_metadata": {
+      "token_usage": {
+       "completion_tokens": 257,
+       "prompt_tokens": 23472,
+       "total_tokens": 23729,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 108,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 23296,
+        "image_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_cache_hit_tokens": 23296,
+       "prompt_cache_miss_tokens": 176
+      },
+      "model_provider": "deepseek",
+      "model_name": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "id": "eed34e0c-f5fd-445d-a830-f1f494347fa4",
+      "finish_reason": "tool_calls",
+      "logprobs": null,
+      "normalized_finish_reason": "tool_call"
+     },
+     "type": "ai",
+     "name": null,
+     "id": "lc_run--01a2319f-e77e-75ac-a80a-c4d60de328e5-0",
+     "tool_calls": [
+      {
+       "name": "instant_query",
+       "args": {
+        "promql": "sum by (le) (rate(traces_span_metrics_duration_milliseconds_bucket{service_name=\"shipping\", span_name=\"POST /ship-order\"}[5m]))"
+       },
+       "id": "call_00_FwQBCFJkEOxVf3RANQpb6987",
+       "type": "tool_call"
+      },
+      {
+       "name": "instant_query",
+       "args": {
+        "promql": "sum by (le) (rate(traces_span_metrics_duration_milliseconds_bucket{service_name=\"checkout\", span_kind=\"SPAN_KIND_SERVER\"}[5m]))"
+       },
+       "id": "call_01_khm0XxJhiXEngeS3ywmB0951",
+       "type": "tool_call"
+      }
+     ],
+     "invalid_tool_calls": [],
+     "usage_metadata": {
+      "input_tokens": 23472,
+      "output_tokens": 257,
+      "total_tokens": 23729,
+      "input_token_details": {
+       "cache_read": 23296
+      },
+      "output_token_details": {
+       "reasoning": 108
+      }
+     }
+    }
+   }
+  },
+  {
+   "request_hash": "cc2c1bb210579d74",
+   "took_s": 8.23,
+   "message": {
+    "type": "ai",
+    "data": {
+     "content": "",
+     "additional_kwargs": {
+      "refusal": null,
+      "reasoning_content": "So over 5m: shipping POST /ship-order: total rate 0.0375 (~11 calls per 5m), of which 0.03333 (10 calls) \u226410s and 1 call >10s (the delayed one, 12.75s). Checkout PlaceOrder: 12 calls in 5m, 1 above 10s.\n\nSo a single slow request out of 12 pushes p95 to bucket 10000-15000 \u2192 12750. Exactly the runbook's caveat: \"A service that gets only a couple of requests a minute, like checkout, gets there from one slow request.\"\n\nSo the root cause: shipping's ship-order path deliberately sleeps 10s for international shipments. That single slow request propagates to checkout (PlaceOrder 12.75s) and frontend (POST /api/checkout 12.75s), firing HighLatency on checkout.\n\nNow: is the delay a legitimate code path or a fault? \"Delaying international shipment due to [hidden] [hidden] delay_secs=10\". In real otel-demo shipping code, there's:\n\n```rust\n// ... quote\n```\nHmm, actually I'm not sure the upstream demo has this message. It might be an injected scenario. The message being info-level with delay_secs=10 strongly suggests intentional application code \u2014 \"a slow path in the code for some inputs (a sleep...)\".\n\nThe runbook fix: \"slow for some inputs ... : none, a person has to fix the code or the database.\"\n\nBut before concluding, let me double check there's nothing else: e.g., is checkout slow for a different portion? Check the 43ms POST client call from checkout \u2014 p95 43ms, so the client POST isn't the shipping call. Actually wait \u2014 maybe checkout's client call to shipping has span_name \"POST /ship-order\"? No, that's server. Hmm, the checkout client POST with p95 43 ms \u2014 those are calls to... quote? or email? Let's check checkout client POST rate: 0.1125 rps = 34 per 5m, while ship-order is 11 per 5m. So checkout POST isn't ship-order.\n\nSo checkout's calls to shipping aren't instrumented as client spans (maybe the Go checkout's HTTP client not instrumented, or shipping client spans). Not critical.\n\nHowever, alternative story: checkout's PlaceOrder p95 12750 could also be due to something not in checkout's client spans... but the timing: shipping logs the 10s delay, shipping's ship-order span is 12.75s, exactly matching. And frontend's POST /api/checkout is 12.75s. Chain consistent.\n\nNow: Should the fix be \"none\"? Consider whether the delay could be caused by a config/feature flag that could be toggled \u2014 the runbook (none) says a person has to fix the code/config. Also check the flagd for a relevant flag? The message \"due to [hidden] [hidden]\" - two hidden tokens could be country and something. Let's search Loki across all services for \"international\" to see if there's any config. Also let's check whether there's a chaos/fault-injection configmap. Not readable (only read k8s pods etc.).\n\nOne more consideration: memory limit 20Mi for shipping is suspiciously low and could cause... no restarts, and delays are explicit 10s. Also check shipping CPU usage \u2014 no CPU limit, no throttling. Let me quickly confirm shipping container CPU/memory usage to rule out resource starvation (runbook step 4).\n\nAlso, before submitting, let me check whether the delay is new: did the \"Delaying\" message appear earlier than ~12:39? Only 2 in 60m, and pods are 42m old. So no earlier occurrence \u2014 but sampling of logs? shipping logs are all there (200 lines in 20m). So the delay path was first hit ~12:39. Prior to that, p95 was ~48ms for checkout. The LatencyJump alert pending for shipping confirms the jump.\n\nSo: one order with an international address triggered a 10s sleep \u2192 propagated up. Root cause service: shipping, fault: latency.\n\nNow the fix: could a rollout_restart help? No. Rollback? Only one revision, no. Scale? Shipping is not short of resources; scaling won't help a 10s sleep. So \"none\": a person should look at the shipping code path that inserts delay_secs=10 for international shipments (likely a fault-injection / demo behavior) and remove or bound it, or check the demo's fault-injection config.\n\nLet me verify CPU/memory usage of shipping pods to make the evidence complete, and check that the shipping deployment isn't short of CPU. Also check nodes for pressure? Everything is on one control-plane node; other services are fine, so no node issue.\n\nLet me do a couple of final checks: container_cpu_usage for shipping, and memory."
+     },
+     "response_metadata": {
+      "token_usage": {
+       "completion_tokens": 1236,
+       "prompt_tokens": 24094,
+       "total_tokens": 25330,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 1062,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 23680,
+        "image_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_cache_hit_tokens": 23680,
+       "prompt_cache_miss_tokens": 414
+      },
+      "model_provider": "deepseek",
+      "model_name": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "id": "4b5c058e-a144-41e2-b9d5-4dc04791dec1",
+      "finish_reason": "tool_calls",
+      "logprobs": null,
+      "normalized_finish_reason": "tool_call"
+     },
+     "type": "ai",
+     "name": null,
+     "id": "lc_run--01a2319f-efa2-70ca-ae5d-690cef47eaf2-0",
+     "tool_calls": [
+      {
+       "name": "instant_query",
+       "args": {
+        "promql": "sum by (pod, container) (rate(container_cpu_usage_seconds_total{namespace=\"otel-demo\", container!=\"\", container!=\"POD\"}[2m]))"
+       },
+       "id": "call_00_dtjFZNsmMACbgfxhF4W18807",
+       "type": "tool_call"
+      },
+      {
+       "name": "instant_query",
+       "args": {
+        "promql": "max by (pod, container) (container_memory_working_set_bytes{namespace=\"otel-demo\", container!=\"\", container!=\"POD\"}) / max by (pod, container) (container_spec_memory_limit_bytes{namespace=\"otel-demo\", container!=\"\", container!=\"POD\"} > 0)"
+       },
+       "id": "call_01_5ZClVSAEPcwny8LrBpum7654",
+       "type": "tool_call"
+      }
+     ],
+     "invalid_tool_calls": [],
+     "usage_metadata": {
+      "input_tokens": 24094,
+      "output_tokens": 1236,
+      "total_tokens": 25330,
+      "input_token_details": {
+       "cache_read": 23680
+      },
+      "output_token_details": {
+       "reasoning": 1062
+      }
+     }
+    }
+   }
+  },
+  {
+   "request_hash": "3368d6fe085bd328",
+   "took_s": 3.719,
+   "message": {
+    "type": "ai",
+    "data": {
+     "content": "",
+     "additional_kwargs": {
+      "refusal": null,
+      "reasoning_content": "shipping's CPU is not in the top 20 (so < 0.0016 cores) \u2014 not CPU-bound. Memory for shipping not in top 20 (<0.29 of limit) \u2014 not memory.\n\nAlso confirm no restarts/OOM: 0 restarts, and PodNotReady/PodRestarting alerts inactive.\n\nNow let me check if maybe the delay relates to a known runbook (e.g., a \"shipping delay\" fault injection). Search runbooks for \"delay\" / \"fault injection\". And also check whether there are other international shipments earlier that were NOT delayed \u2014 meaning a change happened. Let's search logs for \"international\" in all services over 60m.\n\nAlso confirm the exact latency numbers: shipping ship-order p95 12750 because 1 of 12 calls >10s. Good.\n\nOne more check worth doing: could the delay actually be a downstream (quote service) hang inside ship-order? The log sequence: \"Delaying international shipment due to [hidden] delay_secs=10\" at 12:39:15, then \"Tracking ID Created\" at 12:39:25 (10s later), then \"Requesting quote\" \u2014 so the delay is deliberate before creating tracking ID. Confirmed.\n\nAlso check checkout's log timestamps for the slow order? Not needed.\n\nLet me do a final check: search runbooks for \"delay\" and query logs for \"international\" across namespace to see if any other service/config mentions."
+     },
+     "response_metadata": {
+      "token_usage": {
+       "completion_tokens": 430,
+       "prompt_tokens": 26462,
+       "total_tokens": 26892,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 310,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 25216,
+        "image_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_cache_hit_tokens": 25216,
+       "prompt_cache_miss_tokens": 1246
+      },
+      "model_provider": "deepseek",
+      "model_name": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "id": "74515a3b-94c8-4614-bb50-ebc26cfc84df",
+      "finish_reason": "tool_calls",
+      "logprobs": null,
+      "normalized_finish_reason": "tool_call"
+     },
+     "type": "ai",
+     "name": null,
+     "id": "lc_run--01a231a0-0fd8-7235-9bf3-e447a41b18cd-0",
+     "tool_calls": [
+      {
+       "name": "search_runbooks",
+       "args": {
+        "query": "fault injection deliberate sleep in code path international shipment"
+       },
+       "id": "call_00_yyCXL05H72B7RsMRAMvr5174",
+       "type": "tool_call"
+      },
+      {
+       "name": "log_metric_query",
+       "args": {
+        "logql": "sum by (service_name, detected_level) (count_over_time({k8s_namespace_name=\"otel-demo\"} |~ \"(?i)international|delay_secs\" [60m]))"
+       },
+       "id": "call_01_4lGunsykEzvnkwwzOVM11389",
+       "type": "tool_call"
+      }
+     ],
+     "invalid_tool_calls": [],
+     "usage_metadata": {
+      "input_tokens": 26462,
+      "output_tokens": 430,
+      "total_tokens": 26892,
+      "input_token_details": {
+       "cache_read": 25216
+      },
+      "output_token_details": {
+       "reasoning": 310
+      }
+     }
+    }
+   }
+  },
+  {
+   "request_hash": "03c05119abdddd45",
+   "took_s": 3.817,
+   "message": {
+    "type": "ai",
+    "data": {
+     "content": "",
+     "additional_kwargs": {
+      "refusal": null,
+      "reasoning_content": "Confirmed only shipping logs that message, twice.\n\nSo root cause: shipping, fault: latency (a ~10s sleep in the ship-order path for international shipments). Fix: none \u2014 the code path needs a change (remove/bound the delay, or a feature-flag/config change), since no rollout happened, one revision only, and shipping is not short of resources.\n\nHmm, but wait. Should I consider that the delay is a demo behavior (upstream otel-demo 3.x shipping does have... let me think). Actually in upstream otel-demo, shipping's Rust service has:\n\n```rust\nasync fn get_quote(...)\nasync fn ship_order(...)\n```\nAnd the log messages \"Tracking ID Created\", \"Sending Quote\", \"Requesting quote\" match upstream wording? Upstream has `info!(\"Tracking ID Created\")` maybe. Hmm, \"Delaying international shipment due to\" \u2014 I believe upstream has something like:\n\n```rust\nif country != \"US\" { ... }\n```\nActually I recall the shipping service has a `SHIPPING_...`? Not sure. Either way, it's application code with a deliberate 10s sleep \u2014 a person needs to change it. That's \"none\".\n\nBut let me double check one alternative: could the delay be caused by a feature flag being switched (e.g., flagd flag)? flagd events include flagSync etc. Maybe there's a config that changed ~12:38 and introduced the delay path. If a flag changed, the fix would be to flip it back \u2014 still \"none\" (a person / feature flag). The instructions list \"feature flag\" under none.\n\nLet me check flagd logs around 12:35-12:40 for flag change events, just to enrich the summary. Quick.\n\nAlso confirm the alert states are still firing. Fine.\n\nLet me quickly check flagd logs for flag changes and any pod restart of checkout (0 restarts ok).\n\nOne more: verify the 10s delay matches ship-order 12750ms \u2014 yes, and \"Tracking ID Created\" 10s after the delay.\n\nI'll look at flagd logs briefly, then submit."
+     },
+     "response_metadata": {
+      "token_usage": {
+       "completion_tokens": 588,
+       "prompt_tokens": 27806,
+       "total_tokens": 28394,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 446,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 26880,
+        "image_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_cache_hit_tokens": 26880,
+       "prompt_cache_miss_tokens": 926
+      },
+      "model_provider": "deepseek",
+      "model_name": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "id": "c4c7def7-2cb9-41a1-a0f0-0c8fcee90e4d",
+      "finish_reason": "tool_calls",
+      "logprobs": null,
+      "normalized_finish_reason": "tool_call"
+     },
+     "type": "ai",
+     "name": null,
+     "id": "lc_run--01a231a0-2161-72e8-bfe4-8c1afb92bed2-0",
+     "tool_calls": [
+      {
+       "name": "query_logs",
+       "args": {
+        "limit": 30,
+        "logql": "{service_name=\"flagd\"}",
+        "minutes": 30
+       },
+       "id": "call_00_UZ7u9W6QaNOX3FZysfSj5512",
+       "type": "tool_call"
+      },
+      {
+       "name": "list_events",
+       "args": {
+        "minutes": 60,
+        "namespace": "otel-demo",
+        "object_name": "shipping"
+       },
+       "id": "call_01_pWpj5WkoUMVh1gG7JFH92913",
+       "type": "tool_call"
+      }
+     ],
+     "invalid_tool_calls": [],
+     "usage_metadata": {
+      "input_tokens": 27806,
+      "output_tokens": 588,
+      "total_tokens": 28394,
+      "input_token_details": {
+       "cache_read": 26880
+      },
+      "output_token_details": {
+       "reasoning": 446
+      }
+     }
+    }
+   }
+  },
+  {
+   "request_hash": "ffe5416382457fc4",
+   "took_s": 5.662,
+   "message": {
+    "type": "ai",
+    "data": {
+     "content": "",
+     "additional_kwargs": {
+      "refusal": null,
+      "reasoning_content": "No flagd logs, no warning events.\n\nLet me also confirm that this only affects the \"ship-order\" path and not \"get-quote\": yes.\n\nAdditionally, check that checkout has no other slow internal operations: checkout's INTERNAL prepareOrderItemsAndShippingQuoteFrom... p95? Let me quickly check p95 by span_kind INTERNAL for checkout. And also confirm the frontend POST /api/checkout matches. This isn't strictly necessary but strengthens the chain evidence. I have enough though.\n\nNow write the proposal:\n\nroot_cause_service: shipping\nfault: latency\nsummary: A single PlaceOrder hit shipping's `/ship-order` path that sleeps ~10s for international shipments (log \"Delaying international shipment ... delay_secs=10\"), making that one request 12.75s. With only ~12 checkout requests per 5 min, that one slow request moved shipping's and checkout's p95 to 12.75s, firing HighLatency on checkout (frontend's POST /api/checkout is also 12.75s).\nevidence:\n- HighLatency firing on checkout p95 14250ms; LatencyJump pending on shipping p95 12500ms.\n- p95 by server span_name: shipping POST /ship-order 12750ms, checkout PlaceOrder 12750ms, frontend POST /api/checkout 12750ms; shipping POST /get-quote only 7.4ms and checkout's client calls (cart, payment, currency, product-catalog) all \u226443ms \u2192 nothing downstream slow.\n- shipping /ship-order histogram over 5m: 12 calls, 11 \u226410s, 1 in the >10s bucket (rate 0.0375 vs 0.03333) \u2192 a single slow request.\n- shipping pod log: \"Delaying international shipment due to [hidden] [hidden] delay_secs=10\" at 12:39:15, then \"Tracking ID Created\" 10s later; only 2 such lines in 60min, i.e., rare input-dependent path.\n- shipping pod: 0 restarts, no OOM/ready issues, no warning events; CPU <0.002 cores, memory ~<30% of 20Mi limit \u2192 not a resource problem.\n- rollout history: shipping single revision (no recent change to roll back); other slow series (flagd EventStream 15s) are long-lived streams.\n\nfix: none \u2014 why: it's an intentional sleep in the shipping code path for international shipments; a restart/scale won't remove it. Person should remove or bound the delay (or make it config/feature-flag controlled), and check whether the demo's fault injection is enabled. Also note that p95 on low-traffic services is noisy.\n\nconfidence: 0.8.\n\nActually, should I worry that LatencyJump for shipping is only \"pending\" and may resolve, while HighLatency for checkout fires from one request. The root cause is still shipping's slow path. The fix \"none\".\n\nHmm, one more consideration: could the intended answer be \"rollout_restart of shipping\"? No \u2014 a restart doesn't remove a code sleep. Could be \"none\". I'm fairly confident.\n\nLet me double check checkout's INTERNAL span p95 to rule out checkout being slow by itself (e.g., a retry loop). Quick query."
+     },
+     "response_metadata": {
+      "token_usage": {
+       "completion_tokens": 809,
+       "prompt_tokens": 28449,
+       "total_tokens": 29258,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 710,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 28288,
+        "image_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_cache_hit_tokens": 28288,
+       "prompt_cache_miss_tokens": 161
+      },
+      "model_provider": "deepseek",
+      "model_name": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "id": "29e2349c-c013-45b2-ab9d-bf04d38a3eb2",
+      "finish_reason": "tool_calls",
+      "logprobs": null,
+      "normalized_finish_reason": "tool_call"
+     },
+     "type": "ai",
+     "name": null,
+     "id": "lc_run--01a231a0-305c-74bd-9fdd-ba128bb6346e-0",
+     "tool_calls": [
+      {
+       "name": "instant_query",
+       "args": {
+        "promql": "histogram_quantile(0.95, sum by (service_name, span_name, le) (rate(traces_span_metrics_duration_milliseconds_bucket{service_name=\"checkout\", span_kind=\"SPAN_KIND_INTERNAL\"}[5m])))"
+       },
+       "id": "call_00_j8YwnBPGCAAlWxD2AtmX8234",
+       "type": "tool_call"
+      }
+     ],
+     "invalid_tool_calls": [],
+     "usage_metadata": {
+      "input_tokens": 28449,
+      "output_tokens": 809,
+      "total_tokens": 29258,
+      "input_token_details": {
+       "cache_read": 28288
+      },
+      "output_token_details": {
+       "reasoning": 710
+      }
+     }
+    }
+   }
+  },
+  {
+   "request_hash": "12863afb0c2e4280",
+   "took_s": 5.007,
+   "message": {
+    "type": "ai",
+    "data": {
+     "content": "",
+     "additional_kwargs": {
+      "refusal": null,
+      "reasoning_content": "Checkout's internal work is 47ms. So checkout waits outside its own code \u2014 the only external part not captured by instrumented client spans is the HTTP call to shipping's /ship-order (checkout's client \"POST\" span... 43ms p95 though, hmm).\n\nHmm wait, that internal span name \"prepareOrderItemsAndShippingQuoteFromCart\" \u2014 that's the gRPC path (oteldemo.CheckoutService/PlaceOrder). Its p95 47ms. So PlaceOrder's 12.75s is spent outside the internal span: in the shipping call, payment, or email.\n\nBut checkout's instrumented client spans p95 max 43ms (cart, payment, currency, product catalog, POST). Note: there's no client span for ShipOrder in checkout \u2014 so the shipping call is likely the uninstrumented HTTP POST... which is \"POST\" p95 43ms. Contradiction again? Unless checkout's POST client spans cover a different call set.\n\nHmm, let's think about the demo: otel-demo checkout (Go) calls shipping via gRPC `oteldemo.ShippingService/ShipOrder`. But shipping here exposes HTTP POST /ship-order, and shipping's own client span is \"POST\" (to quote). So maybe there's a proxy: checkout \u2192 some HTTP. Wait \u2014 but is checkout even calling shipping's /ship-order? Checkout's server span 12.75s and shipping's server span 12.75s at same time \u2014 chain is plausible but the shipping /ship-order request might come from a different caller (e.g., the \"accounting\" service or a separate flow). Let's check who calls POST /ship-order: which service has client spans named \"POST\" with matching durations. Look at p95 by service for client span \"POST\" with span_kind=CLIENT: frontend-proxy POST 4555, checkout POST 43, frontend POST 43...\n\nHmm frontend-proxy POST 4555ms is a server span. Let's check p95 of client POST per service and rates.\n\nActually more simply: check all services' p95 for any span_name = \"POST /ship-order\" or client spans pointing to shipping. Shipping server span POST /ship-order \u2014 its parent would be a client span. In OTel http instrumentation, client span name would be \"POST\" (or \"POST /ship-order\"). Let's query p95 for span_kind=CLIENT, span_name=~\"POST.*\" by service.\n\nLet me also check whether the 12.75s checkout PlaceOrder is actually waiting on shipping by checking the count coincidence \u2014 over 5m both had exactly 1 slow request. That's strong.\n\nLet me check p95 of client POST by service."
+     },
+     "response_metadata": {
+      "token_usage": {
+       "completion_tokens": 755,
+       "prompt_tokens": 29295,
+       "total_tokens": 30050,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 582,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 29056,
+        "image_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_cache_hit_tokens": 29056,
+       "prompt_cache_miss_tokens": 239
+      },
+      "model_provider": "deepseek",
+      "model_name": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "id": "63bc0c93-ec85-4125-b937-fd0efa445ada",
+      "finish_reason": "tool_calls",
+      "logprobs": null,
+      "normalized_finish_reason": "tool_call"
+     },
+     "type": "ai",
+     "name": null,
+     "id": "lc_run--01a231a0-4687-71fa-9c7a-bd5711a3350e-0",
+     "tool_calls": [
+      {
+       "name": "instant_query",
+       "args": {
+        "promql": "histogram_quantile(0.95, sum by (service_name, span_name, le) (rate(traces_span_metrics_duration_milliseconds_bucket{span_kind=\"SPAN_KIND_CLIENT\", span_name=~\"POST.*\"}[5m])))"
+       },
+       "id": "call_00_NTPLRjKPC2ZMKX9qtVQi8286",
+       "type": "tool_call"
+      },
+      {
+       "name": "instant_query",
+       "args": {
+        "promql": "sum by (service_name, span_name) (rate(traces_span_metrics_calls_total{span_kind=\"SPAN_KIND_CLIENT\", span_name=~\"POST.*\"}[5m]))"
+       },
+       "id": "call_01_Tfrif3b6NceuCXpHFvnV7633",
+       "type": "tool_call"
+      }
+     ],
+     "invalid_tool_calls": [],
+     "usage_metadata": {
+      "input_tokens": 29295,
+      "output_tokens": 755,
+      "total_tokens": 30050,
+      "input_token_details": {
+       "cache_read": 29056
+      },
+      "output_token_details": {
+       "reasoning": 582
+      }
+     }
+    }
+   }
+  },
+  {
+   "request_hash": "26dca357551ccde3",
+   "took_s": 8.422,
+   "message": {
+    "type": "ai",
+    "data": {
+     "content": "",
+     "additional_kwargs": {
+      "refusal": null,
+      "reasoning_content": "Interesting: checkout's client POST rate 0.125 rps = 37.5 per 5m, p95 43ms. Shipping's POST /ship-order rate is 0.0375 rps = 11 per 5m. So checkout makes 37 POST client calls per 5m but only ~11 go to ship-order? Hmm, maybe checkout's POST client spans include multiple endpoints (get-quote, ship-order, email send, etc.). And the p95 of 43ms over 37 calls: 37 calls, one >10s \u2192 p95 = index 35.15 \u2192 could be in the top bucket... Actually with 37 samples, p95 excludes only the top 1.85 samples, so the top 1 (slow) sample would be excluded from p95. That's why checkout's client POST p95 is 43ms \u2014 one slow out of 37 doesn't affect p95! But shipping's /ship-order has only 11 calls in 5m, so 1 slow is within top 5% \u2192 shows 12750.\n\nAnd checkout's PlaceOrder: 12 calls per 5m, 1 slow \u2192 p95 12750. Yes, consistent.\n\nGreat, that fully explains. And it confirms checkout's slow PlaceOrder is waiting on the POST call to shipping /ship-order (uninstrumented as separate span name, all HTTP POSTs aggregated as \"POST\").\n\nSo root cause: shipping, latency due to a deliberate 10s delay in the international-shipment branch. Fix: none.\n\nAlso, the load-generator's POST p95 is 362.9ms \u2014 hmm that's its checkout POST; fine.\n\nNow submit."
+     },
+     "response_metadata": {
+      "token_usage": {
+       "completion_tokens": 1354,
+       "prompt_tokens": 30234,
+       "total_tokens": 31588,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 356,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 29952,
+        "image_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_cache_hit_tokens": 29952,
+       "prompt_cache_miss_tokens": 282
+      },
+      "model_provider": "deepseek",
+      "model_name": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "id": "1037b2bb-f11b-4a1a-a3ec-f20ab72337ae",
+      "finish_reason": "tool_calls",
+      "logprobs": null,
+      "normalized_finish_reason": "tool_call"
+     },
+     "type": "ai",
+     "name": null,
+     "id": "lc_run--01a231a0-5a26-72b0-be65-86cabde562ca-0",
+     "tool_calls": [
+      {
+       "name": "submit_proposal",
+       "args": {
+        "root_cause_service": "shipping",
+        "fault": "latency",
+        "summary": "One checkout request hit shipping's POST /ship-order path that deliberately sleeps ~10s for international shipments (\"Delaying international shipment ... delay_secs=10\"), so that request took 12.75s end to end. Shipping only serves ~12 ship-orders per 5 minutes, so that single slow request is inside its p95 and also checkout's (12 PlaceOrders/5m), which fired HighLatency on checkout at 14250ms (frontend's POST /api/checkout is the same 12.75s). Nothing downstream of checkout or shipping is slow: cart, payment, currency, product-catalog, quote are all tens of milliseconds.",
+        "evidence": [
+         "Firing alerts: HighLatency on checkout (p95 14250ms, active since 12:38:45) and pending LatencyJump on shipping (p95 12500ms, >4x 15m ago).",
+         "p95 by server span_name over 5m >1000ms: shipping POST /ship-order = 12750ms, checkout oteldemo.CheckoutService/PlaceOrder = 12750ms, frontend POST /api/checkout = 12750ms. shipping's other operation POST /get-quote is 7.4ms.",
+         "checkout's own work is fast: server span p95 12750ms but INTERNAL span prepareOrderItemsAndShippingQuoteFromCart p95 = 47ms, and all its instrumented client calls are small (CartService/GetCart 7.1ms, PaymentService/Charge 3.9ms, CurrencyService/Convert 2.6ms, ProductCatalogService/GetProduct 4ms, HTTP POST 43ms).",
+         "Histogram detail for shipping POST /ship-order over 5m: total rate 0.0375 (~12 calls) but only 0.03333 (~11 calls) in the le=\"10000\" bucket, i.e. exactly one request slower than 10s; same pattern for checkout PlaceOrder (12 calls, 1 in the 10-15s bucket).",
+         "shipping container log (pod shipping-6cd458879-fp6gs): '2026-12-01T12:39:15 INFO shipping::shipping_service: Delaying international shipment due to [hidden] [hidden] delay_secs=10', followed ~10s later by 'Tracking ID Created' \u2014 the 10s sleep is in shipping's own code path for this input; only 2 such lines in 60 minutes across the whole namespace.",
+         "shipping is not short of resources and not unhealthy: 0 restarts, no OOMKilled/condition issues, no warning events in otel-demo in the last 60m, CPU well under 0.002 cores (not in the top 20 pods) and memory far below its 20Mi limit.",
+         "shipping deployment has a single revision (demo:3.1.0-shipping, created 42m ago), so there is no recent rollout to roll back; latency p95 history shows checkout at ~48ms in quiet buckets and a single 14750ms spike, matching the runbook note that low-traffic services jump on one slow request."
+        ],
+        "fix": {
+         "action": "none",
+         "namespace": "otel-demo",
+         "deployment": "shipping",
+         "why": "The slowness is a deliberate ~10s sleep in shipping's ship-order code path for international shipments (log line 'Delaying international shipment ... delay_secs=10'), not a resource problem and not caused by a rollout, so restarting or scaling shipping or rolling it back would not change it (memory is 20Mi but usage is far below it, 0 restarts, CPU near zero, single revision). A person needs to change the code/config: remove or bound the delay in the shipping ship-order international branch (or disable the fault-injection/feature flag that enables it) and make sure the caller can tolerate it. Note the alert is amplified because both shipping and checkout serve only ~12 requests per 5 minutes, so one 12.75s request moves p95 above the 1.5s threshold."
+        },
+        "confidence": 0.82
+       },
+       "id": "call_00_Yo47RGvz0CbBY6JzCyVJ6311",
+       "type": "tool_call"
+      }
+     ],
+     "invalid_tool_calls": [],
+     "usage_metadata": {
+      "input_tokens": 30234,
+      "output_tokens": 1354,
+      "total_tokens": 31588,
+      "input_token_details": {
+       "cache_read": 29952
+      },
+      "output_token_details": {
+       "reasoning": 356
+      }
+     }
+    }
+   }
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "firing_alerts",
+   "args": {},
+   "output": "ALERT        STATE    SEVERITY  ACTIVE FOR  LABELS                     SUMMARY\nHighLatency  firing   page      118s        {service_name=\"checkout\"}  checkout answers slowly, p95 is 14250ms\nLatencyJump  pending  page      58s         {service_name=\"shipping\"}  shipping p95 latency is 12500ms, more than 4 times what it was 15 minutes ago",
+   "took_s": 0.108
+  },
+  {
+   "name": "instant_query",
+   "args": {
+    "promql": "histogram_quantile(0.95, sum by (service_name, le) (rate(traces_span_metrics_duration_milliseconds_bucket{span_kind=\"SPAN_KIND_SERVER\"}[5m])))"
+   },
+   "output": "15 series\n12750  {service_name=\"checkout\"}\n750  {service_name=\"agent\"}\n44.75  {service_name=\"frontend-proxy\"}\n43.3  {service_name=\"frontend\"}\n41.12  {service_name=\"product-catalog\"}\n41  {service_name=\"email\"}\n26  {service_name=\"recommendation\"}\n7.8  {service_name=\"shipping\"}\n3.786  {service_name=\"ad\"}\n2.505  {service_name=\"cart\"}\n2.2  {service_name=\"quote\"}\n1.972  {service_name=\"flagd\"}\n1.907  {service_name=\"currency\"}\n1.9  {service_name=\"image-provider\"}\n1.9  {service_name=\"payment\"}",
+   "took_s": 0.12
+  },
+  {
+   "name": "instant_query",
+   "args": {
+    "promql": "histogram_quantile(0.95, sum by (span_name, le) (rate(traces_span_metrics_duration_milliseconds_bucket{service_name=\"checkout\", span_kind=\"SPAN_KIND_SERVER\"}[5m])))"
+   },
+   "output": "1 series\n12750  {span_name=\"oteldemo.CheckoutService/PlaceOrder\"}",
+   "took_s": 0.015
+  },
+  {
+   "name": "instant_query",
+   "args": {
+    "promql": "histogram_quantile(0.95, sum by (span_name, le) (rate(traces_span_metrics_duration_milliseconds_bucket{service_name=\"checkout\", span_kind=\"SPAN_KIND_CLIENT\"}[5m])))"
+   },
+   "output": "6 series\n43  {span_name=\"POST\"}\n7.1  {span_name=\"oteldemo.CartService/GetCart\"}\n5.1  {span_name=\"oteldemo.CartService/EmptyCart\"}\n4  {span_name=\"oteldemo.ProductCatalogService/GetPro...\"}\n3.9  {span_name=\"oteldemo.PaymentService/Charge\"}\n2.55  {span_name=\"oteldemo.CurrencyService/Convert\"}",
+   "took_s": 0.016
+  },
+  {
+   "name": "alert_rules",
+   "args": {},
+   "output": "HighErrorRate (group oncall-agent, state inactive, for 60s)\n  expr: (sum by (service_name) (rate(traces_span_metrics_calls_total{span_kind=\"SPAN_KIND_SERVER\",status_code=\"STATUS_CODE_ERROR\"}[5m])) / sum by (service_name) (rate(traces_span_metrics_calls_total{span_kind=\"SPAN_KIND_SERVER\"}[5m]))) > 0.05 and sum by (service_name) (rate(traces_span_metrics_calls_total{span_kind=\"SPAN_KIND_SERVER\"}[5m])) > 0.02\n  summary: {{ $labels.service_name }} fails {{ $value | humanizePercentage }} of the requests it serves\nOperationFailing (group oncall-agent, state inactive, for 60s)\n  expr: (sum by (service_name, span_name) (rate(traces_span_metrics_calls_total{span_kind=\"SPAN_KIND_SERVER\",span_name!~\".*EventStream\",status_code=\"STATUS_CODE_ERROR\"}[5m])) / sum by (service_name, span_name) (rate(traces_span_metrics_calls_total{span_kind=\"SPAN_KIND_SERVER\",span_name!~\".*EventStream\"}[5m]))) > 0.5 and sum by (service_name, span_name) (rate(traces_span_metrics_calls_total{span_kind=\"SPAN_KIND_SERVER\",span_name!~\".*EventStream\"}[5m])) > 0.005\n  summary: {{ $labels.span_name }} on {{ $labels.service_name }} fails {{ $value | humanizePercentage }} of the time\nHighLatency (group oncall-agent, state firing, for 60s)\n  expr: histogram_quantile(0.95, sum by (service_name, le) (rate(traces_span_metrics_duration_milliseconds_bucket{span_kind=\"SPAN_KIND_SERVER\"}[5m]))) > 1500 and sum by (service_name) (rate(traces_span_metrics_calls_total{span_kind=\"SPAN_KIND_SERVER\"}[5m])) > 0.02\n  summary: {{ $labels.service_name }} answers slowly, p95 is {{ printf `%.0f` $value }}ms\nLatencyJump (group oncall-agent, state inactive, for 60s)\n  expr: histogram_quantile(0.95, sum by (service_name, le) (rate(traces_span_metrics_duration_milliseconds_bucket{span_kind=\"SPAN_KIND_SERVER\"}[2m]))) > 4 * histogram_quantile(0.95, sum by (service_name, le) (rate(traces_span_metrics_duration_milliseconds_bucket{span_kind=\"SPAN_KIND_SERVER\"}[10m] offset 15m))) and histogram_quantile(0.95, sum by (service_name, le) (rate(traces_span_metrics_duration_milliseconds_bucket{span_kind=\"SPAN_KIND_SERVER\"}[2m]))) > 50 and sum by (service_name) (rate(traces_span_metrics_calls_total{span_kind=\"SPAN_KIND_SERVER\"}[2m])) > 0.1\n  summary: {{ $labels.service_name }} p95 latency is {{ printf `%.0f` $value }}ms, more than 4 times what it was 15 minutes ago\nTrafficSpike (group oncall-agent, state inactive, for 60s)\n  expr: sum by (service_name, span_name) (rate(traces_span_metrics_calls_total{span_kind=\"SPAN_KIND_SERVER\",span_name!~\".*EventStream\"}[2m])) > 3 * sum by (service_name, span_name) (rate(traces_span_metrics_calls_total{span_kind=\"SPAN_KIND_SERVER\",span_name!~\".*EventStream\"}[10m] offset 15m)) and sum by (service_name, span_name) (rate(traces_span_metrics_calls_total{span_kind=\"SPAN_KIND_SERVER\",span_name!~\".*EventStream\"}[2m])) > 5\n  summary: {{ $labels.span_name }} on {{ $labels.service_name }} gets {{ $value | humanize }} requests a second, more than 3 times its usual\nKafkaConsumerLagHigh (group oncall-agent, state inactive, for 60s)\n  expr: sum by (group, topic) (kafka_consumer_group_lag_ratio) > 200\n  summary: consumer group {{ $labels.group }} is {{ $value | humanize }} messages behind on {{ $labels.topic }}\nPodNotReady (group oncall-agent, state inactive, for 60s)\n  expr: min by (k8s_namespace_name, k8s_pod_name, k8s_container_name) (k8s_container_ready) == 0\n  summary: {{ $labels.k8s_container_name }} in {{ $labels.k8s_pod_name }} is not ready\nPodRestarting (group oncall-agent, state inactive, for 0s)\n  expr: max by (k8s_namespace_name, k8s_pod_name, k8s_container_name) (max_over_time(k8s_container_restarts[10m])) - max by (k8s_namespace_name, k8s_pod_name, k8s_container_name) (min_over_time(k8s_container_restarts[10m])) > 0\n  summary: {{ $labels.k8s_container_name }} in {{ $labels.k8s_pod_name }} restarted {{ $value }} times in 10 minutes\nContainerMemoryHigh (group oncall-agent, state inactive, for 60s)\n  expr: max by (namespace, pod, container) (container_memory_working_set_bytes{container!=\"\",container!=\"POD\"}) / max by (namespace, pod, container) (container_spec_memory_limit_bytes{container!=\"\",container!=\"POD\"} > 0) > 0.9\n  summary: {{ $labels.container }} in {{ $labels.pod }} uses {{ $value | humanizePercentage }} of its memory limit\nHighCpu (group oncall-agent, state inactive, for 120s)\n  expr: sum by (namespace, pod, container) (rate(container_cpu_usage_seconds_total{container!=\"\",container!=\"POD\"}[2m])) > 0.8\n  summary: {{ $labels.container }} in {{ $labels.pod }} uses {{ $value | humanize }} cpu cores\nFrequentFullGc (group oncall-agent, state inactive, for 60s)\n  expr: sum by (service_name) (rate(jvm_gc_duration_seconds_count{jvm_gc_action=~\".*major.*\"}[2m])) > 0.1\n  summary: {{ $labels.service_name }} runs {{ $value | humanize }} full garbage collections a second",
+   "took_s": 0.031
+  },
+  {
+   "name": "instant_query",
+   "args": {
+    "promql": "histogram_quantile(0.95, sum by (span_name, span_kind, le) (rate(traces_span_metrics_duration_milliseconds_bucket{service_name=\"shipping\"}[5m])))"
+   },
+   "output": "3 series\n12750  {span_kind=\"SPAN_KIND_SERVER\", span_name=\"POST /ship-order\"}\n7.433  {span_kind=\"SPAN_KIND_SERVER\", span_name=\"POST /get-quote\"}\n7.075  {span_kind=\"SPAN_KIND_CLIENT\", span_name=\"POST\"}",
+   "took_s": 0.032
+  },
+  {
+   "name": "instant_query",
+   "args": {
+    "promql": "histogram_quantile(0.95, sum by (service_name, span_name, le) (rate(traces_span_metrics_duration_milliseconds_bucket{span_kind=\"SPAN_KIND_SERVER\"}[5m]))) > 1000"
+   },
+   "output": "6 series\n15000  {service_name=\"flagd\", span_name=\"flagd.evaluation.v2.Service/EventStream\"}\n12750  {service_name=\"checkout\", span_name=\"oteldemo.CheckoutService/PlaceOrder\"}\n12750  {service_name=\"frontend\", span_name=\"POST /api/checkout\"}\n12750  {service_name=\"shipping\", span_name=\"POST /ship-order\"}\n4850  {service_name=\"flagd\", span_name=\"flagd.evaluation.v1.Service/EventStream\"}\n4555  {service_name=\"frontend-proxy\", span_name=\"POST\"}",
+   "took_s": 0.062
+  },
+  {
+   "name": "list_pods",
+   "args": {
+    "namespace": "otel-demo"
+   },
+   "output": "29 pods in otel-demo\nNAME                              READY  STATUS   RESTARTS  AGE  NODE                  LAST TERMINATION\naccounting-66484d64d9-nhqpz       1/1    Running  0         42m  oncall-control-plane  -\nad-5865b74fd6-mn99l               1/1    Running  0         42m  oncall-control-plane  -\nagent-644bcbccb-hnlh9             1/1    Running  0         42m  oncall-control-plane  -\nastronomy-db-66888d6c94-rq2hx     1/1    Running  0         42m  oncall-control-plane  -\ncart-78b65d6ccb-2fglf             1/1    Running  0         38m  oncall-control-plane  -\nchatbot-5b4df75677-44qpl          1/1    Running  0         42m  oncall-control-plane  -\ncheckout-569b84bdf9-4mtsv         1/1    Running  0         42m  oncall-control-plane  -\ncurrency-7498f8bc56-rvfbh         1/1    Running  0         42m  oncall-control-plane  -\nemail-765655fdfd-ngqwq            1/1    Running  0         42m  oncall-control-plane  -\nflagd-857cf4d6d6-rkccs            2/2    Running  0         42m  oncall-control-plane  -\nfraud-detection-574c674d44-ljnsk  1/1    Running  0         42m  oncall-control-plane  -\nfrontend-665fcd8896-29wcn         1/1    Running  0         42m  oncall-control-plane  -\nfrontend-proxy-69b668c477-dxllp   1/1    Running  0         42m  oncall-control-plane  -\ngrafana-79689d5884-z8n8c          4/4    Running  0         42m  oncall-control-plane  -\nimage-provider-7c67bc954b-fdc9s   1/1    Running  0         42m  oncall-control-plane  -\njaeger-79dcd6b75-pvjpn            1/1    Running  0         42m  oncall-control-plane  -\nkafka-5678b59797-bzh22            1/1    Running  0         42m  oncall-control-plane  -\nload-generator-6bb6c7847b-hs6p5   1/1    Running  0         42m  oncall-control-plane  -\nmcp-869b4f4bc-xk4r6               1/1    Running  0         42m  oncall-control-plane  -\nopamp-server-655d8485c8-828sg     1/1    Running  0         42m  oncall-control-plane  -\notel-collector-agent-fcdz7        1/1    Running  0         42m  oncall-control-plane  -\npayment-5c6cb879c5-ktzpg          1/1    Running  0         42m  oncall-control-plane  -\nproduct-catalog-764bd5546f-6crlb  1/1    Running  0         42m  oncall-control-plane  -\nprometheus-74bdfdb976-4qnbz       1/1    Running  0         42m  oncall-control-plane  -\nquote-59db7f4d97-jbh77            1/1    Running  0         42m  oncall-control-plane  -\nrecommendation-854f9cf6d9-pdg78   1/1    Running  0         42m  oncall-control-plane  -\nshipping-6cd458879-fp6gs          1/1    Running  0         42m  oncall-control-plane  -\ntelemetry-docs-676d69f64-g6mm7    1/1    Running  0         42m  oncall-control-plane  -\nvalkey-cart-77bd684f89-2zq6f      1/1    Running  0         42m  oncall-control-plane  -",
+   "took_s": 0.074
+  },
+  {
+   "name": "describe_pod",
+   "args": {
+    "namespace": "otel-demo",
+    "name": "shipping"
+   },
+   "output": "pod shipping-6cd458879-fp6gs in otel-demo\nstatus: Running  phase: Running  node: oncall-control-plane  started: 42m ago\nconditions: PodReadyToStartContainers=True, Initialized=True, Ready=True, ContainersReady=True, PodScheduled=True\ncontainer shipping\n  image: demo:3.1.0-shipping\n  ready: True  restarts: 0\n  state: running, started 38m ago\n  requests: memory=20Mi  limits: memory=20Mi\nevents:\nLAST SEEN  TYPE    REASON     OBJECT                        COUNT  MESSAGE\n38m        Normal  Pulled     pod/shipping-6cd458879-fp6gs  1      Successfully pulled image \"ghcr.io/open-telemetry/demo:3.1.0-shipping\" in 1.438s (1.438s including waiting). Image size: 18357444 bytes.\n38m        Normal  Created    pod/shipping-6cd458879-fp6gs  1      Container created\n38m        Normal  Started    pod/shipping-6cd458879-fp6gs  1      Container started\n38m        Normal  Pulling    pod/shipping-6cd458879-fp6gs  1      Pulling image \"ghcr.io/open-telemetry/demo:3.1.0-shipping\"\n42m        Normal  Pulled     pod/shipping-6cd458879-fp6gs  1      Successfully pulled image \"busybox:latest\" in 1.501s (7.843s including waiting). Image size: 2236767 bytes.\n42m        Normal  Created    pod/shipping-6cd458879-fp6gs  1      Container created\n42m        Normal  Started    pod/shipping-6cd458879-fp6gs  1      Container started\n42m        Normal  Scheduled  pod/shipping-6cd458879-fp6gs  1      Successfully assigned otel-demo/shipping-6cd458879-fp6gs to oncall-control-plane\n42m        Normal  Pulling    pod/shipping-6cd458879-fp6gs  1      Pulling image \"busybox:latest\"",
+   "took_s": 0.039
+  },
+  {
+   "name": "query_logs",
+   "args": {
+    "logql": "{service_name=\"shipping\"}",
+    "minutes": 20
+   },
+   "output": "200 lines in the last 20m, 5 distinct messages (hit the limit of 200 lines, older ones not read)\nLAST SEEN  COUNT  SERVICE   LEVEL  MESSAGE\n2s         88     shipping  info   Sending Quote\n2s         88     shipping  info   Requesting quote\n19s        20     shipping  info   Tracking ID Created\n99s        2      shipping  info   Delaying international shipment due to [hidden] [hidden]\n99s        2      shipping  info",
+   "took_s": 0.052
+  },
+  {
+   "name": "instant_query",
+   "args": {
+    "promql": "sum by (span_name, status_code) (rate(traces_span_metrics_calls_total{service_name=\"checkout\", span_kind=\"SPAN_KIND_CLIENT\"}[5m]))"
+   },
+   "output": "6 series\nsame on all of them: {status_code=\"STATUS_CODE_UNSET\"}\n0.1208  {span_name=\"oteldemo.CurrencyService/Convert\"}\n0.1125  {span_name=\"POST\"}\n0.08333  {span_name=\"oteldemo.ProductCatalogService/GetPro...\"}\n0.0375  {span_name=\"oteldemo.CartService/GetCart\"}\n0.0375  {span_name=\"oteldemo.PaymentService/Charge\"}\n0.0375  {span_name=\"oteldemo.CartService/EmptyCart\"}",
+   "took_s": 0.033
+  },
+  {
+   "name": "query_logs",
+   "args": {
+    "logql": "{service_name=\"shipping\"} |= \"Delaying\"",
+    "minutes": 40,
+    "limit": 20
+   },
+   "output": "2 lines in the last 40m, 1 distinct messages\nLAST SEEN  COUNT  SERVICE   LEVEL  MESSAGE\n102s       2      shipping  info   Delaying international shipment due to [hidden] [hidden]",
+   "took_s": 0.044
+  },
+  {
+   "name": "instant_query",
+   "args": {
+    "promql": "sum by (service_name, span_name, span_kind) (rate(traces_span_metrics_calls_total{span_name=~\".*Ship.*|.*Order.*|POST\"}[5m]))"
+   },
+   "output": "11 series\n0.85  {service_name=\"frontend-proxy\", span_kind=\"SPAN_KIND_SERVER\", span_name=\"POST\"}\n0.3458  {service_name=\"load-generator\", span_kind=\"SPAN_KIND_CLIENT\", span_name=\"POST\"}\n0.1708  {service_name=\"cart\", span_kind=\"SPAN_KIND_CLIENT\", span_name=\"POST\"}\n0.1542  {service_name=\"shipping\", span_kind=\"SPAN_KIND_CLIENT\", span_name=\"POST\"}\n0.1417  {service_name=\"frontend-web\", span_kind=\"SPAN_KIND_CLIENT\", span_name=\"POST\"}\n0.1208  {service_name=\"flagd\", span_kind=\"SPAN_KIND_SERVER\", span_name=\"POST\"}\n0.1125  {service_name=\"frontend\", span_kind=\"SPAN_KIND_CLIENT\", span_name=\"POST\"}\n0.1125  {service_name=\"checkout\", span_kind=\"SPAN_KIND_CLIENT\", span_name=\"POST\"}\n0.0375  {service_name=\"frontend\", span_kind=\"SPAN_KIND_CLIENT\", span_name=\"oteldemo.CheckoutService/PlaceOrder\"}\n0.0375  {service_name=\"checkout\", span_kind=\"SPAN_KIND_SERVER\", span_name=\"oteldemo.CheckoutService/PlaceOrder\"}\n0.0375  {service_name=\"checkout\", span_kind=\"SPAN_KIND_INTERNAL\", span_name=\"prepareOrderItemsAndShippingQuoteFrom...\"}",
+   "took_s": 0.037
+  },
+  {
+   "name": "pod_logs",
+   "args": {
+    "namespace": "otel-demo",
+    "pod": "shipping",
+    "tail_lines": 40
+   },
+   "output": "last 40 lines of shipping-6cd458879-fp6gs/shipping\n\u001b[2m2026-12-01T12:39:15.023269Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mshipping::shipping_service\u001b[0m\u001b[2m:\u001b[0m Delaying international shipment due to [hidden] [hidden] \u001b[3mdelay_secs\u001b[0m\u001b[2m=\u001b[0m10\n\u001b[2m2026-12-01T12:39:18.746137Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mshipping::shipping_service::quote\u001b[0m\u001b[2m:\u001b[0m Requesting quote \u001b[3mquote_service_addr\u001b[0m\u001b[2m=\u001b[0m\"http://quote:8080/getquote\"\n\u001b[2m2026-12-01T12:39:18.749045Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mshipping::shipping_service\u001b[0m\u001b[2m:\u001b[0m Sending Quote \u001b[3mdollars\u001b[0m\u001b[2m=\u001b[0m8 \u001b[3mcents\u001b[0m\u001b[2m=\u001b[0m99\n\u001b[2m2026-12-01T12:39:22.851314Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mshipping::shipping_service::quote\u001b[0m\u001b[2m:\u001b[0m Requesting quote \u001b[3mquote_service_addr\u001b[0m\u001b[2m=\u001b[0m\"http://quote:8080/getquote\"\n\u001b[2m2026-12-01T12:39:22.856961Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mshipping::shipping_service\u001b[0m\u001b[2m:\u001b[0m Sending Quote \u001b[3mdollars\u001b[0m\u001b[2m=\u001b[0m8 \u001b[3mcents\u001b[0m\u001b[2m=\u001b[0m99\n\u001b[2m2026-12-01T12:39:25.024607Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mshipping::shipping_service\u001b[0m\u001b[2m:\u001b[0m Tracking ID Created \u001b[3mtracking_id\u001b[0m\u001b[2m=\u001b[0m\"254e6b50-76ee-468b-b575-f1b85fcdc325\"\n\u001b[2m2026-12-01T12:39:30.666723Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mshipping::shipping_service::quote\u001b[0m\u001b[2m:\u001b[0m Requesting quote \u001b[3mquote_service_addr\u001b[0m\u001b[2m=\u001b[0m\"http://quote:8080/getquote\"\n\u001b[2m2026-12-01T12:39:30.669712Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mshipping::shipping_service\u001b[0m\u001b[2m:\u001b[0m Sending Quote \u001b[3mdollars\u001b[0m\u001b[2m=\u001b[0m8 \u001b[3mcents\u001b[0m\u001b[2m=\u001b[0m99\n\u001b[2m2026-12-01T12:39:34.906581Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mshipping::shipping_service::quote\u001b[0m\u001b[2m:\u001b[0m Requesting quote \u001b[3mquote_service_addr\u001b[0m\u001b[2m=\u001b[0m\"http://quote:8080/getquote\"\n\u001b[2m2026-12-01T12:39:34.914614Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mshipping::shipping_service\u001b[0m\u001b[2m:\u001b[0m Sending Quote \u001b[3mdollars\u001b[0m\u001b[2m=\u001b[0m8 \u001b[3mcents\u001b[0m\u001b[2m=\u001b[0m99\n\u001b[2m2026-12-01T12:39:39.048003Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mshipping::shipping_service::quote\u001b[0m\u001b[2m:\u001b[0m Requesting quote \u001b[3mquote_service_addr\u001b[0m\u001b[2m=\u001b[0m\"http://quote:8080/getquote\"\n\u001b[2m2026-12-01T12:39:39.050833Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mshipping::shipping_service\u001b[0m\u001b[2m:\u001b[0m Sending Quote \u001b[3mdollars\u001b[0m\u001b[2m=\u001b[0m8 \u001b[3mcents\u001b[0m\u001b[2m=\u001b[0m99\n\u001b[2m2026-12-01T12:39:46.711842Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mshipping::shipping_service::quote\u001b[0m\u001b[2m:\u001b[0m Requesting quote \u001b[3mquote_service_addr\u001b[0m\u001b[2m=\u001b[0m\"http://quote:8080/getquote\"\n\u001b[2m2026-12-01T12:39:46.715964Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mshipping::shipping_service\u001b[0m\u001b[2m:\u001b[0m Sending Quote \u001b[3mdollars\u001b[0m\u001b[2m=\u001b[0m8 \u001b[3mcents\u001b[0m\u001b[2m=\u001b[0m99\n\u001b[2m2026-12-01T12:39:48.502933Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mshipping::shipping_service::quote\u001b[0m\u001b[2m:\u001b[0m Requesting quote \u001b[3mquote_service_addr\u001b[0m\u001b[2m=\u001b[0m\"http://quote:8080/getquote\"\n\u001b[2m2026-12-01T12:39:48.505441Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mshipping::shipping_service\u001b[0m\u001b[2m:\u001b[0m Sending Quote \u001b[3mdollars\u001b[0m\u001b[2m=\u001b[0m26 \u001b[3mcents\u001b[0m\u001b[2m=\u001b[0m97\n\u001b[2m2026-12-01T12:39:48.509566Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mshipping::shipping_service\u001b[0m\u001b[2m:\u001b[0m Tracking ID Created \u001b[3mtracking_id\u001b[0m\u001b[2m=\u001b[0m\"c717e5af-cc02-40c1-a6f5-d3f7c979ad8a\"\n\u001b[2m2026-12-01T12:39:54.472496Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mshipping::shipping_service::quote\u001b[0m\u001b[2m:\u001b[0m Requesting quote \u001b[3mquote_service_addr\u001b[0m\u001b[2m=\u001b[0m\"http://quote:8080/getquote\"\n\u001b[2m2026-12-01T12:39:54.476166Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mshipping::shipping_service\u001b[0m\u001b[2m:\u001b[0m Sending Quote \u001b[3mdollars\u001b[0m\u001b[2m=\u001b[0m8 \u001b[3mcents\u001b[0m\u001b[2m=\u001b[0m99\n\u001b[2m2026-12-01T12:39:57.793611Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mshipping::shipping_service::quote\u001b[0m\u001b[2m:\u001b[0m Requesting quote \u001b[3mquote_service_addr\u001b[0m\u001b[2m=\u001b[0m\"http://quote:8080/getquote\"\n\u001b[2m2026-12-01T12:39:57.796373Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mshipping::shipping_service\u001b[0m\u001b[2m:\u001b[0m Sending Quote \u001b[3mdollars\u001b[0m\u001b[2m=\u001b[0m116 \u001b[3mcents\u001b[0m\u001b[2m=\u001b[0m87\n\u001b[2m2026-12-01T12:39:57.802150Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mshipping::shipping_service\u001b[0m\u001b[2m:\u001b[0m Tracking ID Created \u001b[3mtracking_id\u001b[0m\u001b[2m=\u001b[0m\"8fdc3614-d8a1-470f-abce-8458374aac99\"\n\u001b[2m2026-12-01T12:40:24.756331Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mshipping::shipping_service::quote\u001b[0m\u001b[2m:\u001b[0m Requesting quote \u001b[3mquote_service_addr\u001b[0m\u001b[2m=\u001b[0m\"http://quote:8080/getquote\"\n\u001b[2m2026-12-01T12:40:24.758405Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mshipping::shipping_service\u001b[0m\u001b[2m:\u001b[0m Sending Quote \u001b[3mdollars\u001b[0m\u001b[2m=\u001b[0m71 \u001b[3mcents\u001b[0m\u001b[2m=\u001b[0m92\n\u001b[2m2026-12-01T12:40:24.762081Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mshipping::shipping_service\u001b[0m\u001b[2m:\u001b[0m Tracking ID Created \u001b[3mtracking_id\u001b[0m\u001b[2m=\u001b[0m\"ed938f80-b5d2-49f1-a530-b518b16d05e5\"\n\u001b[2m2026-12-01T12:40:31.786238Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mshipping::shipping_service::quote\u001b[0m\u001b[2m:\u001b[0m Requesting quote \u001b[3mquote_service_addr\u001b[0m\u001b[2m=\u001b[0m\"http://quote:8080/getquote\"\n\u001b[2m2026-12-01T12:40:31.790835Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mshipping::shipping_service\u001b[0m\u001b[2m:\u001b[0m Sending Quote \u001b[3mdollars\u001b[0m\u001b[2m=\u001b[0m8 \u001b[3mcents\u001b[0m\u001b[2m=\u001b[0m99\n\u001b[2m2026-12-01T12:40:34.650159Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mshipping::shipping_service::quote\u001b[0m\u001b[2m:\u001b[0m Requesting quote \u001b[3mquote_service_addr\u001b[0m\u001b[2m=\u001b[0m\"http://quote:8080/getquote\"\n\u001b[2m2026-12-01T12:40:34.652221Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mshipping::shipping_service\u001b[0m\u001b[2m:\u001b[0m Sending Quote \u001b[3mdollars\u001b[0m\u001b[2m=\u001b[0m53 \u001b[3mcents\u001b[0m\u001b[2m=\u001b[0m94\n\u001b[2m2026-12-01T12:40:34.656219Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mshipping::shipping_service\u001b[0m\u001b[2m:\u001b[0m Tracking ID Created \u001b[3mtracking_id\u001b[0m\u001b[2m=\u001b[0m\"20ed1a8b-8e8b-45a7-aa7c-5920d4f4b615\"\n\u001b[2m2026-12-01T12:40:35.907367Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mshipping::shipping_service::quote\u001b[0m\u001b[2m:\u001b[0m Requesting quote \u001b[3mquote_service_addr\u001b[0m\u001b[2m=\u001b[0m\"http://quote:8080/getquote\"\n\u001b[2m2026-12-01T12:40:35.910222Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mshipping::shipping_service\u001b[0m\u001b[2m:\u001b[0m Sending Quote \u001b[3mdollars\u001b[0m\u001b[2m=\u001b[0m8 \u001b[3mcents\u001b[0m\u001b[2m=\u001b[0m99\n\u001b[2m2026-12-01T12:40:39.972625Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mshipping::shipping_service::quote\u001b[0m\u001b[2m:\u001b[0m Requesting quote \u001b[3mquote_service_addr\u001b[0m\u001b[2m=\u001b[0m\"http://quote:8080/getquote\"\n\u001b[2m2026-12-01T12:40:39.975081Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mshipping::shipping_service\u001b[0m\u001b[2m:\u001b[0m Sending Quote \u001b[3mdollars\u001b[0m\u001b[2m=\u001b[0m8 \u001b[3mcents\u001b[0m\u001b[2m=\u001b[0m99\n\u001b[2m2026-12-01T12:40:47.916891Z\u001b[0m \u001b[32m INFO\u001b[0m\n... (60 more characters cut, narrow the query to see them)",
+   "took_s": 0.077
+  },
+  {
+   "name": "range_query",
+   "args": {
+    "promql": "histogram_quantile(0.95, sum by (service_name, le) (rate(traces_span_metrics_duration_milliseconds_bucket{span_kind=\"SPAN_KIND_SERVER\", service_name=~\"shipping|checkout\"}[2m])))",
+    "minutes": 40,
+    "step_seconds": 120
+   },
+   "output": "2 series\n{service_name=\"checkout\"}  min 48  avg 869.6  max 14750  last 48\n  -36m 48 | -30m 90 | -26m 48 | -20m 48 | -16m 48 | -10m 48 | -6m 48 | -0m 48\n{service_name=\"shipping\"}  min 5.567  avg 662.7  max 1.225e+04  last 5.567\n  -36m 5.733 | -30m 6.4 | -26m 9.2 | -20m 5.725 | -16m 34 | -10m 9.1 | -6m 36 | -0m 5.567",
+   "took_s": 0.027
+  },
+  {
+   "name": "search_runbooks",
+   "args": {
+    "query": "shipping ship-order delay international shipment slow checkout"
+   },
+   "output": "[high-latency#1]\n# HighLatency\nalerts: HighLatency, LatencyJump\nHighLatency: a service's p95 latency is over 1.5 seconds, from its server spans over 5 minutes. A service that gets only a couple of requests a minute, like checkout, gets there from one slow request, so look at which requests were slow, not only how many. LatencyJump: a service's p95 is more than 4 times what it was 15 minutes ago, for services that are normally fast.\n\n## What it means\nRequests get answered, but slowly. Slowness travels up like errors do: a slow shipping makes checkout slow, and a slow checkout makes the frontend slow. Find the deepest service that is slow by itself.\n\nLatencyJump compares with 15 minutes ago, so on a service younger than about half an hour it compares with its start.\n\n---\n\n[high-latency#3]\n# HighLatency\nalerts: HighLatency, LatencyJump\nHighLatency: a service's p95 latency is over 1.5 seconds, from its server spans over 5 minutes. A service that gets only a couple of requests a minute, like checkout, gets there from one slow request, so look at which requests were slow, not only how many. LatencyJump: a service's p95 is more than 4 times what it was 15 minutes ago, for services that are normally fast.\n\n## Usual causes\n- a slow dependency\n- not enough cpu, or garbage collection pauses\n- a database holding locks or running slow queries\n- much more traffic than usual\n- a slow path in the code for some inputs (a sleep, a retry loop)\n\n---\n\n[high-latency#2]\n# HighLatency\nalerts: HighLatency, LatencyJump\nHighLatency: a service's p95 latency is over 1.5 seconds, from its server spans over 5 minutes. A service that gets only a couple of requests a minute, like checkout, gets there from one slow request, so look at which requests were slow, not only how many. LatencyJump: a service's p95 is more than 4 times what it was 15 minutes ago, for services that are normally fast.\n\n## Check\n1. p95 per service:\n   `histogram_quantile(0.95, sum by (service_name, le) (rate(traces_span_metrics_duration_milliseconds_bucket{span_kind=\"SPAN_KIND_SERVER\"}[5m])))`\n2. p95 of the calls the slow service makes, to see if it is waiting on someone:\n   `histogram_quantile(0.95, sum by (span_name, le) (rate(traces_span_metrics_duration_milliseconds_bucket{service_name=\"SERVICE\", span_kind=\"SPAN_KIND_CLIENT\"}[5m])))`\n   A slow client call to `oteldemo.ShippingService/GetQuote` means shipping is the slow one.\n3. Its own operations: the same query with span_kind=\"SPAN_KIND_SERVER\" and by span_name. Only some requests slow (one operation, one kind of input) points at the code. Everything slow points at resources.\n4. Resources of its pods: cpu against what it gets, memory against its limit. See the cpu and memory runbooks.\n5. Logs around the time it started, warnings especially. Garbage collection, slow queries, lock waits and retries show up there.\n6. A database behind it: slow queries or locks in Postgres make the service on top slow.\n\n---\n\n[high-latency#4]\n# HighLatency\nalerts: HighLatency, LatencyJump\nHighLatency: a service's p95 latency is over 1.5 seconds, from its server spans over 5 minutes. A service that gets only a couple of requests a minute, like checkout, gets there from one slow request, so look at which requests were slow, not only how many. LatencyJump: a service's p95 is more than 4 times what it was 15 minutes ago, for services that are normally fast.\n\n## Fix\n- slow since a rollout: rollback\n- short of resources with a normal load: scale (more replicas), or a person raises the limits\n- slow for some inputs, or a database lock: none, a person has to fix the code or the database",
+   "took_s": 0.33
+  },
+  {
+   "name": "log_metric_query",
+   "args": {
+    "logql": "sum by (service_name) (count_over_time({service_name=\"shipping\"} |= \"Delaying international shipment\" [60m]))"
+   },
+   "output": "1 series\n2  {service_name=\"shipping\"}",
+   "took_s": 0.062
+  },
+  {
+   "name": "rollout_history",
+   "args": {
+    "namespace": "otel-demo",
+    "deployment": "shipping"
+   },
+   "output": "rollout history of shipping in otel-demo\nREVISION     CREATED  PODS  IMAGES               CHANGE CAUSE\n1 (current)  42m      1/1   demo:3.1.0-shipping  -",
+   "took_s": 0.067
+  },
+  {
+   "name": "range_query",
+   "args": {
+    "minutes": 40,
+    "promql": "sum by (service_name) (increase(traces_span_metrics_duration_milliseconds_bucket{service_name=~\"shipping|checkout\", span_kind=\"SPAN_KIND_SERVER\", le=\"+Inf\"}[2m]))",
+    "step_seconds": 120
+   },
+   "output": "2 series\n{service_name=\"shipping\"}  min 14  avg 23.68  max 38  last 26\n  -36m 16 | -30m 32 | -26m 32 | -20m 22 | -16m 16 | -10m 18 | -6m 14 | -0m 26\n{service_name=\"checkout\"}  min 0  avg 4.947  max 14  last 8\n  -36m 2 | -30m 8 | -26m 8 | -20m 4 | -16m 2 | -10m 2 | -6m 2 | -0m 8",
+   "took_s": 0.031
+  },
+  {
+   "name": "query_logs",
+   "args": {
+    "logql": "{service_name=\"shipping\"} |~ \"(?i)delay|warn|error\"",
+    "minutes": 60,
+    "limit": 50
+   },
+   "output": "2 lines in the last 60m, 1 distinct messages\nLAST SEEN  COUNT  SERVICE   LEVEL  MESSAGE\n2m         2      shipping  info   Delaying international shipment due to [hidden] [hidden]",
+   "took_s": 0.037
+  },
+  {
+   "name": "range_query",
+   "args": {
+    "minutes": 45,
+    "promql": "sum by (service_name, span_name) (increase(traces_span_metrics_duration_milliseconds_bucket{span_kind=\"SPAN_KIND_SERVER\", le=\"5000\"}[2m]))",
+    "step_seconds": 60
+   },
+   "output": "48 series, top 20 by their highest value\n{service_name=\"frontend-proxy\", span_name=\"GET\"}  min 64  avg 1743  max 2060  last 1666\n  -39m 64 | -33m 1868 | -28m 1746 | -22m 1916 | -17m 1874 | -11m 1782 | -6m 1766 | -0m 1666\n{service_name=\"frontend\", span_name=\"GET\"}  min 155.9  avg 922.5  max 1014  last 1014\n  -38m 155.9 | -33m 910 | -27m 960 | -22m 934 | -16m 906 | -11m 886 | -5m 912 | -0m 1014\n{service_name=\"image-provider\", span_name=\"GET\"}  min 340  avg 475.8  max 640  last 340\n  -37m 439.8 | -32m 342 | -26m 558 | -21m 476 | -16m 454 | -11m 392 | -5m 640 | -0m 340\n{service_name=\"flagd\", span_name=\"flagd.evaluation.v2.Service/ResolveBo...\"}  min 431.3  avg 536.4  max 616  last 558\n  -37m 431.3 | -32m 562 | -26m 572 | -21m 528 | -16m 496 | -11m 514 | -5m 522 | -0m 558\n{service_name=\"flagd\", span_name=\"resolveBoolean\"}  min 431.3  avg 536.4  max 616  last 558\n  -37m 431.3 | -32m 562 | -26m 572 | -21m 528 | -16m 496 | -11m 514 | -5m 522 | -0m 558\n{service_name=\"product-catalog\", span_name=\"oteldemo.ProductCatalogService/GetPro...\"}  min 454  avg 499.8  max 568  last 514\n  -36m 474 | -31m 502 | -26m 528 | -21m 492 | -15m 518 | -10m 456 | -5m 494 | -0m 514\n{service_name=\"frontend\", span_name=\"GET /api/cart\"}  min 172  avg 198.7  max 236  last 236\n  -37m 172 | -32m 188 | -26m 192 | -21m 212 | -16m 192 | -11m 200 | -5m 176 | -0m 236\n{service_name=\"frontend\", span_name=\"GET /api/recommendations\"}  min 0  avg 197.2  max 236  last 212\n  -37m 0 | -32m 216 | -26m 192 | -21m 200 | -16m 200 | -11m 184 | -5m 204 | -0m 212\n{service_name=\"cart\", span_name=\"POST /oteldemo.CartService/GetCart\"}  min 0  avg 133.1  max 160  last 160\n  -37m 0 | -32m 132 | -26m 150 | -21m 140 | -16m 122 | -11m 134 | -5m 124 | -0m 160\n{service_name=\"frontend\", span_name=\"GET /api/products/[productId]/index\"}  min 0  avg 115.6  max 156  last 156\n  -38m 87.97 | -33m 112 | -27m 132 | -22m 132 | -16m 108 | -11m 112 | -5m 104 | -0m 156\n{service_name=\"product-catalog\", span_name=\"oteldemo.ProductCatalogService/ListPr...\"}  min 107.7  avg 130.4  max 154  last 116\n  -37m 107.7 | -32m 124 | -26m 138 | -21m 128 | -16m 126 | -11m 118 | -5m 154 | -0m 116\n{service_name=\"currency\", span_name=\"oteldemo.CurrencyService/Convert\"}  min 54  avg 96.86  max 132  last 128\n  -36m 98 | -31m 84 | -26m 96 | -21m 98 | -15m 82 | -10m 88 | -5m 54 | -0m 128\n{service_name=\"frontend-proxy\", span_name=\"POST\"}  min 22  avg 95.3  max 122  last 110\n  -39m 22 | -33m 100 | -28m 108 | -22m 98 | -17m 94 | -11m 94 | -6m 90 | -0m 110\n{service_name=\"recommendation\", span_name=\"oteldemo.RecommendationService/ListRe...\"}  min 90  avg 101  max 112  last 102\n  -37m 96 | -32m 108 | -26m 102 | -21m 100 | -16m 102 | -11m 92 | -5m 104 | -0m 102\n{service_name=\"frontend\", span_name=\"GET /api/data\"}  min 8  avg 73.03  max 108  last 68\n  -38m 8 | -33m 72 | -27m 76 | -22m 92 | -16m 60 | -11m 52 | -5m 108 | -0m 68\n{service_name=\"frontend\", span_name=\"POST /api/cart\"}  min 36  avg 62.74  max 92  last 92\n  -37m 52 | -32m 56 | -26m 84 | -21m 60 | -16m 48 | -11m 44 | -5m 64 | -0m 92\n{service_name=\"frontend\", span_name=\"GET /api/products/index\"}  min 0  avg 57.77  max 92  last 52\n  -38m 36.99 | -33m 48 | -27m 44 | -22m 72 | -16m 48 | -11m 40 | -5m 92 | -0m 52\n{service_name=\"frontend\", span_name=\"GET /api/currency\"}  min 15.99  avg 62.77  max 76  last 68\n  -38m 15.99 | -33m 60 | -27m 64 | -22m 60 | -16m 64 | -11m 60 | -5m 60 | -0m 68\n{service_name=\"frontend\", span_name=\"GET /\"}  min 12  avg 37.64  max 56  last 28\n  -38m 12 | -33m 36 | -27m 28 | -22m 44 | -16m 44 | -11m 24 | -5m 48 | -0m 28\n{service_name=\"ad\", span_name=\"oteldemo.AdService/GetAds\"}  min 4  avg 36.56  max 56  last 30\n  -38m 4 | -33m 36 | -27m 40 | -22m 50 | -16m 32 | -11m 32 | -5m 56 | -0m 30",
+   "took_s": 0.053
+  },
+  {
+   "name": "query_logs",
+   "args": {
+    "logql": "{service_name=\"checkout\"}",
+    "minutes": 45,
+    "limit": 50
+   },
+   "output": "50 lines in the last 45m, 7 distinct messages (hit the limit of 50 lines, older ones not read)\nLAST SEEN  COUNT  SERVICE   LEVEL  MESSAGE\n1s         8      checkout  info   Successful to write message. offset: 0, duration: 166.038\u00b5s\n1s         9      checkout  info   sending to postProcessor\n1s         8      checkout  info   order confirmation email sent\n1s         8      checkout  info   order placed\n1s         8      checkout  info   payment went through\n1s         8      checkout  info   [PlaceOrder]\n85s        1      checkout  info   Successful to write message. offset: 0, duration: 1.499701ms",
+   "took_s": 0.064
+  },
+  {
+   "name": "label_values",
+   "args": {
+    "label": "span_name",
+    "metric": "traces_span_metrics_calls_total"
+   },
+   "output": "114 values of span_name: ChatLLM.chat, GET, GET /, GET /api/cart, GET /api/currency, GET /api/data, GET /api/products/[productId]/index, GET /api/products/index, GET /api/read, GET /api/recommendations, GET /api/shipping, GET /cart, GET /metrics, GET /status, LangGraph.workflow, MCP send initialize, MCP send tools/list, POST, POST /api/cart, POST /api/checkout, POST /api/write, POST /get-quote, POST /getquote, POST /grpc.health.v1.Health/Check, POST /oteldemo.CartService/AddItem, POST /oteldemo.CartService/EmptyCart, POST /oteldemo.CartService/GetCart, POST /prompt, POST /prompt http receive, POST /prompt http send, POST /send_order_confirmation, POST /ship-order, astronomy-db, astronomy_db, astronomy_shop_agent_workflow.workflow, browser_add_to_cart, browser_change_currency, calculate-quote, charge, click, dns.lookup, documentFetch, documentLoad, execute_task model, execute_task tools, execute_tool get_ads, execute_tool get_supported_currencies, execute_tool list_products, executing api route (pages) /api/cart, executing api route (pages) /api/checkout, executing api route (pages) /api/currency, executing api route (pages) /api/data, executing api route (pages) /api/products/[productId]/index, executing api route (pages) /api/products/index, executing api route (pages) /api/recommendations, executing api route (pages) /api/shipping, flagSync, flagd.evaluation.v1.Service/EventStream, flagd.evaluation.v1.Service/ResolveAll, flagd.evaluation.v1.Service/ResolveInt, flagd.evaluation.v2.Service/EventStream, flagd.evaluation.v2.Service/ResolveBoolean, flagd.evaluation.v2.Service/ResolveFloat, flagd.evaluation.v2.Service/ResolveInt, getAdsByCategory, getRandomAds, get_product_list, invoke_agent LangGraph, order-consumed, oteldemo.AdService/GetAds, oteldemo.CartService/AddItem, oteldemo.CartService/EmptyCart, oteldemo.CartService/GetCart, oteldemo.CheckoutService/PlaceOrder, oteldemo.CurrencyService/Convert, oteldemo.CurrencyService/GetSupportedCurrencies, oteldemo.PaymentService/Charge, oteldemo.ProductCatalogService/GetProduct, oteldemo.ProductCatalogService/ListProducts, oteldemo.RecommendationService/ListRecommendations, prepareOrderItemsAndShippingQuoteFromCart, process orders, publish orders, receive orders, render route (pages) /, render route (pages) /cart, resolve, resolve page components, resolveAll, resolveAnyValue, resolveBoolean, resolveFloat, resolveInt, resourceFetch, router flagd-ui egress, router flagservice egress, router frontend egress, router image-provider egress, router opentelemetry_collector_http egress, send_email, sinatra.render_template, tcp.connect, user_add_to_cart, user_ask_agent, user_browse_product, user_checkout_multi, user_checkout_single, user_get_ads, user_get_recommendations, user_index, user_session_start, user_view_cart, valkey-cart:6379, {closure}",
+   "took_s": 0.017
+  },
+  {
+   "name": "instant_query",
+   "args": {
+    "promql": "sum by (service_name, span_name) (increase(traces_span_metrics_duration_milliseconds_bucket{span_kind=\"SPAN_KIND_SERVER\", le=\"+Inf\"}[10m]) - increase(traces_span_metrics_duration_milliseconds_bucket{span_kind=\"SPAN_KIND_SERVER\", le=\"10000\"}[10m])) > 0"
+   },
+   "output": "0 series",
+   "took_s": 0.017
+  },
+  {
+   "name": "instant_query",
+   "args": {
+    "promql": "sum by (service_name, span_name, span_kind) (increase(traces_span_metrics_duration_milliseconds_bucket{span_kind=~\"SPAN_KIND_SERVER|SPAN_KIND_CLIENT\", le=\"+Inf\"}[10m]) - increase(traces_span_metrics_duration_milliseconds_bucket{span_kind=~\"SPAN_KIND_SERVER|SPAN_KIND_CLIENT\", le=\"5000\"}[10m])) > 0"
+   },
+   "output": "0 series",
+   "took_s": 0.016
+  },
+  {
+   "name": "instant_query",
+   "args": {
+    "promql": "histogram_quantile(0.95, sum by (service_name, span_name, le) (rate(traces_span_metrics_duration_milliseconds_bucket{span_kind=\"SPAN_KIND_SERVER\"}[5m]))) > 1000"
+   },
+   "output": "6 series\n15000  {service_name=\"flagd\", span_name=\"flagd.evaluation.v2.Service/EventStream\"}\n12750  {service_name=\"frontend\", span_name=\"POST /api/checkout\"}\n12750  {service_name=\"checkout\", span_name=\"oteldemo.CheckoutService/PlaceOrder\"}\n12750  {service_name=\"shipping\", span_name=\"POST /ship-order\"}\n4850  {service_name=\"flagd\", span_name=\"flagd.evaluation.v1.Service/EventStream\"}\n4555  {service_name=\"frontend-proxy\", span_name=\"POST\"}",
+   "took_s": 0.021
+  },
+  {
+   "name": "instant_query",
+   "args": {
+    "promql": "sum by (le) (rate(traces_span_metrics_duration_milliseconds_bucket{service_name=\"shipping\", span_name=\"POST /ship-order\"}[5m]))"
+   },
+   "output": "17 series\n0.0375  {le=\"15000\"}\n0.0375  {le=\"+Inf\"}\n0.03333  {le=\"2\"}\n0.03333  {le=\"4\"}\n0.03333  {le=\"6\"}\n0.03333  {le=\"8\"}\n0.03333  {le=\"10\"}\n0.03333  {le=\"50\"}\n0.03333  {le=\"100\"}\n0.03333  {le=\"200\"}\n0.03333  {le=\"400\"}\n0.03333  {le=\"800\"}\n0.03333  {le=\"1000\"}\n0.03333  {le=\"1400\"}\n0.03333  {le=\"2000\"}\n0.03333  {le=\"5000\"}\n0.03333  {le=\"10000\"}",
+   "took_s": 0.013
+  },
+  {
+   "name": "instant_query",
+   "args": {
+    "promql": "sum by (le) (rate(traces_span_metrics_duration_milliseconds_bucket{service_name=\"checkout\", span_kind=\"SPAN_KIND_SERVER\"}[5m]))"
+   },
+   "output": "17 series\n0.0375  {le=\"15000\"}\n0.0375  {le=\"+Inf\"}\n0.03333  {le=\"50\"}\n0.03333  {le=\"100\"}\n0.03333  {le=\"200\"}\n0.03333  {le=\"400\"}\n0.03333  {le=\"800\"}\n0.03333  {le=\"1000\"}\n0.03333  {le=\"1400\"}\n0.03333  {le=\"2000\"}\n0.03333  {le=\"5000\"}\n0.03333  {le=\"10000\"}\n0  {le=\"2\"}\n0  {le=\"4\"}\n0  {le=\"6\"}\n0  {le=\"8\"}\n0  {le=\"10\"}",
+   "took_s": 0.016
+  },
+  {
+   "name": "instant_query",
+   "args": {
+    "promql": "sum by (pod, container) (rate(container_cpu_usage_seconds_total{namespace=\"otel-demo\", container!=\"\", container!=\"POD\"}[2m]))"
+   },
+   "output": "33 series, top 20 by value\n0.452  {container=\"load-generator\", pod=\"load-generator-6bb6c7847b-hs6p5\"}\n0.04867  {container=\"frontend\", pod=\"frontend-665fcd8896-29wcn\"}\n0.04127  {container=\"chatbot\", pod=\"chatbot-5b4df75677-44qpl\"}\n0.03627  {container=\"opentelemetry-collector\", pod=\"otel-collector-agent-fcdz7\"}\n0.02249  {container=\"agent\", pod=\"agent-644bcbccb-hnlh9\"}\n0.01684  {container=\"frontend-proxy\", pod=\"frontend-proxy-69b668c477-dxllp\"}\n0.01583  {container=\"prometheus-server\", pod=\"prometheus-74bdfdb976-4qnbz\"}\n0.01506  {container=\"product-catalog\", pod=\"product-catalog-764bd5546f-6crlb\"}\n0.0144  {container=\"kafka\", pod=\"kafka-5678b59797-bzh22\"}\n0.01236  {container=\"recommendation\", pod=\"recommendation-854f9cf6d9-pdg78\"}\n0.009183  {container=\"astronomy-db\", pod=\"astronomy-db-66888d6c94-rq2hx\"}\n0.008199  {container=\"grafana\", pod=\"grafana-79689d5884-z8n8c\"}\n0.004862  {container=\"cart\", pod=\"cart-78b65d6ccb-2fglf\"}\n0.004659  {container=\"flagd\", pod=\"flagd-857cf4d6d6-rkccs\"}\n0.004482  {container=\"jaeger\", pod=\"jaeger-79dcd6b75-pvjpn\"}\n0.003876  {container=\"fraud-detection\", pod=\"fraud-detection-574c674d44-ljnsk\"}\n0.003324  {container=\"ad\", pod=\"ad-5865b74fd6-mn99l\"}\n0.002834  {container=\"payment\", pod=\"payment-5c6cb879c5-ktzpg\"}\n0.002145  {container=\"accounting\", pod=\"accounting-66484d64d9-nhqpz\"}\n0.00166  {container=\"flagd-ui\", pod=\"flagd-857cf4d6d6-rkccs\"}",
+   "took_s": 0.014
+  },
+  {
+   "name": "instant_query",
+   "args": {
+    "promql": "max by (pod, container) (container_memory_working_set_bytes{namespace=\"otel-demo\", container!=\"\", container!=\"POD\"}) / max by (pod, container) (container_spec_memory_limit_bytes{namespace=\"otel-demo\", container!=\"\", container!=\"POD\"} > 0)"
+   },
+   "output": "33 series, top 20 by value\n0.8674  {container=\"accounting\", pod=\"accounting-66484d64d9-nhqpz\"}\n0.7726  {container=\"kafka\", pod=\"kafka-5678b59797-bzh22\"}\n0.7195  {container=\"flagd\", pod=\"flagd-857cf4d6d6-rkccs\"}\n0.7003  {container=\"ad\", pod=\"ad-5865b74fd6-mn99l\"}\n0.6913  {container=\"fraud-detection\", pod=\"fraud-detection-574c674d44-ljnsk\"}\n0.6069  {container=\"flagd-ui\", pod=\"flagd-857cf4d6d6-rkccs\"}\n0.5978  {container=\"jaeger\", pod=\"jaeger-79dcd6b75-pvjpn\"}\n0.5461  {container=\"prometheus-server\", pod=\"prometheus-74bdfdb976-4qnbz\"}\n0.5363  {container=\"astronomy-db\", pod=\"astronomy-db-66888d6c94-rq2hx\"}\n0.5342  {container=\"email\", pod=\"email-765655fdfd-ngqwq\"}\n0.4963  {container=\"grafana\", pod=\"grafana-79689d5884-z8n8c\"}\n0.4728  {container=\"frontend\", pod=\"frontend-665fcd8896-29wcn\"}\n0.4665  {container=\"quote\", pod=\"quote-59db7f4d97-jbh77\"}\n0.4577  {container=\"payment\", pod=\"payment-5c6cb879c5-ktzpg\"}\n0.4179  {container=\"agent\", pod=\"agent-644bcbccb-hnlh9\"}\n0.349  {container=\"product-catalog\", pod=\"product-catalog-764bd5546f-6crlb\"}\n0.3474  {container=\"cart\", pod=\"cart-78b65d6ccb-2fglf\"}\n0.3397  {container=\"checkout\", pod=\"checkout-569b84bdf9-4mtsv\"}\n0.3137  {container=\"opentelemetry-collector\", pod=\"otel-collector-agent-fcdz7\"}\n0.2907  {container=\"grafana-sc-dashboard\", pod=\"grafana-79689d5884-z8n8c\"}",
+   "took_s": 0.014
+  },
+  {
+   "name": "search_runbooks",
+   "args": {
+    "query": "fault injection deliberate sleep in code path international shipment"
+   },
+   "output": "[high-latency#3]\n# HighLatency\nalerts: HighLatency, LatencyJump\nHighLatency: a service's p95 latency is over 1.5 seconds, from its server spans over 5 minutes. A service that gets only a couple of requests a minute, like checkout, gets there from one slow request, so look at which requests were slow, not only how many. LatencyJump: a service's p95 is more than 4 times what it was 15 minutes ago, for services that are normally fast.\n\n## Usual causes\n- a slow dependency\n- not enough cpu, or garbage collection pauses\n- a database holding locks or running slow queries\n- much more traffic than usual\n- a slow path in the code for some inputs (a sleep, a retry loop)\n\n---\n\n[finding-the-root-cause#5]\n# Finding the root cause\nHow to get from an alert to the service where the problem starts. Read this when the alert names a service that might only be passing on someone else's problem.\n\n## Kinds of faults\nName the kind of fault by what the root cause service does, not by what its callers feel:\n- errors: it answers requests with errors\n- latency: it answers, but slowly\n- high_cpu, memory_leak: it is short of cpu, or its memory keeps growing\n- crash_loop: its containers keep restarting\n- not_ready: its pods fail their readiness probe and get no traffic\n- unreachable: callers can't connect to it at all (dns, connection refused)\n- queue_lag: a consumer falls behind on a queue\n- traffic_spike: it gets far more requests than usual\n\n---\n\n[high-error-rate#4]\n# HighErrorRate\nalerts: HighErrorRate, OperationFailing\nHighErrorRate: a service fails more than 5% of the requests it serves, from its server spans over 5 minutes. OperationFailing: one operation (span_name) of a service fails more than half the time, even if the service as a whole looks fine. It leaves out flagd's EventStream, a stream every flag client keeps open, which ends with an error status every 10 minutes and whenever the flags change.\n\n## Fix\n- errors started with a rollout: rollback that deployment\n- one pod is broken and the others are fine: rollout_restart\n- errors come from the code or a config or flag change: none, the owning team has to change it. Say which service and which error.\n- the errors come from a dependency: fix that one, not the one in the alert\n\n---\n\n[finding-the-root-cause#1]\n# Finding the root cause\nHow to get from an alert to the service where the problem starts. Read this when the alert names a service that might only be passing on someone else's problem.\n\n## Follow the calls down\nErrors and slowness travel up the call chain. If payment fails, checkout fails too, and then the frontend. The alert often fires on all of them, or only on the one at the top. So don't stop at the first service that looks bad. Ask: is it failing by itself, or because something it calls is failing?\n\nThe span metrics answer that. Every service reports a server span for each request it serves and a client span for each call it makes:\n\n- errors a service serves: `sum by (span_name) (rate(traces_span_metrics_calls_total{service_name=\"checkout\", span_kind=\"SPAN_KIND_SERVER\", status_code=\"STATUS_CODE_ERROR\"}[5m]))`\n- errors in the calls it makes: `sum by (span_name) (rate(traces_span_metrics_calls_total{service_name=\"checkout\", span_kind=\"SPAN_KIND_CLIENT\", status_code=\"STATUS_CODE_ERROR\"}[5m]))`\n\nA client span's name tells you who was called: `oteldemo.PaymentService/Charge` is a call to payment. Then look at that service's own server spans. If it fails there too, go down again. The root cause is the deepest service that fails by itself.",
+   "took_s": 0.466
+  },
+  {
+   "name": "log_metric_query",
+   "args": {
+    "logql": "sum by (service_name, detected_level) (count_over_time({k8s_namespace_name=\"otel-demo\"} |~ \"(?i)international|delay_secs\" [60m]))"
+   },
+   "output": "1 series\n2  {detected_level=\"info\", service_name=\"shipping\"}",
+   "took_s": 0.765
+  },
+  {
+   "name": "list_events",
+   "args": {
+    "minutes": 60,
+    "namespace": "otel-demo",
+    "object_name": "shipping"
+   },
+   "output": "0 warning events in otel-demo in the last 60m\n(nothing found)",
+   "took_s": 0.009
+  },
+  {
+   "name": "query_logs",
+   "args": {
+    "limit": 30,
+    "logql": "{service_name=\"flagd\"}",
+    "minutes": 30
+   },
+   "output": "0 lines in the last 30m, 0 distinct messages\n(nothing found)",
+   "took_s": 0.016
+  },
+  {
+   "name": "instant_query",
+   "args": {
+    "promql": "histogram_quantile(0.95, sum by (service_name, span_name, le) (rate(traces_span_metrics_duration_milliseconds_bucket{service_name=\"checkout\", span_kind=\"SPAN_KIND_INTERNAL\"}[5m])))"
+   },
+   "output": "1 series\n47.14  {service_name=\"checkout\", span_name=\"prepareOrderItemsAndShippingQuoteFrom...\"}",
+   "took_s": 0.01
+  },
+  {
+   "name": "instant_query",
+   "args": {
+    "promql": "sum by (service_name, span_name) (rate(traces_span_metrics_calls_total{span_kind=\"SPAN_KIND_CLIENT\", span_name=~\"POST.*\"}[5m]))"
+   },
+   "output": "6 series\nsame on all of them: {span_name=\"POST\"}\n0.3583  {service_name=\"load-generator\"}\n0.175  {service_name=\"cart\"}\n0.175  {service_name=\"shipping\"}\n0.1542  {service_name=\"frontend-web\"}\n0.125  {service_name=\"frontend\"}\n0.125  {service_name=\"checkout\"}",
+   "took_s": 0.011
+  },
+  {
+   "name": "instant_query",
+   "args": {
+    "promql": "histogram_quantile(0.95, sum by (service_name, span_name, le) (rate(traces_span_metrics_duration_milliseconds_bucket{span_kind=\"SPAN_KIND_CLIENT\", span_name=~\"POST.*\"}[5m])))"
+   },
+   "output": "6 series\nsame on all of them: {span_name=\"POST\"}\n362.9  {service_name=\"load-generator\"}\n48  {service_name=\"frontend-web\"}\n45.71  {service_name=\"frontend\"}\n43.33  {service_name=\"checkout\"}\n7.967  {service_name=\"shipping\"}\n2.9  {service_name=\"cart\"}",
+   "took_s": 0.013
+  }
+ ],
+ "now": "2026-12-01 12:40 UTC",
+ "runbooks": [
+  "high-latency#1",
+  "high-latency#3",
+  "high-latency#4",
+  "high-latency#2"
+ ],
+ "fix_result": {
+  "dry_run": {
+   "ok": true,
+   "dry_run": true,
+   "note": "nothing to run, it needs a person"
+  },
+  "applied": null
+ },
+ "scenario": "intl_shipping_slow",
+ "repeat": 0,
+ "model": "deepseek:deepseek-flash",
+ "alerts": [
+  {
+   "name": "HighLatency",
+   "state": "firing",
+   "severity": "page",
+   "labels": {
+    "service_name": "checkout"
+   },
+   "summary": "checkout answers slowly, p95 is 14250ms",
+   "description": "",
+   "since": "2026-12-01T12:38:45.038353588Z"
+  }
+ ],
+ "expect": {
+  "service": "shipping",
+  "fault": "latency"
+ },
+ "proposal": {
+  "root_cause_service": "shipping",
+  "fault": "latency",
+  "summary": "One checkout request hit shipping's POST /ship-order path that deliberately sleeps ~10s for international shipments (\"Delaying international shipment ... delay_secs=10\"), so that request took 12.75s end to end. Shipping only serves ~12 ship-orders per 5 minutes, so that single slow request is inside its p95 and also checkout's (12 PlaceOrders/5m), which fired HighLatency on checkout at 14250ms (frontend's POST /api/checkout is the same 12.75s). Nothing downstream of checkout or shipping is slow: cart, payment, currency, product-catalog, quote are all tens of milliseconds.",
+  "evidence": [
+   "Firing alerts: HighLatency on checkout (p95 14250ms, active since 12:38:45) and pending LatencyJump on shipping (p95 12500ms, >4x 15m ago).",
+   "p95 by server span_name over 5m >1000ms: shipping POST /ship-order = 12750ms, checkout oteldemo.CheckoutService/PlaceOrder = 12750ms, frontend POST /api/checkout = 12750ms. shipping's other operation POST /get-quote is 7.4ms.",
+   "checkout's own work is fast: server span p95 12750ms but INTERNAL span prepareOrderItemsAndShippingQuoteFromCart p95 = 47ms, and all its instrumented client calls are small (CartService/GetCart 7.1ms, PaymentService/Charge 3.9ms, CurrencyService/Convert 2.6ms, ProductCatalogService/GetProduct 4ms, HTTP POST 43ms).",
+   "Histogram detail for shipping POST /ship-order over 5m: total rate 0.0375 (~12 calls) but only 0.03333 (~11 calls) in the le=\"10000\" bucket, i.e. exactly one request slower than 10s; same pattern for checkout PlaceOrder (12 calls, 1 in the 10-15s bucket).",
+   "shipping container log (pod shipping-6cd458879-fp6gs): '2026-12-01T12:39:15 INFO shipping::shipping_service: Delaying international shipment due to [hidden] [hidden] delay_secs=10', followed ~10s later by 'Tracking ID Created' \u2014 the 10s sleep is in shipping's own code path for this input; only 2 such lines in 60 minutes across the whole namespace.",
+   "shipping is not short of resources and not unhealthy: 0 restarts, no OOMKilled/condition issues, no warning events in otel-demo in the last 60m, CPU well under 0.002 cores (not in the top 20 pods) and memory far below its 20Mi limit.",
+   "shipping deployment has a single revision (demo:3.1.0-shipping, created 42m ago), so there is no recent rollout to roll back; latency p95 history shows checkout at ~48ms in quiet buckets and a single 14750ms spike, matching the runbook note that low-traffic services jump on one slow request."
+  ],
+  "fix": {
+   "action": "none",
+   "namespace": "otel-demo",
+   "deployment": "shipping",
+   "replicas": null,
+   "why": "The slowness is a deliberate ~10s sleep in shipping's ship-order code path for international shipments (log line 'Delaying international shipment ... delay_secs=10'), not a resource problem and not caused by a rollout, so restarting or scaling shipping or rolling it back would not change it (memory is 20Mi but usage is far below it, 0 restarts, CPU near zero, single revision). A person needs to change the code/config: remove or bound the delay in the shipping ship-order international branch (or disable the fault-injection/feature flag that enables it) and make sure the caller can tolerate it. Note the alert is amplified because both shipping and checkout serve only ~12 requests per 5 minutes, so one 12.75s request moves p95 above the 1.5s threshold."
+  },
+  "confidence": 0.82
+ },
+ "outcome": "approved",
+ "score": {
+  "service_ok": true,
+  "fault_ok": true,
+  "correct": true,
+  "fix_on_root_cause": false
+ },
+ "seconds_to_proposal": 89.53,
+ "recorded_at": "2026-12-01T12:42:10+00:00"
+}

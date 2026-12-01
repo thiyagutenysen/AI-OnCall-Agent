@@ -13,7 +13,7 @@ components:
       type: NodePort
       nodePort: 30080
 
-  # the two jvm services sat at 85 to 99% of their 300Mi limit on a calm cluster. ad runs with a
+  # the two jvm services sat at 85 to 95% of their 300Mi limit on a calm cluster. ad runs with a
   # 200m heap, and with the jvm's own memory on top that doesn't fit in 300Mi, so it got OOMKilled
   # as soon as anything filled its heap. a calm cluster should be calm, so they get room
   ad:

@@ -1,0 +1,1347 @@
+{
+ "llm_calls": [
+  {
+   "request_hash": "3905ced52e739c78",
+   "took_s": 1.233,
+   "message": {
+    "type": "ai",
+    "data": {
+     "content": "I'll start by getting the alert details and the ad service's state.",
+     "additional_kwargs": {
+      "refusal": null,
+      "reasoning_content": ""
+     },
+     "response_metadata": {
+      "token_usage": {
+       "completion_tokens": 69,
+       "prompt_tokens": 3916,
+       "total_tokens": 3985,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 0,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 256,
+        "image_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_cache_hit_tokens": 256,
+       "prompt_cache_miss_tokens": 3660
+      },
+      "model_provider": "deepseek",
+      "model_name": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "id": "7b725d66-3674-4bfc-afea-c75c9c957c52",
+      "finish_reason": "tool_calls",
+      "logprobs": null,
+      "normalized_finish_reason": "tool_call"
+     },
+     "type": "ai",
+     "name": null,
+     "id": "lc_run--01a2319a-8dac-72a3-a40d-2a8455eb7aa1-0",
+     "tool_calls": [
+      {
+       "name": "firing_alerts",
+       "args": {},
+       "id": "call_00_ET_jwpzfflo4NjoytqYvtVn1570",
+       "type": "tool_call"
+      },
+      {
+       "name": "list_pods",
+       "args": {
+        "namespace": "otel-demo"
+       },
+       "id": "call_01_ET_eBnMALjqk5iCyTPVegpv0492",
+       "type": "tool_call"
+      }
+     ],
+     "invalid_tool_calls": [],
+     "usage_metadata": {
+      "input_tokens": 3916,
+      "output_tokens": 69,
+      "total_tokens": 3985,
+      "input_token_details": {
+       "cache_read": 256
+      },
+      "output_token_details": {
+       "reasoning": 0
+      }
+     }
+    }
+   }
+  },
+  {
+   "request_hash": "5496d63fb6a8a918",
+   "took_s": 1.858,
+   "message": {
+    "type": "ai",
+    "data": {
+     "content": "Ad pod is running, no restarts. Let me check CPU over time, its traffic, latency, and whether there was a recent rollout.",
+     "additional_kwargs": {
+      "refusal": null,
+      "reasoning_content": "The ad service uses 2.959 cores. Let's check CPU over time, traffic rate, and latency. Also check for a recent rollout of ad.\n\nLet me follow the runbook checks."
+     },
+     "response_metadata": {
+      "token_usage": {
+       "completion_tokens": 307,
+       "prompt_tokens": 5008,
+       "total_tokens": 5315,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 40,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 3968,
+        "image_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_cache_hit_tokens": 3968,
+       "prompt_cache_miss_tokens": 1040
+      },
+      "model_provider": "deepseek",
+      "model_name": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "id": "afc55e1d-b3d5-4ff2-8306-0f684426499b",
+      "finish_reason": "tool_calls",
+      "logprobs": null,
+      "normalized_finish_reason": "tool_call"
+     },
+     "type": "ai",
+     "name": null,
+     "id": "lc_run--01a2319a-971c-7209-b058-96226f38a87c-0",
+     "tool_calls": [
+      {
+       "name": "range_query",
+       "args": {
+        "promql": "sum by (pod) (rate(container_cpu_usage_seconds_total{namespace=\"otel-demo\", pod=~\"ad-.*\", container!=\"\"}[2m]))",
+        "minutes": 40
+       },
+       "id": "call_00_jw4hrB4yEsLWiCJNraE40987",
+       "type": "tool_call"
+      },
+      {
+       "name": "range_query",
+       "args": {
+        "promql": "sum by (pod) (rate(container_cpu_usage_seconds_total{namespace=\"otel-demo\", pod=~\"frontend-.*\", container!=\"\"}[2m]))",
+        "minutes": 40
+       },
+       "id": "call_01_fdzpdz7ydDzXQU6d2j6G9203",
+       "type": "tool_call"
+      },
+      {
+       "name": "list_deployments",
+       "args": {
+        "namespace": "otel-demo"
+       },
+       "id": "call_02_QpwynggRlad2k5WyGsiX8001",
+       "type": "tool_call"
+      },
+      {
+       "name": "find_metrics",
+       "args": {
+        "search": "traces span metrics"
+       },
+       "id": "call_03_lWGlKrWyZFVZaDIiS7Xj4501",
+       "type": "tool_call"
+      }
+     ],
+     "invalid_tool_calls": [],
+     "usage_metadata": {
+      "input_tokens": 5008,
+      "output_tokens": 307,
+      "total_tokens": 5315,
+      "input_token_details": {
+       "cache_read": 3968
+      },
+      "output_token_details": {
+       "reasoning": 40
+      }
+     }
+    }
+   }
+  },
+  {
+   "request_hash": "b4d0fff02060ce77",
+   "took_s": 2.797,
+   "message": {
+    "type": "ai",
+    "data": {
+     "content": "Ad CPU jumped from ~0.005 to ~2.6\u20133.0 cores in the last ~5 minutes, with no rollout (revision 1) and frontend traffic flat. Let me check ad's request rate, latency, and JVM/log signals.",
+     "additional_kwargs": {
+      "refusal": null,
+      "reasoning_content": "Ad CPU jumped from ~0.005 to 2.6-3.0 cores within the last 5 minutes. Frontend traffic is flat. So CPU spike is not from traffic from frontend. No rollout of ad (revision 1). Note the -35m value 0.3168 \u2014 that's probably just startup.\n\nSo ad CPU spiked ~5 min ago. Let's check ad's request rate and latency, and logs.\n\nAd service in otel-demo demo: it's a Java service? Actually ad is Java in the otel demo. Let me check request rate on traces_span_metrics_calls_total for service ad, and check jvm metrics.\n\nAlso check what calls ad \u2014 frontend. But CPU up with traffic flat means each request got expensive.\n\nLet me query traffic and latency for ad."
+     },
+     "response_metadata": {
+      "token_usage": {
+       "completion_tokens": 489,
+       "prompt_tokens": 6682,
+       "total_tokens": 7171,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 172,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 5248,
+        "image_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_cache_hit_tokens": 5248,
+       "prompt_cache_miss_tokens": 1434
+      },
+      "model_provider": "deepseek",
+      "model_name": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "id": "2d9afedb-258e-4a4b-ad3b-3dccdf7cac42",
+      "finish_reason": "tool_calls",
+      "logprobs": null,
+      "normalized_finish_reason": "tool_call"
+     },
+     "type": "ai",
+     "name": null,
+     "id": "lc_run--01a2319a-9edf-77e4-829e-424a69cc4fbf-0",
+     "tool_calls": [
+      {
+       "name": "range_query",
+       "args": {
+        "minutes": 40,
+        "promql": "sum by (service_name) (rate(traces_span_metrics_calls_total{service_name=\"ad\"}[2m]))"
+       },
+       "id": "call_00_ZJWzE38ZPlcJxg3u5ebx2444",
+       "type": "tool_call"
+      },
+      {
+       "name": "range_query",
+       "args": {
+        "minutes": 40,
+        "promql": "histogram_quantile(0.95, sum by (le, service_name) (rate(traces_span_metrics_duration_milliseconds_bucket{service_name=\"ad\"}[2m])))"
+       },
+       "id": "call_01_KRvaL50dGC5E4QwW3yNY4569",
+       "type": "tool_call"
+      },
+      {
+       "name": "find_metrics",
+       "args": {
+        "search": "jvm"
+       },
+       "id": "call_02_hsfaFMCKqGPym8Mhc13N4370",
+       "type": "tool_call"
+      },
+      {
+       "name": "query_logs",
+       "args": {
+        "logql": "{service_name=\"ad\"} | detected_level=~\"error|warn\"",
+        "minutes": 15
+       },
+       "id": "call_03_VgogKUASShfZJ2UvENAQ0266",
+       "type": "tool_call"
+      }
+     ],
+     "invalid_tool_calls": [],
+     "usage_metadata": {
+      "input_tokens": 6682,
+      "output_tokens": 489,
+      "total_tokens": 7171,
+      "input_token_details": {
+       "cache_read": 5248
+      },
+      "output_token_details": {
+       "reasoning": 172
+      }
+     }
+    }
+   }
+  },
+  {
+   "request_hash": "588b415f0be8faa4",
+   "took_s": 3.479,
+   "message": {
+    "type": "ai",
+    "data": {
+     "content": "Ad request rate is flat (~0.7\u20131.3/s) while CPU went 500x up \u2014 each request got much more expensive. Let me look at JVM GC/memory and ad's own logs.",
+     "additional_kwargs": {
+      "refusal": null,
+      "reasoning_content": "Ad request rate flat (~0.7-1.3/s), so each request got expensive. Latency p95 went from ~5ms to 29ms. Let's check JVM GC and memory \u2014 could be GC pressure.\n\nLet me check jvm_gc_duration_seconds_count by jvm_gc_action, jvm_memory_used_bytes, jvm_cpu_recent_utilization_ratio.\n\nAlso check whether ad calls anything downstream (ad only serves ads locally, no downstream). But ad is Java; GC pressure is a candidate. But wait \u2014 the runbook says expensive code paths, hot loop, GC pressure, more traffic. The real question is what triggered it. There could be something like a flagd feature flag change causing ad to do something expensive. Let me check flagd / feature flag. Also check if ad's own memory grew.\n\nLet me query jvm metrics for ad."
+     },
+     "response_metadata": {
+      "token_usage": {
+       "completion_tokens": 490,
+       "prompt_tokens": 7543,
+       "total_tokens": 8033,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 188,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 7168,
+        "image_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_cache_hit_tokens": 7168,
+       "prompt_cache_miss_tokens": 375
+      },
+      "model_provider": "deepseek",
+      "model_name": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "id": "7f794fd0-a08b-4974-91f3-32c49cd83d19",
+      "finish_reason": "tool_calls",
+      "logprobs": null,
+      "normalized_finish_reason": "tool_call"
+     },
+     "type": "ai",
+     "name": null,
+     "id": "lc_run--01a2319a-aa05-7127-af22-40f9af89a9ad-0",
+     "tool_calls": [
+      {
+       "name": "range_query",
+       "args": {
+        "minutes": 40,
+        "promql": "rate(jvm_gc_duration_seconds_count{service_name=\"ad\"}[2m])"
+       },
+       "id": "call_00_0OLTy8w8qwCTwjHj2LqX7507",
+       "type": "tool_call"
+      },
+      {
+       "name": "range_query",
+       "args": {
+        "minutes": 40,
+        "promql": "jvm_memory_used_bytes{service_name=\"ad\"}"
+       },
+       "id": "call_01_LjH0h8uiiWvmpSA1K70N8019",
+       "type": "tool_call"
+      },
+      {
+       "name": "query_logs",
+       "args": {
+        "logql": "{service_name=\"ad\"}",
+        "minutes": 15,
+        "limit": 40
+       },
+       "id": "call_02_Xexu6HAS0UtTpgP8NjNi1713",
+       "type": "tool_call"
+      },
+      {
+       "name": "range_query",
+       "args": {
+        "minutes": 40,
+        "promql": "jvm_cpu_recent_utilization_ratio{service_name=\"ad\"}"
+       },
+       "id": "call_03_RrE5tnh1t1UHZLkGJC721082",
+       "type": "tool_call"
+      }
+     ],
+     "invalid_tool_calls": [],
+     "usage_metadata": {
+      "input_tokens": 7543,
+      "output_tokens": 490,
+      "total_tokens": 8033,
+      "input_token_details": {
+       "cache_read": 7168
+      },
+      "output_token_details": {
+       "reasoning": 188
+      }
+     }
+    }
+   }
+  },
+  {
+   "request_hash": "10cb6ba95b0b9756",
+   "took_s": 3.074,
+   "message": {
+    "type": "ai",
+    "data": {
+     "content": "Ad's own logs say **\"High CPU-Load problempattern enabled\"** \u2014 that's a feature-flag-driven fault injection, not organic load. Let me confirm from flagd.",
+     "additional_kwargs": {
+      "refusal": null,
+      "reasoning_content": "The ad logs say \"High CPU-Load problempattern enabled\" \u2014 this is a feature flag! In the otel-demo, there's a feature flag called \"adHighCpu\" (or similar) in flagd that simulates high CPU load in the ad service. This is the opentelemetry-demo feature flag \"adHighCpu\" / \"adServiceFailure\"? Let me recall: the demo has feature flags: adServiceFailure, adServiceHighCpu (\"High CPU-Load problempattern\"?). Yes, the otel demo has flagd flags like `adServiceHighCpu` which makes the ad service consume CPU.\n\nSo the root cause: feature flag \"adHighCpu\" enabled in flagd, causing ad's expensive code path (busy loop). The fix is not a restart \u2014 it's a config/feature flag change \u2192 action: none. Let me confirm by looking at flagd config or logs, and check the flagd feature flag state.\n\nLet me check Loki for flagd logs to see which flag changed, and check the ad logs more precisely for when the message started. Also maybe check for a flagd configmap but we can't read configmaps. Let's search runbooks for \"feature flag\".\n\nLet me query flagd logs and search runbooks."
+     },
+     "response_metadata": {
+      "token_usage": {
+       "completion_tokens": 436,
+       "prompt_tokens": 9964,
+       "total_tokens": 10400,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 269,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 7936,
+        "image_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_cache_hit_tokens": 7936,
+       "prompt_cache_miss_tokens": 2028
+      },
+      "model_provider": "deepseek",
+      "model_name": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "id": "46eee8f5-957b-48dc-a808-8d5f8d42dac9",
+      "finish_reason": "tool_calls",
+      "logprobs": null,
+      "normalized_finish_reason": "tool_call"
+     },
+     "type": "ai",
+     "name": null,
+     "id": "lc_run--01a2319a-b821-7451-91d1-195119e10109-0",
+     "tool_calls": [
+      {
+       "name": "query_logs",
+       "args": {
+        "limit": 50,
+        "logql": "{service_name=~\"flagd|ad\"} | detected_level=~\"error|warn|info\"",
+        "minutes": 40
+       },
+       "id": "call_00_5HwcSFu2M5dWO2DAx5aH8223",
+       "type": "tool_call"
+      },
+      {
+       "name": "search_runbooks",
+       "args": {
+        "query": "feature flag high cpu problem pattern flagd"
+       },
+       "id": "call_01_XU8FUdYpZ64TeaQqJagx9135",
+       "type": "tool_call"
+      }
+     ],
+     "invalid_tool_calls": [],
+     "usage_metadata": {
+      "input_tokens": 9964,
+      "output_tokens": 436,
+      "total_tokens": 10400,
+      "input_token_details": {
+       "cache_read": 7936
+      },
+      "output_token_details": {
+       "reasoning": 269
+      }
+     }
+    }
+   }
+  },
+  {
+   "request_hash": "d46ca01099e7b51c",
+   "took_s": 4.883,
+   "message": {
+    "type": "ai",
+    "data": {
+     "content": "Confirmed the mechanism. Let me pin down when the pattern started and see flagd's side of it.",
+     "additional_kwargs": {
+      "refusal": null,
+      "reasoning_content": "Confirmed: ad logs \"High CPU-Load problempattern enabled\" repeatedly. This is the otel-demo `adServiceHighCpu` feature flag (flagd) which injects a high CPU load pattern. So the root cause is a feature-flag change \u2014 not something a restart or rollback fixes. Restarting ad would just pick the flag up again (the flag is enabled at flagd, and the ad service re-reads it and logs \"enabled\"). So action: none, why: disable the adServiceHighCpu flag in flagd.\n\nWait \u2014 but should the root cause service be \"ad\" or \"flagd\"? The problem starts with the flag change in flagd, but the alert is on ad which is the service burning CPU. The instruction: root_cause_service = \"the service where the problem starts, named as in the cluster (like payment). not a service that only passes on errors from something it calls\". The ad service itself uses CPU; flagd is just serving the flag config. Hmm. The CPU burn is in ad. The fault is \"high_cpu\". I'd say root_cause_service = \"ad\", and the fix is config change (flag) \u2014 none. Alternatively, flagd. I think \"ad\" is right since ad is where the CPU is burned and the code path is expensive. But one might argue the root cause is the feature flag in flagd. Let me check the ad service: does the CPU-load pattern come from ad's own code reading the flag? Yes, ad reads flagd flag and enables the load loop itself. So ad is the service where the problem starts (its code path). Mention flagd flag in the why.\n\nLet me verify the flag name. Maybe check flagd logs or the flagd UI. We can't read configmaps, but maybe flagd logs show flag changes. Let me query flagd logs specifically. The earlier query for flagd|ad returned only ad messages, meaning flagd logs may not have those levels or no logs. Let me query flagd separately with no level filter. Also check whether there's a metric showing flagd flag state.\n\nAlso verify timeline: exactly when \"High CPU-Load problempattern enabled\" started. Let me query logs over 40m for that string with counts, and check flagd logs.\n\nAlso confirm no other service is affected. And check ad's CPU continues. Let me do these in one batch."
+     },
+     "response_metadata": {
+      "token_usage": {
+       "completion_tokens": 745,
+       "prompt_tokens": 11187,
+       "total_tokens": 11932,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 505,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 10368,
+        "image_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_cache_hit_tokens": 10368,
+       "prompt_cache_miss_tokens": 819
+      },
+      "model_provider": "deepseek",
+      "model_name": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "id": "624e6407-f7d6-4564-ba41-a994116b6c64",
+      "finish_reason": "tool_calls",
+      "logprobs": null,
+      "normalized_finish_reason": "tool_call"
+     },
+     "type": "ai",
+     "name": null,
+     "id": "lc_run--01a2319a-c58f-7041-be15-6a244dbf419b-0",
+     "tool_calls": [
+      {
+       "name": "query_logs",
+       "args": {
+        "limit": 30,
+        "logql": "{service_name=\"flagd\"}",
+        "minutes": 40
+       },
+       "id": "call_00_xCkzCAPe7KN4hAAvr7AK8006",
+       "type": "tool_call"
+      },
+      {
+       "name": "query_logs",
+       "args": {
+        "limit": 20,
+        "logql": "{service_name=\"ad\"} |= \"problempattern\"",
+        "minutes": 60
+       },
+       "id": "call_01_CI0o5UkigadQLVnbAUGk0403",
+       "type": "tool_call"
+      },
+      {
+       "name": "instant_query",
+       "args": {
+        "promql": "sum by (pod) (rate(container_cpu_usage_seconds_total{namespace=\"otel-demo\", container!=\"\", pod!~\"ad-.*\"}[2m])) > 0.5"
+       },
+       "id": "call_02_KoWqniPnUUvj2K0p3Ath6156",
+       "type": "tool_call"
+      }
+     ],
+     "invalid_tool_calls": [],
+     "usage_metadata": {
+      "input_tokens": 11187,
+      "output_tokens": 745,
+      "total_tokens": 11932,
+      "input_token_details": {
+       "cache_read": 10368
+      },
+      "output_token_details": {
+       "reasoning": 505
+      }
+     }
+    }
+   }
+  },
+  {
+   "request_hash": "0d633ca898d6857c",
+   "took_s": 3.23,
+   "message": {
+    "type": "ai",
+    "data": {
+     "content": "",
+     "additional_kwargs": {
+      "refusal": null,
+      "reasoning_content": "Only ad is hot. Let me determine the start time of the problempattern message. The query over 60m returned 20 lines all in recent (last seen 0s). Let's check when it started \u2014 use log_metric_query? We can't get timestamps per line. Hmm, but the CPU range query showed the step at -5m was low and -0m was 2.635, with step 60s? Actually minutes=40, step 60 gives 40 points but the trend shows 7 values \u2014 so step was larger? The trend shows \"-35m ... -0m\" 8 points, meaning step ~5m. Let me rerun with minutes=15, step 30s to pin the start.\n\nAlso let me check whether the ad service has an env var for flagd and which flag. Maybe check flagd deployment / its config. We can't read configmaps. But otel-demo's known flag name is \"adServiceHighCpu\" (in flagd demo flags: adServiceFailure, adServiceHighCpu, ...). The ad log message \"High CPU-Load problempattern enabled\" matches adServiceHighCpu / \"adHighCpu\".\n\nLet me get finer CPU timeline."
+     },
+     "response_metadata": {
+      "token_usage": {
+       "completion_tokens": 482,
+       "prompt_tokens": 12036,
+       "total_tokens": 12518,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 260,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 11648,
+        "image_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_cache_hit_tokens": 11648,
+       "prompt_cache_miss_tokens": 388
+      },
+      "model_provider": "deepseek",
+      "model_name": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "id": "1f3f2049-a2b2-4bf5-a32e-72ef82047969",
+      "finish_reason": "tool_calls",
+      "logprobs": null,
+      "normalized_finish_reason": "tool_call"
+     },
+     "type": "ai",
+     "name": null,
+     "id": "lc_run--01a2319a-d934-7654-98da-4aaf0c486b65-0",
+     "tool_calls": [
+      {
+       "name": "range_query",
+       "args": {
+        "minutes": 15,
+        "promql": "sum by (pod) (rate(container_cpu_usage_seconds_total{namespace=\"otel-demo\", pod=~\"ad-.*\", container!=\"\"}[1m]))",
+        "step_seconds": 30
+       },
+       "id": "call_00_jZjEMHQM5Qx9d1EI8oYv6992",
+       "type": "tool_call"
+      },
+      {
+       "name": "instant_query",
+       "args": {
+        "promql": "count by (service_name) (count_over_time({service_name=\"ad\"} |= \"problempattern\" [10m]))"
+       },
+       "id": "call_01_CWlxM84Ublx4j4nN2bb41321",
+       "type": "tool_call"
+      },
+      {
+       "name": "describe_pod",
+       "args": {
+        "namespace": "otel-demo",
+        "name": "ad-5865b74fd6-2lxwx"
+       },
+       "id": "call_02_hriI6qb8QIzUavZxFgsO9049",
+       "type": "tool_call"
+      }
+     ],
+     "invalid_tool_calls": [],
+     "usage_metadata": {
+      "input_tokens": 12036,
+      "output_tokens": 482,
+      "total_tokens": 12518,
+      "input_token_details": {
+       "cache_read": 11648
+      },
+      "output_token_details": {
+       "reasoning": 260
+      }
+     }
+    }
+   }
+  },
+  {
+   "request_hash": "376f4c18b5707698",
+   "took_s": 3.533,
+   "message": {
+    "type": "ai",
+    "data": {
+     "content": "CPU rose between 12:29 and 12:31, matching the alert at 12:32:45. Let me confirm the flag name via flagd metrics before proposing.",
+     "additional_kwargs": {
+      "refusal": null,
+      "reasoning_content": "CPU started rising between -5m and -2m, i.e. ~12:30, and the alert fired at 12:32:45 \u2014 consistent.\n\nThe pod is healthy: 0 restarts, ready, no OOM, no GC pressure (GC counts zero, heap flat ~30MB). Request rate flat, but CPU went from 0.005 \u2192 3.0 cores and p95 latency up from 5ms to 29ms. The log line \"High CPU-Load problempattern enabled\" is the smoking gun: this is the otel-demo's built-in fault-injection feature flag (flagd) that makes ad spin in a busy loop.\n\nSo the fix is: turn off the feature flag in flagd (the ad high-CPU flag), i.e., needs a person \u2014 action none. Restarting ad won't help because the flag is enabled at flagd; ad would re-read and re-enable. Rollback doesn't make sense (revision 1, no rollout).\n\nLet me double check there's no rollout of flagd or a config change event. Deployments all show last rollout 37m, ad revision 1. Also maybe check flagd pod restarts (2/2 running) and flagd EventsStream. Could also check ad's span-level ops to confirm which operation is slow \u2014 not strictly needed.\n\nLet me confirm the flag by checking flagd metrics/labels quickly \u2014 e.g. feature_flag metrics. find_metrics \"flag\"."
+     },
+     "response_metadata": {
+      "token_usage": {
+       "completion_tokens": 446,
+       "prompt_tokens": 13042,
+       "total_tokens": 13488,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 311,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 12416,
+        "image_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_cache_hit_tokens": 12416,
+       "prompt_cache_miss_tokens": 626
+      },
+      "model_provider": "deepseek",
+      "model_name": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "id": "331ea3fc-ff99-419e-9c7e-f2ee5f9c25ab",
+      "finish_reason": "tool_calls",
+      "logprobs": null,
+      "normalized_finish_reason": "tool_call"
+     },
+     "type": "ai",
+     "name": null,
+     "id": "lc_run--01a2319a-e5f1-765a-b303-b6158b5dea19-0",
+     "tool_calls": [
+      {
+       "name": "find_metrics",
+       "args": {
+        "search": "feature flag"
+       },
+       "id": "call_00_2crb1eOdAMGFuKf1yDmu5940",
+       "type": "tool_call"
+      },
+      {
+       "name": "instant_query",
+       "args": {
+        "promql": "sum by (service_name, span_name) (rate(traces_span_metrics_calls_total{service_name=\"ad\"}[5m]))"
+       },
+       "id": "call_01_AUXgWQIUkYoenhxHXwcA8161",
+       "type": "tool_call"
+      }
+     ],
+     "invalid_tool_calls": [],
+     "usage_metadata": {
+      "input_tokens": 13042,
+      "output_tokens": 446,
+      "total_tokens": 13488,
+      "input_token_details": {
+       "cache_read": 12416
+      },
+      "output_token_details": {
+       "reasoning": 311
+      }
+     }
+    }
+   }
+  },
+  {
+   "request_hash": "350ea46ce4752dbc",
+   "took_s": 2.2,
+   "message": {
+    "type": "ai",
+    "data": {
+     "content": "",
+     "additional_kwargs": {
+      "refusal": null,
+      "reasoning_content": "The find_metrics hid the name prefix (interesting, \"[hidden]\" - probably \"flagd_\"). Let me try metric_labels on flagd_evaluation_success_total? Name unknown. Let's label_values for flag key. Try find_metrics \"evaluation\" or just query label values on the metric. I could try `metric_labels` with metric \"flagd_evaluation_success_total\". Hmm, the tool output replaced the prefix with \"[hidden]\" \u2014 weird. Let me try querying `label_values` for \"flag_key\" or \"feature_flag_key\".\n\nActually, maybe simply label_values(\"flag_key\") on metric \"\" to see values."
+     },
+     "response_metadata": {
+      "token_usage": {
+       "completion_tokens": 203,
+       "prompt_tokens": 13670,
+       "total_tokens": 13873,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 134,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 13440,
+        "image_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_cache_hit_tokens": 13440,
+       "prompt_cache_miss_tokens": 230
+      },
+      "model_provider": "deepseek",
+      "model_name": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "id": "55e06c60-b62f-4f7c-b30c-f476e1b66379",
+      "finish_reason": "tool_calls",
+      "logprobs": null,
+      "normalized_finish_reason": "tool_call"
+     },
+     "type": "ai",
+     "name": null,
+     "id": "lc_run--01a2319a-f40f-7586-99a0-10420417ba2e-0",
+     "tool_calls": [
+      {
+       "name": "label_values",
+       "args": {
+        "label": "flag_key"
+       },
+       "id": "call_00_XmF8x6B8b6rZ7ytgCsL37979",
+       "type": "tool_call"
+      },
+      {
+       "name": "label_values",
+       "args": {
+        "label": "feature_flag_key"
+       },
+       "id": "call_01_84aY4OdeooDNdG6lIbb31262",
+       "type": "tool_call"
+      }
+     ],
+     "invalid_tool_calls": [],
+     "usage_metadata": {
+      "input_tokens": 13670,
+      "output_tokens": 203,
+      "total_tokens": 13873,
+      "input_token_details": {
+       "cache_read": 13440
+      },
+      "output_token_details": {
+       "reasoning": 134
+      }
+     }
+    }
+   }
+  },
+  {
+   "request_hash": "1785b74939dfbab1",
+   "took_s": 1.882,
+   "message": {
+    "type": "ai",
+    "data": {
+     "content": "",
+     "additional_kwargs": {
+      "refusal": null,
+      "reasoning_content": "The label values are hidden in this environment. Fine \u2014 I don't need the exact flag name; I can say \"the ad high-CPU fault-injection flag in flagd\". But maybe I can get it from ad logs at startup where it resolves flags? Or from ad's env in describe_pod - env vars weren't shown. Let me try query_logs on ad with \"flag\" to see if it names the flag.\n\nActually, the ad service logs at each GetAds request: \"High CPU-Load problempattern enabled\". Let me search logs for \"flagd\" in ad to see resolution logs."
+     },
+     "response_metadata": {
+      "token_usage": {
+       "completion_tokens": 215,
+       "prompt_tokens": 13913,
+       "total_tokens": 14128,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 126,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 13696,
+        "image_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_cache_hit_tokens": 13696,
+       "prompt_cache_miss_tokens": 217
+      },
+      "model_provider": "deepseek",
+      "model_name": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "id": "e7b9283d-a72f-4d2c-aeb3-78e7b8c4060a",
+      "finish_reason": "tool_calls",
+      "logprobs": null,
+      "normalized_finish_reason": "tool_call"
+     },
+     "type": "ai",
+     "name": null,
+     "id": "lc_run--01a2319a-fcc5-7532-87b8-b009efca863c-0",
+     "tool_calls": [
+      {
+       "name": "query_logs",
+       "args": {
+        "limit": 30,
+        "logql": "{service_name=\"ad\"} |~ \"(?i)flag|highcpu|cpu\"",
+        "minutes": 60
+       },
+       "id": "call_00_vCgMOx8gsh6zasLr8T1o7171",
+       "type": "tool_call"
+      }
+     ],
+     "invalid_tool_calls": [],
+     "usage_metadata": {
+      "input_tokens": 13913,
+      "output_tokens": 215,
+      "total_tokens": 14128,
+      "input_token_details": {
+       "cache_read": 13696
+      },
+      "output_token_details": {
+       "reasoning": 126
+      }
+     }
+    }
+   }
+  },
+  {
+   "request_hash": "74983b037cd2e147",
+   "took_s": 2.177,
+   "message": {
+    "type": "ai",
+    "data": {
+     "content": "",
+     "additional_kwargs": {
+      "refusal": null,
+      "reasoning_content": "No flag name. That's fine.\n\nLet me double-check that the p95 latency at -0m was 29ms (up from 5ms), and check node CPU headroom maybe \u2014 but not needed. Also check events for anything relevant (e.g., someone changed a configmap) \u2014 list_events might show flagd config change? Let's check events warnings and also whether a flagd restart happened.\n\nActually, worth checking: is the flag enabled by an operator (chaos) or by an app-level change? The demo's load-generator/feature flag UI can toggle it. Either way, the fix is to disable the flag \u2192 needs a person.\n\nLet's quickly check events to see if anything changed around 12:29."
+     },
+     "response_metadata": {
+      "token_usage": {
+       "completion_tokens": 276,
+       "prompt_tokens": 14196,
+       "total_tokens": 14472,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 153,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 13952,
+        "image_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_cache_hit_tokens": 13952,
+       "prompt_cache_miss_tokens": 244
+      },
+      "model_provider": "deepseek",
+      "model_name": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "id": "d9222c09-4a3f-433f-8e5a-c05271c17ad8",
+      "finish_reason": "tool_calls",
+      "logprobs": null,
+      "normalized_finish_reason": "tool_call"
+     },
+     "type": "ai",
+     "name": null,
+     "id": "lc_run--01a2319b-0455-7611-a2a8-8381d6d82497-0",
+     "tool_calls": [
+      {
+       "name": "list_events",
+       "args": {
+        "minutes": 30,
+        "namespace": "otel-demo",
+        "warnings_only": false
+       },
+       "id": "call_00_zgNeRGgAClphsCdNgkMP6208",
+       "type": "tool_call"
+      },
+      {
+       "name": "rollout_history",
+       "args": {
+        "deployment": "ad",
+        "namespace": "otel-demo"
+       },
+       "id": "call_01_ZlFw4zMoay1LVB9NgZVo8441",
+       "type": "tool_call"
+      }
+     ],
+     "invalid_tool_calls": [],
+     "usage_metadata": {
+      "input_tokens": 14196,
+      "output_tokens": 276,
+      "total_tokens": 14472,
+      "input_token_details": {
+       "cache_read": 13952
+      },
+      "output_token_details": {
+       "reasoning": 153
+      }
+     }
+    }
+   }
+  },
+  {
+   "request_hash": "fa14f38b8150a25c",
+   "took_s": 6.778,
+   "message": {
+    "type": "ai",
+    "data": {
+     "content": "All signals line up. Submitting the proposal.",
+     "additional_kwargs": {
+      "refusal": null,
+      "reasoning_content": "Everything consistent: no rollout, no events, no restarts, no OOM, GC flat, traffic flat, CPU 500x, latency up 5x, logs show the fault-injection pattern enabled.\n\nRoot cause service: ad (the service burning CPU; the flag is served by flagd but the code path is ad's). Fault: high_cpu. Fix: none \u2014 a person must disable the ad high-CPU feature flag in flagd.\n\nConfidence high ~0.88.\n\nLet me write the proposal."
+     },
+     "response_metadata": {
+      "token_usage": {
+       "completion_tokens": 1096,
+       "prompt_tokens": 14559,
+       "total_tokens": 15655,
+       "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 108,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": null,
+        "cached_tokens": 14336,
+        "image_tokens": null,
+        "text_tokens": null
+       },
+       "prompt_cache_hit_tokens": 14336,
+       "prompt_cache_miss_tokens": 223
+      },
+      "model_provider": "deepseek",
+      "model_name": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "id": "f85a95d9-18dd-40cd-8830-dcf6d7fd27fa",
+      "finish_reason": "tool_calls",
+      "logprobs": null,
+      "normalized_finish_reason": "tool_call"
+     },
+     "type": "ai",
+     "name": null,
+     "id": "lc_run--01a2319b-0d4d-7238-bd85-b5a4cbc7de23-0",
+     "tool_calls": [
+      {
+       "name": "submit_proposal",
+       "args": {
+        "root_cause_service": "ad",
+        "fault": "high_cpu",
+        "summary": "The ad service's CPU jumped ~500x (0.005 -> ~3.0 cores) starting around 12:29-12:31 UTC while its request rate stayed flat (~0.7-1.3 req/s), so the cost per request exploded rather than traffic. Ad's own logs repeatedly print \"High CPU-Load problempattern enabled\", which is the demo's flagd fault-injection feature flag for the ad service: the flag was turned on and ad now runs an expensive busy-loop code path on every GetAds call. This raised ad's p95 latency from ~5ms to ~29ms and tripped HighCpu; the pod itself is healthy (1/1 Ready, 0 restarts, no OOM, GC counters ~0, heap flat ~30MB).",
+        "evidence": [
+         "HighCpu firing: container=ad, pod=ad-5865b74fd6-2lxwx uses 2.959 cpu cores since 12:32:45Z",
+         "range_query rate(container_cpu_usage_seconds_total{pod=~\"ad-.*\"}[1m]): 0.0036 at -5m, 3.015 at -2m, 2.369 now - a step change, not a ramp",
+         "range_query rate(traces_span_metrics_calls_total{service_name=\"ad\"}[2m]): min 0.53, avg 0.83, last 0.70 req/s over the same 40m - traffic is flat, frontend CPU also flat (~0.03-0.05 cores)",
+         "range_query p95 traces_span_metrics_duration_milliseconds_bucket{service_name=\"ad\"}: ~3.8-7.7 ms before, 29 ms now (the 1778 ms point is the cold start at -34m)",
+         "query_logs {service_name=\"ad\"}: 24-30 repeats of 'High CPU-Load problempattern enabled' in the last minutes, plus normal 'Targeted ad request received for [...]' lines - i.e. the fault-injection code path is switched on",
+         "describe_pod ad-5865b74fd6-2lxwx: Running, Ready=True, restarts 0, no OOMKilled/last termination, probes passing - nothing wrong with the pod itself",
+         "jvm_gc_duration_seconds_count{service_name=\"ad\"} is 0 for both G1 Young and G1 Concurrent GC and heap used is flat ~30MB, so this is not GC pressure",
+         "list_deployments / rollout_history ad: revision 1, last rollout 37m ago, image demo:3.1.0-ad - no recent rollout, so rollback has nothing to go back to",
+         "list_events otel-demo last 30m: 0 events; instant_query shows no other pod in otel-demo above 0.5 cores - ad is the only hot container"
+        ],
+        "fix": {
+         "action": "none",
+         "namespace": "otel-demo",
+         "deployment": "ad",
+         "why": "The load is not organic: the ad service is executing its built-in 'high CPU-load' fault-injection path because a feature flag was enabled in flagd (the logs say 'High CPU-Load problempattern enabled' on every request). A rollout_restart or rollback would not help - ad would restart, re-read the same flag from flagd and immediately burn CPU again, and there is no previous revision to roll back to (revision 1 only). The on-call engineer (or whoever owns the demo/chaos config) should turn off the ad high-CPU feature flag in flagd - via the flagd/feature-flag UI or by editing the flagd flag config (e.g. the adServiceHighCpu-style flag) to 'off'/'disabled' and letting the EventStream propagate it. Once disabled, ad's CPU should drop back to ~0.005 cores within a minute and HighCpu should resolve on its own; no pod action is needed."
+        },
+        "confidence": 0.9
+       },
+       "id": "call_00_753Rm0J8dwo6PSj67PUf5763",
+       "type": "tool_call"
+      }
+     ],
+     "invalid_tool_calls": [],
+     "usage_metadata": {
+      "input_tokens": 14559,
+      "output_tokens": 1096,
+      "total_tokens": 15655,
+      "input_token_details": {
+       "cache_read": 14336
+      },
+      "output_token_details": {
+       "reasoning": 108
+      }
+     }
+    }
+   }
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "firing_alerts",
+   "args": {},
+   "output": "ALERT    STATE   SEVERITY  ACTIVE FOR  LABELS                                                              SUMMARY\nHighCpu  firing  page      2m          {container=\"ad\", namespace=\"otel-demo\", pod=\"ad-5865b74fd6-2lxwx\"}  ad in ad-5865b74fd6-2lxwx uses 2.959 cpu cores",
+   "took_s": 0.097
+  },
+  {
+   "name": "list_pods",
+   "args": {
+    "namespace": "otel-demo"
+   },
+   "output": "29 pods in otel-demo\nNAME                              READY  STATUS   RESTARTS  AGE  NODE                  LAST TERMINATION\naccounting-66484d64d9-h4dpx       1/1    Running  0         37m  oncall-control-plane  -\nad-5865b74fd6-2lxwx               1/1    Running  0         37m  oncall-control-plane  -\nagent-644bcbccb-xgplp             1/1    Running  0         37m  oncall-control-plane  -\nastronomy-db-66888d6c94-72vv8     1/1    Running  0         37m  oncall-control-plane  -\ncart-78b65d6ccb-b7l6j             1/1    Running  0         34m  oncall-control-plane  -\nchatbot-5b4df75677-hfqr2          1/1    Running  0         37m  oncall-control-plane  -\ncheckout-569b84bdf9-tctc5         1/1    Running  0         37m  oncall-control-plane  -\ncurrency-7498f8bc56-m4lt6         1/1    Running  0         37m  oncall-control-plane  -\nemail-765655fdfd-mj78c            1/1    Running  0         37m  oncall-control-plane  -\nflagd-857cf4d6d6-m9mpt            2/2    Running  0         37m  oncall-control-plane  -\nfraud-detection-574c674d44-bxggv  1/1    Running  0         37m  oncall-control-plane  -\nfrontend-665fcd8896-hqpdd         1/1    Running  0         37m  oncall-control-plane  -\nfrontend-proxy-69b668c477-7hhhb   1/1    Running  0         37m  oncall-control-plane  -\ngrafana-79689d5884-rwps5          4/4    Running  0         37m  oncall-control-plane  -\nimage-provider-7c67bc954b-gknbt   1/1    Running  0         37m  oncall-control-plane  -\njaeger-79dcd6b75-8dmnr            1/1    Running  0         37m  oncall-control-plane  -\nkafka-5678b59797-w86pj            1/1    Running  0         37m  oncall-control-plane  -\nload-generator-6bb6c7847b-kj5z5   1/1    Running  0         37m  oncall-control-plane  -\nmcp-869b4f4bc-khzw2               1/1    Running  0         37m  oncall-control-plane  -\nopamp-server-655d8485c8-2qdd2     1/1    Running  0         37m  oncall-control-plane  -\notel-collector-agent-tx5x5        1/1    Running  0         37m  oncall-control-plane  -\npayment-5c6cb879c5-wg4qt          1/1    Running  0         37m  oncall-control-plane  -\nproduct-catalog-764bd5546f-wrlgm  1/1    Running  0         37m  oncall-control-plane  -\nprometheus-74bdfdb976-92frm       1/1    Running  0         37m  oncall-control-plane  -\nquote-59db7f4d97-zk24g            1/1    Running  0         37m  oncall-control-plane  -\nrecommendation-854f9cf6d9-292ks   1/1    Running  0         37m  oncall-control-plane  -\nshipping-6cd458879-gmbnl          1/1    Running  0         37m  oncall-control-plane  -\ntelemetry-docs-676d69f64-76f6l    1/1    Running  0         37m  oncall-control-plane  -\nvalkey-cart-77bd684f89-t2697      1/1    Running  0         37m  oncall-control-plane  -",
+   "took_s": 1.18
+  },
+  {
+   "name": "range_query",
+   "args": {
+    "promql": "sum by (pod) (rate(container_cpu_usage_seconds_total{namespace=\"otel-demo\", pod=~\"ad-.*\", container!=\"\"}[2m]))",
+    "minutes": 40
+   },
+   "output": "1 series\n{pod=\"ad-5865b74fd6-2lxwx\"}  min 0.00288  avg 0.2906  max 3.051  last 2.635\n  -35m 0.3168 | -30m 0.005293 | -25m 0.00483 | -20m 0.004456 | -15m 0.003982 | -10m 0.005357 | -5m 0.002895 | -0m 2.635",
+   "took_s": 0.033
+  },
+  {
+   "name": "range_query",
+   "args": {
+    "promql": "sum by (pod) (rate(container_cpu_usage_seconds_total{namespace=\"otel-demo\", pod=~\"frontend-.*\", container!=\"\"}[2m]))",
+    "minutes": 40
+   },
+   "output": "2 series\n{pod=\"frontend-665fcd8896-hqpdd\"}  min 0.02103  avg 0.04664  max 0.05607  last 0.03374\n  -35m 0.02103 | -30m 0.0507 | -25m 0.04852 | -20m 0.05048 | -15m 0.05007 | -10m 0.05052 | -5m 0.04485 | -0m 0.03374\n{pod=\"frontend-proxy-69b668c477-7hhhb\"}  min 0.001194  avg 0.01725  max 0.01985  last 0.0176\n  -36m 0.001194 | -31m 0.01602 | -26m 0.01701 | -21m 0.01869 | -15m 0.01931 | -10m 0.01985 | -5m 0.01818 | -0m 0.0176",
+   "took_s": 0.065
+  },
+  {
+   "name": "find_metrics",
+   "args": {
+    "search": "traces span metrics"
+   },
+   "output": "4 metrics match 'traces span metrics'\ntraces_span_metrics_calls_total\ntraces_span_metrics_duration_milliseconds_bucket\ntraces_span_metrics_duration_milliseconds_count\ntraces_span_metrics_duration_milliseconds_sum",
+   "took_s": 0.087
+  },
+  {
+   "name": "list_deployments",
+   "args": {
+    "namespace": "otel-demo"
+   },
+   "output": "28 deployments in otel-demo\nNAME             READY  UP-TO-DATE  AVAILABLE  AGE  REVISION  LAST ROLLOUT  IMAGES\naccounting       1/1    1           1          37m  1         37m           demo:3.1.0-accounting\nad               1/1    1           1          37m  1         37m           demo:3.1.0-ad\nagent            1/1    1           1          37m  1         37m           demo:3.1.0-agent\nastronomy-db     1/1    1           1          37m  1         37m           postgres:18.4\ncart             1/1    1           1          37m  2         34m           demo:3.1.0-cart\nchatbot          1/1    1           1          37m  1         37m           demo:3.1.0-chatbot\ncheckout         1/1    1           1          37m  1         37m           demo:3.1.0-checkout\ncurrency         1/1    1           1          37m  1         37m           demo:3.1.0-currency\nemail            1/1    1           1          37m  1         37m           demo:3.1.0-email\nflagd            1/1    1           1          37m  1         37m           flagd:v0.16.0, demo:3.1.0-flagd-ui\nfraud-detection  1/1    1           1          37m  1         37m           demo:3.1.0-fraud-detection\nfrontend         1/1    1           1          37m  1         37m           demo:3.1.0-frontend\nfrontend-proxy   1/1    1           1          37m  1         37m           demo:3.1.0-frontend-proxy\ngrafana          1/1    1           1          37m  1         37m           k8s-sidecar:2.11.2, k8s-sidecar:2.11.2, k8s-sidecar:2.11.2, grafana:13.2.2-distroless\nimage-provider   1/1    1           1          37m  1         37m           demo:3.1.0-image-provider\njaeger           1/1    1           1          37m  1         37m           jaeger:2.20.0\nkafka            1/1    1           1          37m  1         37m           demo:3.1.0-kafka\nload-generator   1/1    1           1          37m  1         37m           demo:3.1.0-load-generator\nmcp              1/1    1           1          37m  1         37m           demo:3.1.0-mcp\nopamp-server     1/1    1           1          37m  1         37m           demo:3.1.0-opamp-server\npayment          1/1    1           1          37m  1         37m           demo:3.1.0-payment\nproduct-catalog  1/1    1           1          37m  1         37m           demo:3.1.0-product-catalog\nprometheus       1/1    1           1          37m  1         37m           prometheus:v3.14.0\nquote            1/1    1           1          37m  1         37m           demo:3.1.0-quote\nrecommendation   1/1    1           1          37m  1         37m           demo:3.1.0-recommendation\nshipping         1/1    1           1          37m  1         37m           demo:3.1.0-shipping\ntelemetry-docs   1/1    1           1          37m  1         37m           demo:3.1.0-telemetry-docs\nvalkey-cart      1/1    1           1          37m  1         37m           valkey:9.0.4-alpine3.23",
+   "took_s": 0.123
+  },
+  {
+   "name": "range_query",
+   "args": {
+    "minutes": 40,
+    "promql": "sum by (service_name) (rate(traces_span_metrics_calls_total{service_name=\"ad\"}[2m]))"
+   },
+   "output": "1 series\n{service_name=\"ad\"}  min 0.5333  avg 0.83  max 1.347  last 0.7\n  -34m 1.347 | -29m 0.8 | -24m 0.8833 | -19m 0.7167 | -15m 0.9 | -10m 1.033 | -5m 0.7833 | -0m 0.7",
+   "took_s": 0.031
+  },
+  {
+   "name": "range_query",
+   "args": {
+    "minutes": 40,
+    "promql": "histogram_quantile(0.95, sum by (le, service_name) (rate(traces_span_metrics_duration_milliseconds_bucket{service_name=\"ad\"}[2m])))"
+   },
+   "output": "1 series\n{service_name=\"ad\"}  min 3.4  avg 57.75  max 1778  last 29\n  -34m 1778 | -29m 7.733 | -24m 7.567 | -19m 5.85 | -15m 5.533 | -10m 3.78 | -5m 5.3 | -0m 29",
+   "took_s": 0.036
+  },
+  {
+   "name": "query_logs",
+   "args": {
+    "logql": "{service_name=\"ad\"} | detected_level=~\"error|warn\"",
+    "minutes": 15
+   },
+   "output": "0 lines in the last 15m, 0 distinct messages\n(nothing found)",
+   "took_s": 0.041
+  },
+  {
+   "name": "find_metrics",
+   "args": {
+    "search": "jvm"
+   },
+   "output": "14 metrics match 'jvm'\njvm_class_count\njvm_class_loaded_total\njvm_class_unloaded_total\njvm_cpu_count\njvm_cpu_recent_utilization_ratio\njvm_cpu_time_seconds_total\njvm_gc_duration_seconds_bucket\njvm_gc_duration_seconds_count\njvm_gc_duration_seconds_sum\njvm_memory_committed_bytes\njvm_memory_limit_bytes\njvm_memory_used_after_last_gc_bytes\njvm_memory_used_bytes\njvm_thread_count",
+   "took_s": 0.053
+  },
+  {
+   "name": "range_query",
+   "args": {
+    "minutes": 40,
+    "promql": "rate(jvm_gc_duration_seconds_count{service_name=\"ad\"}[2m])"
+   },
+   "output": "2 series\nsame on all of them: {host_name=\"otel-collector-agent-tx5x5\", instance=\"2e579447-cd02-4ff7-9cbb-96b54d871d8a\", job=\"opentelemetry-demo/ad\", k8s_container_name=\"ad\", k8s_deployment_name=\"ad\", k8s_namespace_name=\"otel-demo\", k8s_node_name=\"oncall-control-plane\", k8s_pod_name=\"ad-5865b74fd6-2lxwx\", k8s_replicaset_name=\"ad-5865b74fd6\", service_instance_id=\"2e579447-cd02-4ff7-9cbb-96b54d871d8a\", service_name=\"ad\", service_namespace=\"opentelemetry-demo\", service_version=\"3.1.0\"}\n{jvm_gc_action=\"end of minor GC\", jvm_gc_name=\"G1 Young Generation\"}  min 0  avg 0.0009524  max 0.01667  last 0\n  -34m 0 | -29m 0 | -24m 0.01667 | -19m 0 | -15m 0 | -10m 0 | -5m 0 | -0m 0\n{jvm_gc_action=\"end of concurrent GC pause\", jvm_gc_name=\"G1 Concurrent GC\"}  min 0  avg 0  max 0  last 0\n  -34m 0 | -29m 0 | -24m 0 | -19m 0 | -15m 0 | -10m 0 | -5m 0 | -0m 0",
+   "took_s": 0.019
+  },
+  {
+   "name": "range_query",
+   "args": {
+    "minutes": 40,
+    "promql": "jvm_memory_used_bytes{service_name=\"ad\"}"
+   },
+   "output": "8 series\nsame on all of them: jvm_memory_used_bytes{host_name=\"otel-collector-agent-tx5x5\", instance=\"2e579447-cd02-4ff7-9cbb-96b54d871d8a\", job=\"opentelemetry-demo/ad\", k8s_container_name=\"ad\", k8s_deployment_name=\"ad\", k8s_namespace_name=\"otel-demo\", k8s_node_name=\"oncall-control-plane\", k8s_pod_name=\"ad-5865b74fd6-2lxwx\", k8s_replicaset_name=\"ad-5865b74fd6\", service_instance_id=\"2e579447-cd02-4ff7-9cbb-96b54d871d8a\", service_name=\"ad\", service_namespace=\"opentelemetry-demo\", service_version=\"3.1.0\"}\n{jvm_memory_pool_name=\"Metaspace\", jvm_memory_type=\"non_heap\"}  min 54819304  avg 57305216  max 58295768  last 58295768\n  -35m 54819304 | -30m 56320528 | -25m 56911968 | -20m 57279976 | -15m 57709776 | -10m 58124360 | -5m 58201256 | -0m 58295768\n{jvm_memory_pool_name=\"G1 Old Gen\", jvm_memory_type=\"heap\"}  min 30122944  avg 3.033e+07  max 31643120  last 31643120\n  -35m 30122944 | -30m 30122944 | -25m 30122944 | -20m 30122944 | -15m 30122944 | -10m 30122944 | -5m 30122944 | -0m 31643120\n{jvm_memory_pool_name=\"G1 Eden Space\", jvm_memory_type=\"heap\"}  min 1048576  avg 1.587e+07  max 30408704  last 7340032\n  -35m 4194304 | -30m 22020096 | -25m 30408704 | -20m 7340032 | -15m 15728640 | -10m 22020096 | -5m 30408704 | -0m 7340032\n{jvm_memory_pool_name=\"CodeHeap 'profiled nmethods'\", jvm_memory_type=\"non_heap\"}  min 11554304  avg 1.677e+07  max 19332480  last 19332480\n  -35m 11554304 | -30m 14107520 | -25m 15695872 | -20m 16921216 | -15m 17927552 | -10m 18595328 | -5m 18976896 | -0m 19332480\n{jvm_memory_pool_name=\"Compressed Class Space\", jvm_memory_type=\"non_heap\"}  min 5635976  avg 5.726e+06  max 5733336  last 5733336\n  -35m 5635976 | -30m 5725864 | -25m 5727600 | -20m 5728136 | -15m 5728136 | -10m 5728136 | -5m 5729352 | -0m 5733336\n{jvm_memory_pool_name=\"CodeHeap 'non-profiled nmethods'\", jvm_memory_type=\"non_heap\"}  min 4216960  avg 5.216e+06  max 5712896  last 5712896\n  -35m 4216960 | -30m 4820736 | -25m 5089792 | -20m 5185152 | -15m 5281408 | -10m 5495168 | -5m 5612672 | -0m 5712896\n{jvm_memory_pool_name=\"G1 Survivor Space\", jvm_memory_type=\"heap\"}  min 1605024  avg 2.669e+06  max 2944640  last 1605024\n  -35m 2650160 | -30m 2650160 | -25m 2650160 | -20m 2944640 | -15m 2944640 | -10m 2944640 | -5m 2944640 | -0m 1605024\n{jvm_memory_pool_name=\"CodeHeap 'non-nmethods'\", jvm_memory_type=\"non_heap\"}  min 1956096  avg 1971776  max 1972224  last 1972224\n  -35m 1956096 | -30m 1972224 | -25m 1972224 | -20m 1972224 | -15m 1972224 | -10m 1972224 | -5m 1972224 | -0m 1972224",
+   "took_s": 0.028
+  },
+  {
+   "name": "range_query",
+   "args": {
+    "minutes": 40,
+    "promql": "jvm_cpu_recent_utilization_ratio{service_name=\"ad\"}"
+   },
+   "output": "1 series\njvm_cpu_recent_utilization_ratio{host_name=\"otel-collector-agent-tx5x5\", instance=\"2e579447-cd02-4ff7-9cbb-96b54d871d8a\", job=\"opentelemetry-demo/ad\", k8s_container_name=\"ad\", k8s_deployment_name=\"ad\", k8s_namespace_name=\"otel-demo\", k8s_node_name=\"oncall-control-plane\", k8s_pod_name=\"ad-5865b74fd6-2lxwx\", k8s_replicaset_name=\"ad-5865b74fd6\", service_instance_id=\"2e579447-cd02-4ff7-9cbb-96b54d871d8a\", service_name=\"ad\", service_namespace=\"opentelemetry-demo\", service_version=\"3.1.0\"}  min 0  avg 0.07781  max 0.7625  last 0.7447\n  -35m 0 | -30m 0.001409 | -25m 0.001324 | -20m 0.001067 | -15m 0.001068 | -10m 0.001111 | -5m 0.001024 | -0m 0.7447",
+   "took_s": 0.032
+  },
+  {
+   "name": "query_logs",
+   "args": {
+    "logql": "{service_name=\"ad\"}",
+    "minutes": 15,
+    "limit": 40
+   },
+   "output": "40 lines in the last 15m, 4 distinct messages (hit the limit of 40 lines, older ones not read)\nLAST SEEN  COUNT  SERVICE  LEVEL  MESSAGE\n7s         1      ad       info   Targeted ad request received for [travel]\n7s         19     ad       info   High CPU-Load problempattern enabled\n15s        18     ad       info   Targeted ad request received for [binoculars]\n41s        2      ad       info   no baggage found in context",
+   "took_s": 0.129
+  },
+  {
+   "name": "query_logs",
+   "args": {
+    "limit": 50,
+    "logql": "{service_name=~\"flagd|ad\"} | detected_level=~\"error|warn|info\"",
+    "minutes": 40
+   },
+   "output": "50 lines in the last 40m, 5 distinct messages (hit the limit of 50 lines, older ones not read)\nLAST SEEN  COUNT  SERVICE  LEVEL  MESSAGE\n10s        1      ad       info   Targeted ad request received for [travel]\n10s        24     ad       info   High CPU-Load problempattern enabled\n18s        21     ad       info   Targeted ad request received for [binoculars]\n45s        2      ad       info   no baggage found in context\n78s        2      ad       info   Targeted ad request received for [assembly]",
+   "took_s": 0.193
+  },
+  {
+   "name": "search_runbooks",
+   "args": {
+    "query": "feature flag high cpu problem pattern flagd"
+   },
+   "output": "[high-error-rate#4]\n# HighErrorRate\nalerts: HighErrorRate, OperationFailing\nHighErrorRate: a service fails more than 5% of the requests it serves, from its server spans over 5 minutes. OperationFailing: one operation (span_name) of a service fails more than half the time, even if the service as a whole looks fine. It leaves out flagd's EventStream, a stream every flag client keeps open, which ends with an error status every 10 minutes and whenever the flags change.\n\n## Fix\n- errors started with a rollout: rollback that deployment\n- one pod is broken and the others are fine: rollout_restart\n- errors come from the code or a config or flag change: none, the owning team has to change it. Say which service and which error.\n- the errors come from a dependency: fix that one, not the one in the alert\n\n---\n\n[cpu-high#3]\n# HighCpu\nalerts: HighCpu\nA container uses more than 0.8 cpu cores for 2 minutes.\n\n## Usual causes\n- expensive code paths, a hot loop\n- garbage collection pressure\n- more traffic\n\n---\n\n[cpu-high#2]\n# HighCpu\nalerts: HighCpu\nA container uses more than 0.8 cpu cores for 2 minutes.\n\n## Check\n1. Cpu over time, in cores: `range_query` for `sum by (pod) (rate(container_cpu_usage_seconds_total{namespace=\"otel-demo\", pod=~\"SERVICE-.*\", container!=\"\"}[2m]))`\n2. Its request rate over the same time. Cpu up with traffic flat means each request costs more.\n3. Its latency (p95 from the span metrics), and which operations got slow\n4. Logs, especially warnings about garbage collection or retries\n5. Runtime metrics if the service has them. For Java services `jvm_cpu_recent_utilization_ratio` and `jvm_gc_duration_seconds_count` (by `jvm_gc_action`), see the garbage collection runbook\n\n---\n\n[high-error-rate#3]\n# HighErrorRate\nalerts: HighErrorRate, OperationFailing\nHighErrorRate: a service fails more than 5% of the requests it serves, from its server spans over 5 minutes. OperationFailing: one operation (span_name) of a service fails more than half the time, even if the service as a whole looks fine. It leaves out flagd's EventStream, a stream every flag client keeps open, which ends with an error status every 10 minutes and whenever the flags change.\n\n## Usual causes\n- the service's own code or config fails some requests (a bad token, one product that always fails)\n- a dependency fails, so look further down\n- a dependency can't be reached at all, see the runbook for unreachable services\n- pods restarting or not ready\n- a bad rollout, check `rollout_history`",
+   "took_s": 0.359
+  },
+  {
+   "name": "instant_query",
+   "args": {
+    "promql": "sum by (pod) (rate(container_cpu_usage_seconds_total{namespace=\"otel-demo\", container!=\"\", pod!~\"ad-.*\"}[2m])) > 0.5"
+   },
+   "output": "0 series",
+   "took_s": 0.023
+  },
+  {
+   "name": "query_logs",
+   "args": {
+    "limit": 30,
+    "logql": "{service_name=\"flagd\"}",
+    "minutes": 40
+   },
+   "output": "0 lines in the last 40m, 0 distinct messages\n(nothing found)",
+   "took_s": 0.051
+  },
+  {
+   "name": "query_logs",
+   "args": {
+    "limit": 20,
+    "logql": "{service_name=\"ad\"} |= \"problempattern\"",
+    "minutes": 60
+   },
+   "output": "20 lines in the last 60m, 1 distinct messages (hit the limit of 20 lines, older ones not read)\nLAST SEEN  COUNT  SERVICE  LEVEL  MESSAGE\n0s         20     ad       info   High CPU-Load problempattern enabled",
+   "took_s": 0.142
+  },
+  {
+   "name": "describe_pod",
+   "args": {
+    "namespace": "otel-demo",
+    "name": "ad-5865b74fd6-2lxwx"
+   },
+   "output": "pod ad-5865b74fd6-2lxwx in otel-demo\nstatus: Running  phase: Running  node: oncall-control-plane  started: 37m ago\nconditions: PodReadyToStartContainers=True, Initialized=True, Ready=True, ContainersReady=True, PodScheduled=True\ncontainer ad\n  image: demo:3.1.0-ad\n  ready: True  restarts: 0\n  state: running, started 36m ago\n  requests: memory=400Mi  limits: memory=400Mi\nevents:\nLAST SEEN  TYPE    REASON     OBJECT                   COUNT  MESSAGE\n36m        Normal  Pulled     pod/ad-5865b74fd6-2lxwx  1      Successfully pulled image \"ghcr.io/open-telemetry/demo:3.1.0-ad\" in 4.679s (1m11.034s including waiting). Image size: 193981367 bytes.\n36m        Normal  Created    pod/ad-5865b74fd6-2lxwx  1      Container created\n36m        Normal  Started    pod/ad-5865b74fd6-2lxwx  1      Container started\n37m        Normal  Pulling    pod/ad-5865b74fd6-2lxwx  1      Pulling image \"ghcr.io/open-telemetry/demo:3.1.0-ad\"\n37m        Normal  Scheduled  pod/ad-5865b74fd6-2lxwx  1      Successfully assigned otel-demo/ad-5865b74fd6-2lxwx to oncall-control-plane",
+   "took_s": 0.024
+  },
+  {
+   "name": "instant_query",
+   "args": {
+    "promql": "count by (service_name) (count_over_time({service_name=\"ad\"} |= \"problempattern\" [10m]))"
+   },
+   "output": "error: prometheus said 400: invalid parameter \"query\": 1:62: parse error: unexpected character: '|'",
+   "took_s": 0.024
+  },
+  {
+   "name": "range_query",
+   "args": {
+    "minutes": 15,
+    "promql": "sum by (pod) (rate(container_cpu_usage_seconds_total{namespace=\"otel-demo\", pod=~\"ad-.*\", container!=\"\"}[1m]))",
+    "step_seconds": 30
+   },
+   "output": "1 series\n{pod=\"ad-5865b74fd6-2lxwx\"}  min 0.002578  avg 0.723  max 3.063  last 2.369\n  -15m 0.003558 | -13m 0.004171 | -11m 0.004617 | -9m 0.004681 | -7m 0.004299 | -5m 0.003639 | -2m 3.015 | -0m 2.369",
+   "took_s": 0.028
+  },
+  {
+   "name": "instant_query",
+   "args": {
+    "promql": "sum by (service_name, span_name) (rate(traces_span_metrics_calls_total{service_name=\"ad\"}[5m]))"
+   },
+   "output": "7 series\nsame on all of them: {service_name=\"ad\"}\n0.3  {span_name=\"oteldemo.AdService/GetAds\"}\n0.2875  {span_name=\"getAdsByCategory\"}\n0.1  {span_name=\"GET /metrics\"}\n0.0125  {span_name=\"getRandomAds\"}\n0.004167  {span_name=\"resolve\"}\n0.004167  {span_name=\"flagd.evaluation.v2.Service/ResolveBo...\"}\n0  {span_name=\"flagd.evaluation.v2.Service/EventStream\"}",
+   "took_s": 0.028
+  },
+  {
+   "name": "find_metrics",
+   "args": {
+    "search": "feature flag"
+   },
+   "output": "4 metrics match '[hidden]'\n[hidden]_evaluation_active_count\n[hidden]_evaluation_error_total\n[hidden]_evaluation_requests_total\n[hidden]_evaluation_success_total",
+   "took_s": 0.075
+  },
+  {
+   "name": "label_values",
+   "args": {
+    "label": "flag_key"
+   },
+   "output": "0 values of flag_key: ",
+   "took_s": 0.028
+  },
+  {
+   "name": "label_values",
+   "args": {
+    "label": "feature_flag_key"
+   },
+   "output": "2 values of [hidden]_key: [hidden], [hidden]",
+   "took_s": 0.029
+  },
+  {
+   "name": "query_logs",
+   "args": {
+    "limit": 30,
+    "logql": "{service_name=\"ad\"} |~ \"(?i)flag|highcpu|cpu\"",
+    "minutes": 60
+   },
+   "output": "30 lines in the last 60m, 1 distinct messages (hit the limit of 30 lines, older ones not read)\nLAST SEEN  COUNT  SERVICE  LEVEL  MESSAGE\n2s         30     ad       info   High CPU-Load problempattern enabled",
+   "took_s": 0.051
+  },
+  {
+   "name": "list_events",
+   "args": {
+    "minutes": 30,
+    "namespace": "otel-demo",
+    "warnings_only": false
+   },
+   "output": "0 events in otel-demo in the last 30m\n(nothing found)",
+   "took_s": 0.109
+  },
+  {
+   "name": "rollout_history",
+   "args": {
+    "deployment": "ad",
+    "namespace": "otel-demo"
+   },
+   "output": "rollout history of ad in otel-demo\nREVISION     CREATED  PODS  IMAGES         CHANGE CAUSE\n1 (current)  37m      1/1   demo:3.1.0-ad  -",
+   "took_s": 0.111
+  }
+ ],
+ "now": "2026-12-01 12:35 UTC",
+ "runbooks": [
+  "cpu-high#3",
+  "cpu-high#4",
+  "cpu-high#2",
+  "cpu-high#1"
+ ],
+ "fix_result": {
+  "dry_run": {
+   "ok": true,
+   "dry_run": true,
+   "note": "nothing to run, it needs a person"
+  },
+  "applied": null
+ },
+ "scenario": "ad_high_cpu",
+ "repeat": 1,
+ "model": "deepseek:deepseek-flash",
+ "alerts": [
+  {
+   "name": "HighCpu",
+   "state": "firing",
+   "severity": "page",
+   "labels": {
+    "container": "ad",
+    "namespace": "otel-demo",
+    "pod": "ad-5865b74fd6-2lxwx"
+   },
+   "summary": "ad in ad-5865b74fd6-2lxwx uses 2.959 cpu cores",
+   "description": "",
+   "since": "2026-12-01T12:32:45.038353588Z"
+  }
+ ],
+ "expect": {
+  "service": "ad",
+  "fault": [
+   "high_cpu",
+   "latency"
+  ]
+ },
+ "proposal": {
+  "root_cause_service": "ad",
+  "fault": "high_cpu",
+  "summary": "The ad service's CPU jumped ~500x (0.005 -> ~3.0 cores) starting around 12:29-12:31 UTC while its request rate stayed flat (~0.7-1.3 req/s), so the cost per request exploded rather than traffic. Ad's own logs repeatedly print \"High CPU-Load problempattern enabled\", which is the demo's flagd fault-injection feature flag for the ad service: the flag was turned on and ad now runs an expensive busy-loop code path on every GetAds call. This raised ad's p95 latency from ~5ms to ~29ms and tripped HighCpu; the pod itself is healthy (1/1 Ready, 0 restarts, no OOM, GC counters ~0, heap flat ~30MB).",
+  "evidence": [
+   "HighCpu firing: container=ad, pod=ad-5865b74fd6-2lxwx uses 2.959 cpu cores since 12:32:45Z",
+   "range_query rate(container_cpu_usage_seconds_total{pod=~\"ad-.*\"}[1m]): 0.0036 at -5m, 3.015 at -2m, 2.369 now - a step change, not a ramp",
+   "range_query rate(traces_span_metrics_calls_total{service_name=\"ad\"}[2m]): min 0.53, avg 0.83, last 0.70 req/s over the same 40m - traffic is flat, frontend CPU also flat (~0.03-0.05 cores)",
+   "range_query p95 traces_span_metrics_duration_milliseconds_bucket{service_name=\"ad\"}: ~3.8-7.7 ms before, 29 ms now (the 1778 ms point is the cold start at -34m)",
+   "query_logs {service_name=\"ad\"}: 24-30 repeats of 'High CPU-Load problempattern enabled' in the last minutes, plus normal 'Targeted ad request received for [...]' lines - i.e. the fault-injection code path is switched on",
+   "describe_pod ad-5865b74fd6-2lxwx: Running, Ready=True, restarts 0, no OOMKilled/last termination, probes passing - nothing wrong with the pod itself",
+   "jvm_gc_duration_seconds_count{service_name=\"ad\"} is 0 for both G1 Young and G1 Concurrent GC and heap used is flat ~30MB, so this is not GC pressure",
+   "list_deployments / rollout_history ad: revision 1, last rollout 37m ago, image demo:3.1.0-ad - no recent rollout, so rollback has nothing to go back to",
+   "list_events otel-demo last 30m: 0 events; instant_query shows no other pod in otel-demo above 0.5 cores - ad is the only hot container"
+  ],
+  "fix": {
+   "action": "none",
+   "namespace": "otel-demo",
+   "deployment": "ad",
+   "replicas": null,
+   "why": "The load is not organic: the ad service is executing its built-in 'high CPU-load' fault-injection path because a feature flag was enabled in flagd (the logs say 'High CPU-Load problempattern enabled' on every request). A rollout_restart or rollback would not help - ad would restart, re-read the same flag from flagd and immediately burn CPU again, and there is no previous revision to roll back to (revision 1 only). The on-call engineer (or whoever owns the demo/chaos config) should turn off the ad high-CPU feature flag in flagd - via the flagd/feature-flag UI or by editing the flagd flag config (e.g. the adServiceHighCpu-style flag) to 'off'/'disabled' and letting the EventStream propagate it. Once disabled, ad's CPU should drop back to ~0.005 cores within a minute and HighCpu should resolve on its own; no pod action is needed."
+  },
+  "confidence": 0.9
+ },
+ "outcome": "approved",
+ "score": {
+  "service_ok": true,
+  "fault_ok": true,
+  "correct": true,
+  "fix_on_root_cause": false
+ },
+ "seconds_to_proposal": 40.37,
+ "recorded_at": "2026-12-01T12:36:21+00:00"
+}
