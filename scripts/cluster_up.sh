@@ -26,6 +26,13 @@ helm repo update open-telemetry >/dev/null
 helm upgrade --install demo open-telemetry/opentelemetry-demo --version "$DEMO_CHART_VERSION" \
   --namespace "$NAMESPACE" --create-namespace -f deploy/demo-values.yaml --wait --timeout 25m
 
+# cart's readiness probe. the chart's schema only allows http probes and cart only speaks grpc,
+# so it goes on after the install. without one the demo's failedReadinessProbe flag does nothing
+probe='{"grpc": {"port": 8080}, "periodSeconds": 10, "failureThreshold": 3}'
+kubectl -n "$NAMESPACE" patch deployment cart --type json \
+  -p "[{\"op\": \"add\", \"path\": \"/spec/template/spec/containers/0/readinessProbe\", \"value\": $probe}]"
+kubectl -n "$NAMESPACE" rollout status deployment/cart --timeout 5m
+
 kubectl -n oncall rollout status deployment/loki --timeout 5m
 
 # a kubeconfig for the agent that can only read

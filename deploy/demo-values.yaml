@@ -2,20 +2,15 @@
 # the demo 3.1.0). what changes:
 #   - logs go to loki instead of opensearch, the agent reads them from there
 #   - prometheus gets the alert rules that wake the agent, and checks them every 15s
-#   - cart gets a readiness probe, without one its readiness fault does nothing on kubernetes
 #   - prometheus and the frontend-proxy are node ports, so kind maps them to localhost
+# cart also gets a grpc readiness probe, in scripts/cluster_up.sh because the chart only allows
+# http probes and cart only speaks grpc
 
 components:
   frontend-proxy:
     service:
       type: NodePort
       nodePort: 30080
-  cart:
-    readinessProbe:
-      grpc:
-        port: 8080
-      periodSeconds: 10
-      failureThreshold: 3
 
 opensearch:
   enabled: false
