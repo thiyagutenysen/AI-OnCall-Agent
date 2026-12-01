@@ -1,0 +1,130 @@
+name: eval
+
+# the real thing: a kind cluster with the opentelemetry demo on github's runners, every fault
+# turned on one after the other, and the agent on the real llm. it costs a little money, so it
+# only runs when someone starts it by hand (actions tab, eval, run workflow)
+on:
+  workflow_dispatch:
+    inputs:
+      scenarios:
+        description: "scenario ids to run, space separated (empty runs all of them)"
+        default: ""
+      repeats:
+        description: "investigations per incident"
+        default: "3"
+      shards:
+        description: "how many machines to split the scenarios over"
+        default: "5"
+      model:
+        description: "the llm, provider:model"
+        default: "deepseek:deepseek-flash"
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      shards: ${{ steps.shards.outputs.list }}
+    steps:
+      - id: shards
+        env:
+          SHARDS: ${{ inputs.shards }}
+        run: echo "list=$(python3 -c "import os, json; print(json.dumps(list(range(1, int(os.environ['SHARDS']) + 1))))")" >> "$GITHUB_OUTPUT"
+
+  eval:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
+    env:
+      DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+      ONCALL_MODEL: ${{ inputs.model }}
+      AGENT_KUBECONFIG: .agent-kubeconfig.yaml
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://localhost:8080/otlp-http
+      SCENARIOS: ${{ inputs.scenarios }}
+      REPEATS: ${{ inputs.repeats }}
+      SHARD: ${{ matrix.shard }}/${{ inputs.shards }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -e .
+
+      - name: room for the demo's images
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      - uses: helm/kind-action@v1
+        with:
+          version: v0.33.0
+          config: deploy/kind.yaml
+          cluster_name: oncall
+          wait: 120s
+      - uses: azure/setup-helm@v5
+
+      - name: the demo, loki, the alert rules and the agent's read-only account
+        run: scripts/cluster_up.sh
+
+      - name: let the demo run a while, so every service has a normal to compare with
+        run: sleep 600
+
+      - name: check the setup
+        run: python -m oncall doctor
+
+      - name: what normal looks like
+        run: |
+          mkdir -p reports
+          python -m oncall signals | tee reports/signals-before.txt
+
+      - name: break things and score the agent
+        run: |
+          args=""
+          for scenario in $SCENARIOS; do args="$args --scenario $scenario"; done
+          python -m oncall eval --shard "$SHARD" --repeats "$REPEATS" --out "reports/shard-${{ matrix.shard }}.json" $args
+
+      - name: the cluster when something went wrong
+        if: failure()
+        run: |
+          kubectl get pods -A -o wide
+          kubectl -n otel-demo get events --sort-by=.lastTimestamp | tail -60
+          python -m oncall signals || true
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: eval-shard-${{ matrix.shard }}
+          path: |
+            reports/
+            cassettes/
+            traces/
+            logs/
+          if-no-files-found: ignore
+
+  report:
+    needs: eval
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -e .
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: eval-shard-*
+          path: shards
+      - name: one report for all the shards
+        run: |
+          mkdir -p reports
+          python -m oncall merge shards/*/reports/shard-*.json --out reports/eval.json
+      - uses: actions/upload-artifact@v7
+        with:
+          name: eval-results
+          path: reports/

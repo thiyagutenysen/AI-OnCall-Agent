@@ -1,0 +1,59 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install "black>=26.10" "ruff>=0.17"
+      - run: ruff check oncall tests
+      - run: black --check oncall tests
+
+  tests:
+    # no cluster and no api key: the tools are tested against fakes, the mcp servers start for
+    # real, and the recorded incidents are replayed from their cassettes
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -e ".[dev]"
+      - run: pytest -v
+      - name: replay the recorded incidents
+        run: |
+          if ls cassettes/*.json >/dev/null 2>&1; then
+            python -m oncall replay | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "no cassettes yet"
+          fi
+
+  deploy-files:
+    # the helm values render with the real chart, and prometheus accepts the alert rules
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: azure/setup-helm@v5
+      - name: the demo chart renders with our values
+        run: |
+          helm repo add open-telemetry https://open-telemetry.github.io/opentelemetry-helm-charts
+          helm template demo open-telemetry/opentelemetry-demo --version 0.42.8 \
+            --namespace otel-demo -f deploy/demo-values.yaml > rendered.yaml
+          grep -q "nodePort: 30090" rendered.yaml
+          grep -q "otlp_http/loki" rendered.yaml
+      - name: promtool checks the alert rules
+        run: |
+          python3 -c "import yaml; v = yaml.safe_load(open('deploy/demo-values.yaml')); yaml.safe_dump(v['prometheus']['serverFiles']['alerting_rules.yml'], open('rules.yml', 'w'))"
+          docker run --rm -v "$PWD:/work" --entrypoint promtool prom/prometheus:v3.16.0 check rules /work/rules.yml
+      - name: the kubernetes files are valid
+        run: |
+          docker run --rm -v "$PWD:/work" ghcr.io/yannh/kubeconform:v0.8.0 -strict -summary /work/deploy/rbac.yaml /work/deploy/loki.yaml
