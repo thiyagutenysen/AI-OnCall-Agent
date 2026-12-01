@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "oncall-agent"
+version = "0.1.0"
+description = "An AI on-call agent for Kubernetes: it investigates Prometheus alerts with read-only MCP tools, checks the runbooks, and proposes a fix for a person to approve"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+authors = [{ name = "Chella Thiyagarajan N" }]
+keywords = ["sre", "on-call", "kubernetes", "llm", "agents", "mcp", "langgraph", "opentelemetry", "rag"]
+dependencies = [
+    "langgraph>=1.2",
+    "langchain>=1.5",
+    "langchain-deepseek>=1.2",
+    "mcp>=2.3",
+    "kubernetes>=37",
+    "httpx>=0.29",
+    "chromadb>=1.5",
+    "rank-bm25>=0.2",
+    "pydantic>=2.14",
+    "pyyaml>=6.0",
+    "python-dotenv>=1.2",
+    "opentelemetry-sdk>=1.45",
+    "opentelemetry-exporter-otlp-proto-http>=1.45",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=9.2", "pytest-asyncio>=1.5", "respx>=0.23", "black>=26.10", "ruff>=0.17"]
+
+[project.scripts]
+oncall = "oncall.__main__:main"
+
+[project.urls]
+Homepage = "https://github.com/thiyagutenysen/AI-OnCall-Agent"
+
+[tool.setuptools.packages.find]
+include = ["oncall*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.black]
+line-length = 100
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]

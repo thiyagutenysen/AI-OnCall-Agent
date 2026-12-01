@@ -1,0 +1,22 @@
+# secrets
+.env
+.agent-kubeconfig.yaml
+
+# python
+__pycache__/
+*.pyc
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+
+# made while running, the committed numbers live in results/ and cassettes/
+.index/
+incidents/
+traces/
+reports/
+logs/
+*.log
