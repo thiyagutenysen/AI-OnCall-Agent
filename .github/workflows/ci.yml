@@ -50,6 +50,20 @@ jobs:
             --namespace otel-demo -f deploy/demo-values.yaml > rendered.yaml
           grep -q "nodePort: 30090" rendered.yaml
           grep -q "otlp_http/loki" rendered.yaml
+      - name: the collector accepts its config
+        # outside a pod the collector can't build its kubernetes receivers, so "failed to build
+        # pipelines" is as far as it gets. an error before that is a real mistake in the config
+        run: |
+          python3 .github/collector_config.py rendered.yaml > collector.yaml
+          image=$(python3 .github/collector_config.py rendered.yaml --image)
+          mkdir -p hostfs
+          out=$(docker run --rm -e MY_POD_IP=127.0.0.1 -e K8S_NODE_NAME=kind -v "$PWD:/cfg:ro" \
+            -v "$PWD/hostfs:/hostfs:ro" "$image" validate --config=/cfg/collector.yaml \
+            --feature-gates=service.profilesSupport 2>&1) || true
+          echo "$out"
+          if echo "$out" | grep -q "^Error:" && ! echo "$out" | grep -q "^Error: failed to build pipelines"; then
+            exit 1
+          fi
       - name: promtool checks the alert rules
         run: |
           python3 -c "import yaml; v = yaml.safe_load(open('deploy/demo-values.yaml')); yaml.safe_dump(v['prometheus']['serverFiles']['alerting_rules.yml'], open('rules.yml', 'w'))"

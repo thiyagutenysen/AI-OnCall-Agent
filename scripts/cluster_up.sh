@@ -23,8 +23,17 @@ kubectl apply -f deploy/loki.yaml
 # the demo, with our values on top
 helm repo add open-telemetry https://open-telemetry.github.io/opentelemetry-helm-charts >/dev/null
 helm repo update open-telemetry >/dev/null
-helm upgrade --install demo open-telemetry/opentelemetry-demo --version "$DEMO_CHART_VERSION" \
-  --namespace "$NAMESPACE" --create-namespace -f deploy/demo-values.yaml --wait --timeout 25m
+if ! helm upgrade --install demo open-telemetry/opentelemetry-demo --version "$DEMO_CHART_VERSION" \
+  --namespace "$NAMESPACE" --create-namespace -f deploy/demo-values.yaml --wait --timeout 20m; then
+  # show what didn't come up, and why, before giving up
+  kubectl -n "$NAMESPACE" get pods
+  for pod in $(kubectl -n "$NAMESPACE" get pods --no-headers | awk '{split($2, n, "/"); if (n[1] != n[2]) print $1}'); do
+    echo "--- $pod"
+    kubectl -n "$NAMESPACE" logs "$pod" --all-containers --tail 40 || true
+    kubectl -n "$NAMESPACE" logs "$pod" --all-containers --previous --tail 40 2>/dev/null || true
+  done
+  exit 1
+fi
 
 # cart's readiness probe. the chart's schema only allows http probes and cart only speaks grpc,
 # so it goes on after the install. without one the demo's failedReadinessProbe flag does nothing

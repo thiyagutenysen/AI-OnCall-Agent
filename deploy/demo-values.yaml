@@ -15,10 +15,11 @@ components:
 opensearch:
   enabled: false
 
+# the opensearch exporter stays defined but unused. setting it to null doesn't remove it from the
+# subchart, it leaves an empty one that fails the collector's config check
 opentelemetry-collector:
   config:
     exporters:
-      opensearch: null
       otlp_http/loki:
         endpoint: http://loki.oncall.svc.cluster.local:3100/otlp
         tls:

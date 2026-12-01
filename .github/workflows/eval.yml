@@ -92,6 +92,7 @@ jobs:
         run: |
           kubectl get pods -A -o wide
           kubectl -n otel-demo get events --sort-by=.lastTimestamp | tail -60
+          kubectl -n otel-demo logs daemonset/otel-collector-agent --tail 60 || true
           python -m oncall signals || true
 
       - uses: actions/upload-artifact@v7
