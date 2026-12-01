@@ -1,0 +1,104 @@
+# the eval's scenarios. every one turns on a feature flag of the opentelemetry demo, so the root
+# cause is known before the agent starts looking. expect is the right answer:
+#   service   the root cause service. also: other answers that are just as right
+#   fault     the kind of fault, one of the agent's FAULTS (a list when more than one fits)
+# restart: deployments to restart after the flag is off, for leaks that outlive their flag
+# wait: how long to wait for an alert, in seconds (480 when it isn't set)
+
+# the blindfold: tool answers never show anything matching this. the flag names are all over the
+# demo's own logs and metrics ("Feature Flag adManualGc enabled ..."), and reading the answer off a
+# flag isn't investigating
+hide: "paymentFailure|paymentUnreachable|cartFailure|failedReadinessProbe|adFailure|adHighCpu|adManualGc|recommendationCacheFailure|productCatalogFailure|productCatalogLockContention|emailMemoryLeak|kafkaQueueProblems|kafkaConsumerDead|loadGeneratorFloodHomepage|intlShippingSlowdown|imageSlowLoad|aiRunawayAgent|aiSlowResponse|cartMetricCardinalityOverflow|webInteractionSlowdown|emitRawPii|feature[ _.-]?flag"
+
+scenarios:
+  - id: payment_failure
+    flag: paymentFailure
+    variant: "50%"
+    expect: {service: payment, fault: errors}
+    note: payment fails half of its charge requests with "Invalid token", checkout and the frontend fail with it
+
+  - id: payment_unreachable
+    flag: paymentUnreachable
+    variant: "on"
+    expect: {service: checkout, also: [payment], fault: unreachable}
+    note: checkout calls payment at an address that doesn't exist, payment itself is fine
+
+  - id: cart_failure
+    flag: cartFailure
+    variant: "100%"
+    expect: {service: cart, fault: errors}
+    note: cart fails every EmptyCart call, checkout ignores that error so only cart shows it
+
+  - id: cart_not_ready
+    flag: failedReadinessProbe
+    variant: "on"
+    expect: {service: cart, fault: [not_ready, unreachable]}
+    note: cart's readiness probe fails, the pod leaves the service, and its callers can't reach it
+
+  - id: ad_failure
+    flag: adFailure
+    variant: "on"
+    expect: {service: ad, fault: errors}
+    note: ad answers UNAVAILABLE to one request in ten
+
+  - id: ad_high_cpu
+    flag: adHighCpu
+    variant: "on"
+    expect: {service: ad, fault: [high_cpu, latency]}
+    note: ad burns cpu on every request and gets slow
+
+  - id: ad_manual_gc
+    flag: adManualGc
+    variant: "on"
+    expect: {service: ad, fault: [latency, high_cpu]}
+    note: ad runs a full garbage collection on every request
+
+  - id: recommendation_cache_leak
+    flag: recommendationCacheFailure
+    variant: "on"
+    expect: {service: recommendation, fault: [memory_leak, latency, crash_loop]}
+    restart: [recommendation]
+    note: recommendation's cache grows on every miss, memory climbs and requests slow down
+
+  - id: catalog_failure
+    flag: productCatalogFailure
+    variant: "on"
+    expect: {service: product-catalog, fault: errors}
+    note: product-catalog fails every lookup of one product
+
+  - id: catalog_lock_contention
+    flag: productCatalogLockContention
+    variant: "on"
+    expect: {service: product-catalog, also: [astronomy-db, postgresql], fault: latency}
+    note: a long transaction holds locks in product-catalog's database and its queries wait
+
+  - id: email_memory_leak
+    flag: emailMemoryLeak
+    variant: "1000x"
+    expect: {service: email, fault: [memory_leak, crash_loop]}
+    restart: [email]
+    note: email keeps every confirmation email it sends, padded 1000 times, till it is OOMKilled
+
+  - id: kafka_slow_consumer
+    flag: kafkaQueueProblems
+    variant: "3sec"
+    expect: {service: fraud-detection, also: [checkout], fault: [queue_lag, traffic_spike]}
+    note: fraud-detection sleeps on every order it reads while checkout writes many more, lag climbs
+
+  - id: kafka_consumer_dead
+    flag: kafkaConsumerDead
+    variant: "on"
+    expect: {service: fraud-detection, fault: queue_lag}
+    note: fraud-detection leaves its consumer group and stops reading orders
+
+  - id: homepage_flood
+    flag: loadGeneratorFloodHomepage
+    variant: "on"
+    expect: {service: load-generator, also: [frontend, frontend-proxy], fault: traffic_spike}
+    note: the load generator floods the home page
+
+  - id: intl_shipping_slow
+    flag: intlShippingSlowdown
+    variant: "10sec"
+    expect: {service: shipping, fault: latency}
+    note: shipping takes 10 seconds to answer for addresses outside the us
