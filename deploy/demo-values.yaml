@@ -68,16 +68,18 @@ prometheus:
       groups:
         - name: oncall-agent
           rules:
-            # symptoms first: what users of a service feel, from the span metrics every service sends
+            # symptoms first: what users of a service feel, from the span metrics every service sends.
+            # over 5 minutes, because some services get only a couple of requests a minute: checkout
+            # gets about 2 orders, and with 2 minute windows HighLatency missed its p95 of 13 seconds
             - alert: HighErrorRate
               expr: |
                 (
-                  sum by (service_name) (rate(traces_span_metrics_calls_total{span_kind="SPAN_KIND_SERVER", status_code="STATUS_CODE_ERROR"}[2m]))
+                  sum by (service_name) (rate(traces_span_metrics_calls_total{span_kind="SPAN_KIND_SERVER", status_code="STATUS_CODE_ERROR"}[5m]))
                   /
-                  sum by (service_name) (rate(traces_span_metrics_calls_total{span_kind="SPAN_KIND_SERVER"}[2m]))
+                  sum by (service_name) (rate(traces_span_metrics_calls_total{span_kind="SPAN_KIND_SERVER"}[5m]))
                 ) > 0.05
                 and
-                sum by (service_name) (rate(traces_span_metrics_calls_total{span_kind="SPAN_KIND_SERVER"}[2m])) > 0.02
+                sum by (service_name) (rate(traces_span_metrics_calls_total{span_kind="SPAN_KIND_SERVER"}[5m])) > 0.02
               for: 1m
               labels:
                 severity: page
@@ -105,15 +107,15 @@ prometheus:
             - alert: HighLatency
               expr: |
                 histogram_quantile(0.95,
-                  sum by (service_name, le) (rate(traces_span_metrics_duration_milliseconds_bucket{span_kind="SPAN_KIND_SERVER"}[2m]))
+                  sum by (service_name, le) (rate(traces_span_metrics_duration_milliseconds_bucket{span_kind="SPAN_KIND_SERVER"}[5m]))
                 ) > 1500
                 and
-                sum by (service_name) (rate(traces_span_metrics_calls_total{span_kind="SPAN_KIND_SERVER"}[2m])) > 0.02
+                sum by (service_name) (rate(traces_span_metrics_calls_total{span_kind="SPAN_KIND_SERVER"}[5m])) > 0.02
               for: 1m
               labels:
                 severity: page
               annotations:
-                summary: "{{ $labels.service_name }} answers slowly, p95 is {{ $value | humanize }}ms"
+                summary: "{{ $labels.service_name }} answers slowly, p95 is {{ printf `%.0f` $value }}ms"
 
             # services have very different normal latencies, so this one compares a service with itself
             - alert: LatencyJump
@@ -134,7 +136,7 @@ prometheus:
               labels:
                 severity: page
               annotations:
-                summary: "{{ $labels.service_name }} p95 latency is {{ $value | humanize }}ms, more than 4 times what it was 15 minutes ago"
+                summary: "{{ $labels.service_name }} p95 latency is {{ printf `%.0f` $value }}ms, more than 4 times what it was 15 minutes ago"
 
             # by operation, because a flood usually hits one endpoint. the load generator plays only
             # 5 users, and when they flooded the home page the frontend as a whole never got 3

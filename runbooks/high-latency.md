@@ -1,7 +1,7 @@
 # HighLatency
 
 alerts: HighLatency, LatencyJump
-HighLatency: a service's p95 latency is over 1.5 seconds, from its server spans over 2 minutes. LatencyJump: a service's p95 is more than 4 times what it was 15 minutes ago, for services that are normally fast.
+HighLatency: a service's p95 latency is over 1.5 seconds, from its server spans over 5 minutes. A service that gets only a couple of requests a minute, like checkout, gets there from one slow request, so look at which requests were slow, not only how many. LatencyJump: a service's p95 is more than 4 times what it was 15 minutes ago, for services that are normally fast.
 
 ## What it means
 Requests get answered, but slowly. Slowness travels up like errors do: a slow shipping makes checkout slow, and a slow checkout makes the frontend slow. Find the deepest service that is slow by itself.

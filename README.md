@@ -66,7 +66,7 @@ There are 14, from plain errors to memory leaks, a readiness probe that fails, l
 Three things keep it honest:
 
 - **The alerts are symptoms.** The rules in `deploy/demo-values.yaml` are the usual ones: error rate, a failing operation, latency, a jump in latency, traffic, consumer lag, pods not ready, restarts, memory, CPU and garbage collection. None of them know about flags. When payment breaks, checkout and the frontend fail too, and the agent has to work out which one started it.
-- **The rules are tested.** The first full eval run found two rules that went off on a calm cluster, and one that missed a flood. `deploy/alert-tests.yaml` keeps those cases as promtool unit tests, and CI runs them: a rule has to fire on the made-up incident and stay quiet on the calm one.
+- **The rules are tested.** The eval runs found rules that went off on a calm cluster, one that missed a flood and one that missed a slow checkout. `deploy/alert-tests.yaml` keeps those cases as promtool unit tests, and CI runs them: a rule has to fire on the made-up incident and stay quiet on the calm one.
 - **The blindfold.** The demo writes its flag names into its own logs and metrics ("Feature Flag adManualGc enabled ..."). Reading the answer off a flag isn't investigating, so in the eval every tool answer has the flag names hidden (`hide` in `scenarios.yaml`).
 
 The whole eval runs on GitHub's runners (`.github/workflows/eval.yml`), split over as many machines as you like, each with its own kind cluster and the whole demo on it. It's started by hand, because it calls a real LLM.
