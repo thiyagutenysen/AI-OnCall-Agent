@@ -61,14 +61,14 @@ A scenario looks like this:
   note: checkout calls payment at an address that doesn't exist, payment itself is fine
 ```
 
-There are 15, from plain errors to memory leaks, a readiness probe that fails, lock contention in a database, a Kafka consumer that leaves its group and a flood of traffic.
+There are 14, from plain errors to memory leaks, a readiness probe that fails, lock contention in a database, a slow Kafka consumer and a flood of traffic.
 
 Two things keep it honest:
 
-- **The alerts are symptoms.** The rules in `deploy/demo-values.yaml` are the usual ones: error rate, latency, traffic, consumer lag, pods not ready, restarts, memory and CPU. None of them know about flags. When payment breaks, checkout and the frontend fail too, and the agent has to work out which one started it.
+- **The alerts are symptoms.** The rules in `deploy/demo-values.yaml` are the usual ones: error rate, a failing operation, latency, a jump in latency, traffic, consumer lag, pods not ready, restarts, memory, CPU and garbage collection. None of them know about flags. When payment breaks, checkout and the frontend fail too, and the agent has to work out which one started it.
 - **The blindfold.** The demo writes its flag names into its own logs and metrics ("Feature Flag adManualGc enabled ..."). Reading the answer off a flag isn't investigating, so in the eval every tool answer has the flag names hidden (`hide` in `scenarios.yaml`).
 
-The whole eval runs on GitHub's runners (`.github/workflows/eval.yml`): five machines, each with its own kind cluster and the whole demo on it, and three of the scenarios each. It's started by hand, because it calls a real LLM.
+The whole eval runs on GitHub's runners (`.github/workflows/eval.yml`), split over as many machines as you like, each with its own kind cluster and the whole demo on it. It's started by hand, because it calls a real LLM.
 
 ## How to Use Guide
 

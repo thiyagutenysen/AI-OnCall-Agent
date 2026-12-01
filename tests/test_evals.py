@@ -57,6 +57,19 @@ def test_the_scenarios_file_is_valid_and_the_blindfold_covers_every_flag():
     assert not hide.search("payment service fails")
 
 
+def test_flags_the_demo_doesnt_have_are_caught_before_anything_runs():
+    available = {"paymentFailure": {"variants": {"off": 0, "50%": 0.5}}}
+    chosen = [
+        {"id": "a", "flag": "paymentFailure", "variant": "50%"},
+        {"id": "b", "flag": "paymentFailure", "variant": "3sec"},
+        {"id": "c", "flag": "kafkaConsumerDead", "variant": "on"},
+    ]
+    assert evals.missing_flags(chosen, available) == [
+        "b (paymentFailure=3sec)",
+        "c (kafkaConsumerDead=on)",
+    ]
+
+
 def test_pick_and_shards():
     scenarios = [{"id": f"s{i}"} for i in range(1, 8)]
     assert [s["id"] for s in evals.pick(scenarios, shard="1/3")] == ["s1", "s4", "s7"]

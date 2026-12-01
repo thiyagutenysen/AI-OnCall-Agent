@@ -148,3 +148,16 @@ def test_long_answers_are_clipped():
     text = mcp_common.clip("x" * 7000, 6000)
     assert len(text) < 6100
     assert "1000 more characters cut" in text
+
+
+def test_cadvisor_noise_is_cut():
+    labels = {
+        "__name__": "container_memory_working_set_bytes",
+        "container": "email",
+        "id": "/kubelet.slice/kubelet-kubepods.slice/cri-containerd-dbfa.scope",
+        "name": "dbfa97446b205003cc0971f463ade3fdb2969075ed060d0ffcb03e7e87e9152c",
+    }
+    text = mcp_prometheus.labels_text(labels)
+    assert "kubelet.slice" not in text
+    assert 'name="dbfa97446b205003cc0971f463ade3fdb2969..."' in text
+    assert 'container="email"' in text

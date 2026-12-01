@@ -24,6 +24,15 @@ If the suspect's own requests are fine but its callers can't reach it, it's a co
 ## When did it start
 `range_query` over 30 minutes shows when a number changed. The service that changed first is usually the cause, the ones that changed a little later are its callers. A rollout right before that time (`list_deployments`, `rollout_history`) is a suspect too.
 
+## Metric and label names here
+Three sources, three ways of naming things:
+- span metrics (requests, errors, latency): `traces_span_metrics_calls_total` and `traces_span_metrics_duration_milliseconds_bucket`, labels `service_name`, `span_name`, `span_kind`, `status_code`
+- containers (cpu, memory, OOM), from cAdvisor: `container_cpu_usage_seconds_total`, `container_memory_working_set_bytes`, `container_spec_memory_limit_bytes`, `container_oom_events_total`, labels `namespace`, `pod`, `container`. Add `container!=""` or you also get the pod's total
+- kubernetes state, from the collector: `k8s_container_ready`, `k8s_container_restarts`, `k8s_pod_phase`, labels `k8s_namespace_name`, `k8s_pod_name`, `k8s_container_name`
+- logs in Loki: `service_name`, `k8s_namespace_name`, `k8s_pod_name`, and `detected_level`
+
+When you're not sure of a name, `find_metrics` and `metric_labels` tell you.
+
 ## Kinds of faults
 Name the kind of fault by what the root cause service does, not by what its callers feel:
 - errors: it answers requests with errors

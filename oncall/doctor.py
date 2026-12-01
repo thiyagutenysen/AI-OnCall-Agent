@@ -142,13 +142,20 @@ SIGNALS = {
         f" / sum by (service_name) (rate({SERVER}[5m]))"
     ),
     "p95 ms": f"histogram_quantile(0.95, sum by (service_name, le) (rate({DURATION}[5m])))",
-    "cpu cores": "max by (k8s_pod_name) (container_cpu_usage)",
+    "cpu cores": (
+        "sum by (pod) (rate(container_cpu_usage_seconds_total"
+        '{container!="", container!="POD"}[5m]))'
+    ),
     "memory share of limit": (
-        "max by (k8s_pod_name) (container_memory_working_set_bytes)"
-        " / max by (k8s_pod_name) (k8s_container_memory_limit_bytes)"
+        'max by (pod) (container_memory_working_set_bytes{container!="", container!="POD"})'
+        ' / max by (pod) (container_spec_memory_limit_bytes{container!="", container!="POD"} > 0)'
     ),
     "restarts": "max by (k8s_pod_name) (k8s_container_restarts)",
-    "kafka lag": "sum by (group, topic) (kafka_consumer_group_lag)",
+    "kafka lag": "sum by (group, topic) (kafka_consumer_group_lag_ratio)",
+    "full gcs a second": (
+        "sum by (service_name) (rate(jvm_gc_duration_seconds_count"
+        '{jvm_gc_action=~".*major.*"}[5m]))'
+    ),
 }
 METRIC_PREFIXES = (
     "traces_span",

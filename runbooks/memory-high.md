@@ -7,8 +7,8 @@ A container uses more than 85% of its memory limit.
 At 100% the kernel kills it (OOMKilled). Memory that climbs steadily and never comes down is a leak. Memory that is high but flat is a limit that's too small.
 
 ## Check
-1. Memory over time: `range_query` for `container_memory_working_set_bytes{k8s_pod_name=~"SERVICE-.*"}` over 30 to 60 minutes. A line going up the whole time is a leak.
-2. Its limit: `k8s_container_memory_limit_bytes` for the same pod, or `describe_pod`
+1. Memory over time: `range_query` for `container_memory_working_set_bytes{namespace="otel-demo", pod=~"SERVICE-.*", container!=""}` over 30 to 60 minutes. A line going up the whole time is a leak. A container that was OOMKilled shows up twice, the old one and the new one.
+2. Its limit: `container_spec_memory_limit_bytes` with the same labels, or `describe_pod`. OOM kills so far: `container_oom_events_total`
 3. Restarts and OOMKilled in `list_pods`
 4. What the service does differently: logs, request rate, slower requests (a growing cache makes every request slower too)
 

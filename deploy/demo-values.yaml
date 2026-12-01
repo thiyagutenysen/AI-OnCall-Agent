@@ -53,12 +53,28 @@ prometheus:
                   sum by (service_name) (rate(traces_span_metrics_calls_total{span_kind="SPAN_KIND_SERVER"}[2m]))
                 ) > 0.05
                 and
-                sum by (service_name) (rate(traces_span_metrics_calls_total{span_kind="SPAN_KIND_SERVER"}[2m])) > 0.05
+                sum by (service_name) (rate(traces_span_metrics_calls_total{span_kind="SPAN_KIND_SERVER"}[2m])) > 0.02
               for: 1m
               labels:
                 severity: page
               annotations:
                 summary: "{{ $labels.service_name }} fails {{ $value | humanizePercentage }} of the requests it serves"
+
+            # one operation failing most of the time, even when the service as a whole looks fine
+            - alert: OperationFailing
+              expr: |
+                (
+                  sum by (service_name, span_name) (rate(traces_span_metrics_calls_total{span_kind="SPAN_KIND_SERVER", status_code="STATUS_CODE_ERROR"}[5m]))
+                  /
+                  sum by (service_name, span_name) (rate(traces_span_metrics_calls_total{span_kind="SPAN_KIND_SERVER"}[5m]))
+                ) > 0.5
+                and
+                sum by (service_name, span_name) (rate(traces_span_metrics_calls_total{span_kind="SPAN_KIND_SERVER"}[5m])) > 0.005
+              for: 1m
+              labels:
+                severity: page
+              annotations:
+                summary: "{{ $labels.span_name }} on {{ $labels.service_name }} fails {{ $value | humanizePercentage }} of the time"
 
             - alert: HighLatency
               expr: |
@@ -66,17 +82,38 @@ prometheus:
                   sum by (service_name, le) (rate(traces_span_metrics_duration_milliseconds_bucket{span_kind="SPAN_KIND_SERVER"}[2m]))
                 ) > 1500
                 and
-                sum by (service_name) (rate(traces_span_metrics_calls_total{span_kind="SPAN_KIND_SERVER"}[2m])) > 0.05
+                sum by (service_name) (rate(traces_span_metrics_calls_total{span_kind="SPAN_KIND_SERVER"}[2m])) > 0.02
               for: 1m
               labels:
                 severity: page
               annotations:
                 summary: "{{ $labels.service_name }} answers slowly, p95 is {{ $value | humanize }}ms"
 
+            # services have very different normal latencies, so this one compares a service with itself
+            - alert: LatencyJump
+              expr: |
+                histogram_quantile(0.95,
+                  sum by (service_name, le) (rate(traces_span_metrics_duration_milliseconds_bucket{span_kind="SPAN_KIND_SERVER"}[2m]))
+                )
+                > 4 * histogram_quantile(0.95,
+                  sum by (service_name, le) (rate(traces_span_metrics_duration_milliseconds_bucket{span_kind="SPAN_KIND_SERVER"}[10m] offset 15m))
+                )
+                and
+                histogram_quantile(0.95,
+                  sum by (service_name, le) (rate(traces_span_metrics_duration_milliseconds_bucket{span_kind="SPAN_KIND_SERVER"}[2m]))
+                ) > 50
+                and
+                sum by (service_name) (rate(traces_span_metrics_calls_total{span_kind="SPAN_KIND_SERVER"}[2m])) > 0.1
+              for: 1m
+              labels:
+                severity: page
+              annotations:
+                summary: "{{ $labels.service_name }} p95 latency is {{ $value | humanize }}ms, more than 4 times what it was 15 minutes ago"
+
             - alert: TrafficSpike
               expr: |
                 sum by (service_name) (rate(traces_span_metrics_calls_total{span_kind="SPAN_KIND_SERVER"}[2m]))
-                > 3 * sum by (service_name) (rate(traces_span_metrics_calls_total{span_kind="SPAN_KIND_SERVER"}[2m] offset 15m))
+                > 3 * sum by (service_name) (rate(traces_span_metrics_calls_total{span_kind="SPAN_KIND_SERVER"}[10m] offset 15m))
                 and
                 sum by (service_name) (rate(traces_span_metrics_calls_total{span_kind="SPAN_KIND_SERVER"}[2m])) > 5
               for: 1m
@@ -86,14 +123,14 @@ prometheus:
                 summary: "{{ $labels.service_name }} gets {{ $value | humanize }} requests a second, more than 3 times its usual"
 
             - alert: KafkaConsumerLagHigh
-              expr: sum by (group, topic) (kafka_consumer_group_lag) > 200
+              expr: sum by (group, topic) (kafka_consumer_group_lag_ratio) > 200
               for: 1m
               labels:
                 severity: page
               annotations:
                 summary: "consumer group {{ $labels.group }} is {{ $value | humanize }} messages behind on {{ $labels.topic }}"
 
-            # then causes kubernetes can see
+            # then causes kubernetes and the runtimes can see
             - alert: PodNotReady
               expr: min by (k8s_namespace_name, k8s_pod_name, k8s_container_name) (k8s_container_ready) == 0
               for: 1m
@@ -114,19 +151,27 @@ prometheus:
 
             - alert: ContainerMemoryHigh
               expr: |
-                max by (k8s_namespace_name, k8s_pod_name, k8s_container_name) (container_memory_working_set_bytes)
-                / max by (k8s_namespace_name, k8s_pod_name, k8s_container_name) (k8s_container_memory_limit_bytes)
+                max by (namespace, pod, container) (container_memory_working_set_bytes{container!="", container!="POD"})
+                / max by (namespace, pod, container) (container_spec_memory_limit_bytes{container!="", container!="POD"} > 0)
                 > 0.85
               for: 1m
               labels:
                 severity: page
               annotations:
-                summary: "{{ $labels.k8s_container_name }} in {{ $labels.k8s_pod_name }} uses {{ $value | humanizePercentage }} of its memory limit"
+                summary: "{{ $labels.container }} in {{ $labels.pod }} uses {{ $value | humanizePercentage }} of its memory limit"
 
             - alert: HighCpu
-              expr: max by (k8s_namespace_name, k8s_pod_name, k8s_container_name) (container_cpu_usage) > 0.8
+              expr: sum by (namespace, pod, container) (rate(container_cpu_usage_seconds_total{container!="", container!="POD"}[2m])) > 0.8
               for: 2m
               labels:
                 severity: page
               annotations:
-                summary: "{{ $labels.k8s_container_name }} in {{ $labels.k8s_pod_name }} uses {{ $value | humanize }} cpu cores"
+                summary: "{{ $labels.container }} in {{ $labels.pod }} uses {{ $value | humanize }} cpu cores"
+
+            - alert: FrequentFullGc
+              expr: sum by (service_name) (rate(jvm_gc_duration_seconds_count{jvm_gc_action=~".*major.*"}[2m])) > 0.1
+              for: 1m
+              labels:
+                severity: page
+              annotations:
+                summary: "{{ $labels.service_name }} runs {{ $value | humanize }} full garbage collections a second"

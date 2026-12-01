@@ -60,6 +60,16 @@ def pick(scenarios: list[dict], ids: list[str] | None = None, shard: str | None 
     return chosen
 
 
+def missing_flags(chosen: list[dict], available: dict) -> list[str]:
+    # scenarios whose flag or variant the running demo doesn't have, newer demos add and rename
+    missing = []
+    for scenario in chosen:
+        variants = available.get(scenario["flag"], {}).get("variants", {})
+        if scenario["variant"] not in variants:
+            missing.append(f"{scenario['id']} ({scenario['flag']}={scenario['variant']})")
+    return missing
+
+
 def service_key(name: str) -> str:
     # payment, PaymentService, payment-service and "the payment service" are all the same one
     key = re.sub(r"[^a-z0-9]", "", (name or "").lower())
@@ -281,6 +291,9 @@ async def run_eval(
         "shard": shard,
         "scenarios": [],
     }
+    missing = missing_flags(chosen, await asyncio.to_thread(flags.read_flags))
+    if missing:
+        raise ValueError(f"the demo has no such flag or variant for: {', '.join(missing)}")
     index = RunbookIndex()
     async with McpTools() as mcp:
         logger.info("turned off before starting: %s", await asyncio.to_thread(flags.all_off))

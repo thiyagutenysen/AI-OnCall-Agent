@@ -50,6 +50,8 @@ jobs:
             --namespace otel-demo -f deploy/demo-values.yaml > rendered.yaml
           grep -q "nodePort: 30090" rendered.yaml
           grep -q "otlp_http/loki" rendered.yaml
+      - name: every scenario's flag is in this demo version
+        run: python3 .github/check_flags.py rendered.yaml
       - name: the collector accepts its config
         # outside a pod the collector can't build its kubernetes receivers, so "failed to build
         # pipelines" is as far as it gets. an error before that is a real mistake in the config

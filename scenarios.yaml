@@ -1,4 +1,5 @@
-# the eval's scenarios. every one turns on a feature flag of the opentelemetry demo, so the root
+# the eval's scenarios. every one turns on a feature flag of the opentelemetry demo (3.1.0, the
+# version deploy/ installs, check its flags with `python -m oncall flags`), so the root
 # cause is known before the agent starts looking. expect is the right answer:
 #   service   the root cause service. also: other answers that are just as right
 #   fault     the kind of fault, one of the agent's FAULTS (a list when more than one fits)
@@ -8,7 +9,7 @@
 # the blindfold: tool answers never show anything matching this. the flag names are all over the
 # demo's own logs and metrics ("Feature Flag adManualGc enabled ..."), and reading the answer off a
 # flag isn't investigating
-hide: "paymentFailure|paymentUnreachable|cartFailure|failedReadinessProbe|adFailure|adHighCpu|adManualGc|recommendationCacheFailure|productCatalogFailure|productCatalogLockContention|emailMemoryLeak|kafkaQueueProblems|kafkaConsumerDead|loadGeneratorFloodHomepage|intlShippingSlowdown|imageSlowLoad|aiRunawayAgent|aiSlowResponse|cartMetricCardinalityOverflow|webInteractionSlowdown|emitRawPii|feature[ _.-]?flag"
+hide: "paymentFailure|paymentUnreachable|cartFailure|failedReadinessProbe|adFailure|adHighCpu|adManualGc|recommendationCacheFailure|productCatalogFailure|productCatalogLockContention|emailMemoryLeak|kafkaQueueProblems|loadGeneratorFloodHomepage|intlShippingSlowdown|imageSlowLoad|aiRunawayAgent|aiSlowResponse|cartMetricCardinalityOverflow|webInteractionSlowdown|emitRawPii|feature[ _.-]?flag"
 
 scenarios:
   - id: payment_failure
@@ -81,15 +82,9 @@ scenarios:
 
   - id: kafka_slow_consumer
     flag: kafkaQueueProblems
-    variant: "3sec"
-    expect: {service: fraud-detection, also: [checkout], fault: [queue_lag, traffic_spike]}
-    note: fraud-detection sleeps on every order it reads while checkout writes many more, lag climbs
-
-  - id: kafka_consumer_dead
-    flag: kafkaConsumerDead
     variant: "on"
-    expect: {service: fraud-detection, fault: queue_lag}
-    note: fraud-detection leaves its consumer group and stops reading orders
+    expect: {service: fraud-detection, also: [checkout], fault: [queue_lag, traffic_spike]}
+    note: fraud-detection sleeps a second on every order it reads while checkout writes 100 times more, lag climbs
 
   - id: homepage_flood
     flag: loadGeneratorFloodHomepage

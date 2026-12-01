@@ -29,7 +29,10 @@ def test_every_alert_rule_finds_its_own_runbook():
         # the summary the way prometheus fills it in, like "main in email-5c8b is not ready"
         summary = re.sub(r"{{[^}]*}}", "x", rule["annotations"]["summary"])
         best = index.search(f"{rule['alert']} {summary}", hits=1)[0]
-        assert best["title"] == rule["alert"], f"{rule['alert']} found {best['id']}"
+        # one runbook can cover a few alerts, it says which on its "alerts:" line
+        assert (
+            f" {rule['alert']}" in best["text"].split("\n")[1]
+        ), f"{rule['alert']} found {best['id']}"
 
 
 class HashEmbeddings:

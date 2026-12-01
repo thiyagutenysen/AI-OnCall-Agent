@@ -19,6 +19,7 @@ TIMEOUT_S = 20
 MAX_SERIES = 20
 MAX_METRICS = 80
 MAX_LABEL_VALUES = 15
+MAX_LABEL_LENGTH = 40
 TREND_POINTS = 8
 
 logger = logging.getLogger("oncall.mcp_prometheus")
@@ -50,9 +51,20 @@ def get(path: str, params: dict | list | None = None) -> dict | list:
     return body["data"]
 
 
+def label_value(key: str, value: str) -> str | None:
+    # cadvisor's cgroup paths say nothing the pod and container labels don't, and cost a lot of
+    # tokens. other long values (container ids) are cut, the start is enough to tell them apart
+    if key == "id" and value.startswith("/"):
+        return None
+    if len(value) > MAX_LABEL_LENGTH:
+        return value[: MAX_LABEL_LENGTH - 3] + "..."
+    return value
+
+
 def labels_text(labels: dict) -> str:
     name = labels.get("__name__", "")
-    inner = ", ".join(f'{k}="{v}"' for k, v in sorted(labels.items()) if k != "__name__")
+    shown = [(k, label_value(k, v)) for k, v in sorted(labels.items()) if k != "__name__"]
+    inner = ", ".join(f'{k}="{v}"' for k, v in shown if v is not None)
     return f"{name}{{{inner}}}"
 
 
