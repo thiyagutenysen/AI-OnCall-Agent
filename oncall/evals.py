@@ -164,6 +164,7 @@ async def investigate_once(scenario: dict, found: list[dict], repeat: int, mcp, 
             "proposal": result.get("proposal"),
             "outcome": result.get("outcome"),
             "score": result["score"],
+            "seconds_to_proposal": result.get("seconds_to_proposal"),
         }
     )
     return result
@@ -234,7 +235,7 @@ def summarise(records: list[dict]) -> dict:
     def mean(values: list) -> float | None:
         return round(statistics.mean(values), 6) if values else None
 
-    seconds = [run["seconds_to_proposal"] for run in runs if "seconds_to_proposal" in run]
+    seconds = [run["seconds_to_proposal"] for run in runs if run.get("seconds_to_proposal")]
     usage = [run["usage"] for run in runs if "usage" in run]
     acted = [
         run
@@ -252,7 +253,9 @@ def summarise(records: list[dict]) -> dict:
         "accuracy": share("correct"),
         "service_accuracy": share("service_ok"),
         "fault_accuracy": share("fault_ok"),
-        "detect_seconds_p50": percentile([r["detect_seconds"] for r in detected], 0.5),
+        "detect_seconds_p50": percentile(
+            [r["detect_seconds"] for r in detected if r.get("detect_seconds") is not None], 0.5
+        ),
         "seconds_p50": percentile(seconds, 0.5),
         "seconds_p95": percentile(seconds, 0.95),
         "cost_usd_mean": mean([u["cost_usd"] for u in usage]),
@@ -340,6 +343,8 @@ async def replay_all(index=None) -> list[dict]:
             approval="dry_run",
         )
         result["score"] = score(result.get("proposal"), cassette.data["expect"])
+        # how long it took when it was recorded, a replay takes no time at all
+        result["seconds_to_proposal"] = cassette.data.get("seconds_to_proposal")
         result["scenario"] = cassette.data["scenario"]
         result["repeat"] = cassette.data["repeat"]
         result["recorded_score"] = cassette.data.get("score")

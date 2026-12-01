@@ -112,6 +112,10 @@ class RunbookIndex:
         )
         return [self.position[chunk_id] for chunk_id in found["ids"][0]]
 
+    def by_id(self, ids: list[str]) -> list[dict]:
+        # chunks by their ids, the ones that still exist
+        return [self.chunks[self.position[i]] for i in ids if i in self.position]
+
     def search(self, query: str, hits: int | None = None) -> list[dict]:
         if not self.chunks:
             return []

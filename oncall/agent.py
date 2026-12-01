@@ -176,25 +176,42 @@ class Toolbox:
         return mcp_common.clip(str(output), settings.MAX_TOOL_OUTPUT)
 
 
-def system_prompt() -> str:
+def system_prompt(now: str) -> str:
     template = (settings.PROMPTS_DIR / "investigate.md").read_text()
     return template.format(
         namespace=settings.DEMO_NAMESPACE,
         max_steps=settings.MAX_STEPS,
         max_replicas=settings.MAX_REPLICAS,
-        now=datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC"),
+        now=now,
     )
 
 
-def build_agent(model, toolbox: Toolbox, approval: str = "human", index=None, checkpointer=None):
+def build_agent(
+    model,
+    toolbox: Toolbox,
+    approval: str = "human",
+    index=None,
+    checkpointer=None,
+    now: str | None = None,
+):
     if approval not in APPROVALS:
         raise ValueError(f"approval must be one of {APPROVALS}")
-    system = SystemMessage(system_prompt())
+    now = now or datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC")
+    system = SystemMessage(system_prompt(now))
+    cassette = toolbox.cassette
+    if toolbox.mode == "record":
+        cassette.data["now"] = now
 
     async def find_runbooks(state: Incident) -> dict:
         query = " ".join(f"{a['name']} {a['summary']} {a['description']}" for a in state["alerts"])
         with tracing.tracer.start_as_current_span("runbook search") as span:
-            found = await asyncio.to_thread(index.search, query) if index is not None else []
+            if toolbox.mode == "replay" and cassette.data.get("runbooks"):
+                # the same runbook sections as in the recording, so the llm is asked the same thing
+                found = index.by_id(cassette.data["runbooks"]) if index is not None else []
+            else:
+                found = await asyncio.to_thread(index.search, query) if index is not None else []
+            if toolbox.mode == "record":
+                cassette.data["runbooks"] = [hit["id"] for hit in found]
             span.set_attribute("oncall.runbooks", [hit["id"] for hit in found])
         text = (
             f"These alerts are firing:\n{alert_text.describe(state['alerts'])}\n\n"
@@ -381,7 +398,8 @@ async def handle(
     toolbox = Toolbox(mcp_tools or [], index, meter, mode, cassette)
     model = models.ChatModel(mode, toolbox.for_llm(), meter, cassette)
     checkpointer = InMemorySaver() if approval == "human" else None
-    graph = build_agent(model, toolbox, approval, index, checkpointer)
+    now = cassette.data.get("now") if mode == "replay" else None
+    graph = build_agent(model, toolbox, approval, index, checkpointer, now)
     config = {
         "configurable": {"thread_id": uuid.uuid4().hex},
         "recursion_limit": 6 * settings.MAX_STEPS + 20,

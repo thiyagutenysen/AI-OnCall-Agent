@@ -166,7 +166,7 @@ def eval_markdown(results: dict) -> str:
         runs = record.get("runs", [])
         expect = record["expect"]
         right = sum(run["score"]["correct"] for run in runs)
-        took = [run["seconds_to_proposal"] for run in runs if "seconds_to_proposal" in run]
+        took = [run["seconds_to_proposal"] for run in runs if run.get("seconds_to_proposal")]
         costs = [run["usage"]["cost_usd"] for run in runs if "usage" in run]
         faults = expect["fault"] if isinstance(expect["fault"], list) else [expect["fault"]]
         lines.append(
