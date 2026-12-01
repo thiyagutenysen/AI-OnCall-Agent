@@ -1,0 +1,47 @@
+# the agent's identity in the cluster: it can get, list and watch, nothing else, and it can't
+# see secrets or configmaps at all. scripts/agent_kubeconfig.sh makes a kubeconfig for it.
+# `python -m oncall doctor` asks the api server what this account may do, to prove it
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: oncall
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: oncall-agent
+  namespace: oncall
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: oncall-agent-read
+rules:
+  - apiGroups: [""]
+    resources: [pods, pods/log, events, nodes, services, endpoints, namespaces, persistentvolumeclaims]
+    verbs: [get, list, watch]
+  - apiGroups: [apps]
+    resources: [deployments, replicasets, statefulsets, daemonsets]
+    verbs: [get, list, watch]
+  - apiGroups: [batch]
+    resources: [jobs, cronjobs]
+    verbs: [get, list, watch]
+  - apiGroups: [events.k8s.io]
+    resources: [events]
+    verbs: [get, list, watch]
+  - apiGroups: [discovery.k8s.io]
+    resources: [endpointslices]
+    verbs: [get, list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: oncall-agent-read
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: oncall-agent-read
+subjects:
+  - kind: ServiceAccount
+    name: oncall-agent
+    namespace: oncall

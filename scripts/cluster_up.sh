@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# a kind cluster with the opentelemetry demo, loki, the alert rules, and the agent's read-only
+# service account. needs docker, kind, kubectl and helm, and about 8 GB of memory for docker.
+# the first time takes 10 to 15 minutes, most of it pulling the demo's images
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+# constants
+CLUSTER=oncall
+DEMO_CHART_VERSION=0.42.8
+NAMESPACE=otel-demo
+
+# the cluster
+if ! kind get clusters | grep -qx "$CLUSTER"; then
+  kind create cluster --config deploy/kind.yaml --wait 120s
+fi
+kubectl config use-context "kind-$CLUSTER"
+
+# loki and the agent's service account first, so the collector has somewhere to send logs
+kubectl apply -f deploy/rbac.yaml
+kubectl apply -f deploy/loki.yaml
+
+# the demo, with our values on top
+helm repo add open-telemetry https://open-telemetry.github.io/opentelemetry-helm-charts >/dev/null
+helm repo update open-telemetry >/dev/null
+helm upgrade --install demo open-telemetry/opentelemetry-demo --version "$DEMO_CHART_VERSION" \
+  --namespace "$NAMESPACE" --create-namespace -f deploy/demo-values.yaml --wait --timeout 25m
+
+kubectl -n oncall rollout status deployment/loki --timeout 5m
+
+# a kubeconfig for the agent that can only read
+scripts/agent_kubeconfig.sh > .agent-kubeconfig.yaml
+chmod 600 .agent-kubeconfig.yaml
+
+echo
+echo "the shop:    http://localhost:8080"
+echo "flags:       http://localhost:8080/feature"
+echo "jaeger:      http://localhost:8080/jaeger/ui"
+echo "prometheus:  http://localhost:9090"
+echo "loki:        http://localhost:3100"
+echo "the agent's kubeconfig is .agent-kubeconfig.yaml, now try: python -m oncall doctor"

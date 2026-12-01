@@ -1,0 +1,17 @@
+# a one node kind cluster for the demo, with the node ports the agent and the eval use mapped to
+# localhost. scripts/cluster_up.sh makes it
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: oncall
+nodes:
+  - role: control-plane
+    extraPortMappings:
+      # the demo's frontend-proxy: the shop, flagd-ui at /feature, jaeger at /jaeger/ui
+      - containerPort: 30080
+        hostPort: 8080
+      # prometheus
+      - containerPort: 30090
+        hostPort: 9090
+      # loki
+      - containerPort: 30100
+        hostPort: 3100

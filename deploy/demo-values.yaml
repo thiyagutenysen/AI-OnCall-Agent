@@ -1,0 +1,136 @@
+# helm values on top of the opentelemetry demo chart (open-telemetry/opentelemetry-demo 0.42.8,
+# the demo 3.1.0). what changes:
+#   - logs go to loki instead of opensearch, the agent reads them from there
+#   - prometheus gets the alert rules that wake the agent, and checks them every 15s
+#   - cart gets a readiness probe, without one its readiness fault does nothing on kubernetes
+#   - prometheus and the frontend-proxy are node ports, so kind maps them to localhost
+
+components:
+  frontend-proxy:
+    service:
+      type: NodePort
+      nodePort: 30080
+  cart:
+    readinessProbe:
+      grpc:
+        port: 8080
+      periodSeconds: 10
+      failureThreshold: 3
+
+opensearch:
+  enabled: false
+
+opentelemetry-collector:
+  config:
+    exporters:
+      opensearch: null
+      otlp_http/loki:
+        endpoint: http://loki.oncall.svc.cluster.local:3100/otlp
+        tls:
+          insecure: true
+        sending_queue:
+          batch: {}
+    service:
+      pipelines:
+        logs:
+          exporters: [otlp_http/loki, debug]
+
+prometheus:
+  server:
+    global:
+      scrape_interval: 15s
+      evaluation_interval: 15s
+    service:
+      type: NodePort
+      nodePort: 30090
+  serverFiles:
+    alerting_rules.yml:
+      groups:
+        - name: oncall-agent
+          rules:
+            # symptoms first: what users of a service feel, from the span metrics every service sends
+            - alert: HighErrorRate
+              expr: |
+                (
+                  sum by (service_name) (rate(traces_span_metrics_calls_total{span_kind="SPAN_KIND_SERVER", status_code="STATUS_CODE_ERROR"}[2m]))
+                  /
+                  sum by (service_name) (rate(traces_span_metrics_calls_total{span_kind="SPAN_KIND_SERVER"}[2m]))
+                ) > 0.05
+                and
+                sum by (service_name) (rate(traces_span_metrics_calls_total{span_kind="SPAN_KIND_SERVER"}[2m])) > 0.05
+              for: 1m
+              labels:
+                severity: page
+              annotations:
+                summary: "{{ $labels.service_name }} fails {{ $value | humanizePercentage }} of the requests it serves"
+
+            - alert: HighLatency
+              expr: |
+                histogram_quantile(0.95,
+                  sum by (service_name, le) (rate(traces_span_metrics_duration_milliseconds_bucket{span_kind="SPAN_KIND_SERVER"}[2m]))
+                ) > 1500
+                and
+                sum by (service_name) (rate(traces_span_metrics_calls_total{span_kind="SPAN_KIND_SERVER"}[2m])) > 0.05
+              for: 1m
+              labels:
+                severity: page
+              annotations:
+                summary: "{{ $labels.service_name }} answers slowly, p95 is {{ $value | humanize }}ms"
+
+            - alert: TrafficSpike
+              expr: |
+                sum by (service_name) (rate(traces_span_metrics_calls_total{span_kind="SPAN_KIND_SERVER"}[2m]))
+                > 3 * sum by (service_name) (rate(traces_span_metrics_calls_total{span_kind="SPAN_KIND_SERVER"}[2m] offset 15m))
+                and
+                sum by (service_name) (rate(traces_span_metrics_calls_total{span_kind="SPAN_KIND_SERVER"}[2m])) > 5
+              for: 1m
+              labels:
+                severity: page
+              annotations:
+                summary: "{{ $labels.service_name }} gets {{ $value | humanize }} requests a second, more than 3 times its usual"
+
+            - alert: KafkaConsumerLagHigh
+              expr: sum by (group, topic) (kafka_consumer_group_lag) > 200
+              for: 1m
+              labels:
+                severity: page
+              annotations:
+                summary: "consumer group {{ $labels.group }} is {{ $value | humanize }} messages behind on {{ $labels.topic }}"
+
+            # then causes kubernetes can see
+            - alert: PodNotReady
+              expr: min by (k8s_namespace_name, k8s_pod_name, k8s_container_name) (k8s_container_ready) == 0
+              for: 1m
+              labels:
+                severity: page
+              annotations:
+                summary: "{{ $labels.k8s_container_name }} in {{ $labels.k8s_pod_name }} is not ready"
+
+            - alert: PodRestarting
+              expr: |
+                max by (k8s_namespace_name, k8s_pod_name, k8s_container_name) (max_over_time(k8s_container_restarts[10m]))
+                - max by (k8s_namespace_name, k8s_pod_name, k8s_container_name) (min_over_time(k8s_container_restarts[10m]))
+                > 0
+              labels:
+                severity: page
+              annotations:
+                summary: "{{ $labels.k8s_container_name }} in {{ $labels.k8s_pod_name }} restarted {{ $value }} times in 10 minutes"
+
+            - alert: ContainerMemoryHigh
+              expr: |
+                max by (k8s_namespace_name, k8s_pod_name, k8s_container_name) (container_memory_working_set_bytes)
+                / max by (k8s_namespace_name, k8s_pod_name, k8s_container_name) (k8s_container_memory_limit_bytes)
+                > 0.85
+              for: 1m
+              labels:
+                severity: page
+              annotations:
+                summary: "{{ $labels.k8s_container_name }} in {{ $labels.k8s_pod_name }} uses {{ $value | humanizePercentage }} of its memory limit"
+
+            - alert: HighCpu
+              expr: max by (k8s_namespace_name, k8s_pod_name, k8s_container_name) (container_cpu_usage) > 0.8
+              for: 2m
+              labels:
+                severity: page
+              annotations:
+                summary: "{{ $labels.k8s_container_name }} in {{ $labels.k8s_pod_name }} uses {{ $value | humanize }} cpu cores"
