@@ -129,7 +129,8 @@ def run_checks() -> list[str]:
     return problems
 
 
-# what normal looks like, for setting alert thresholds. the queries are the ones the alert rules use
+# what normal looks like, for setting alert thresholds. the queries are the ones the alert rules
+# use. the eval keeps a copy from the moment an alert fired, or from the end of a wait with none
 SERVER = 'traces_span_metrics_calls_total{span_kind="SPAN_KIND_SERVER"}'
 FAILED = (
     'traces_span_metrics_calls_total{span_kind="SPAN_KIND_SERVER", status_code="STATUS_CODE_ERROR"}'
@@ -137,6 +138,7 @@ FAILED = (
 DURATION = 'traces_span_metrics_duration_milliseconds_bucket{span_kind="SPAN_KIND_SERVER"}'
 SIGNALS = {
     "requests a second": f"sum by (service_name) (rate({SERVER}[5m]))",
+    "busiest operations": f"topk(12, sum by (service_name, span_name) (rate({SERVER}[2m])))",
     "error share": (
         f"sum by (service_name) (rate({FAILED}[5m]))"
         f" / sum by (service_name) (rate({SERVER}[5m]))"
@@ -167,21 +169,37 @@ METRIC_PREFIXES = (
 )
 
 
-def print_signals():
+def signals() -> dict:
+    # every signal as rows of [value, "label=value,..."], biggest first, or the error as a string
+    found = {}
     for title, promql in SIGNALS.items():
-        print(f"## {title}")
         try:
             body = httpx.get(
                 f"{settings.PROMETHEUS_URL}/api/v1/query", params={"query": promql}, timeout=20
             ).json()
             rows = sorted(body["data"]["result"], key=lambda r: float(r["value"][1]), reverse=True)
-            for row in rows:
-                labels = ",".join(f"{k}={v}" for k, v in sorted(row["metric"].items()))
-                print(f"{float(row['value'][1]):12.4g}  {labels}")
-            if not rows:
-                print("(no data)")
+            found[title] = [
+                [
+                    round(float(row["value"][1]), 4),
+                    ",".join(f"{k}={v}" for k, v in sorted(row["metric"].items())),
+                ]
+                for row in rows
+            ]
         except (httpx.HTTPError, KeyError, ValueError) as error:
-            print(f"failed: {error}")
+            found[title] = f"failed: {error}"
+    return found
+
+
+def print_signals():
+    for title, rows in signals().items():
+        print(f"## {title}")
+        if isinstance(rows, str):
+            print(rows)
+        elif not rows:
+            print("(no data)")
+        else:
+            for value, labels in rows:
+                print(f"{value:12.4g}  {labels}")
         print()
     names = httpx.get(f"{settings.PROMETHEUS_URL}/api/v1/label/__name__/values", timeout=20)
     print("## metric names")

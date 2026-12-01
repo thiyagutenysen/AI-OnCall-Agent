@@ -3,6 +3,7 @@
 #   - logs go to loki instead of opensearch, the agent reads them from there
 #   - prometheus gets the alert rules that wake the agent, and checks them every 15s
 #   - prometheus and the frontend-proxy are node ports, so kind maps them to localhost
+#   - ad and fraud-detection get more memory, see below
 # cart also gets a grpc readiness probe, in scripts/cluster_up.sh because the chart only allows
 # http probes and cart only speaks grpc
 
@@ -11,6 +12,18 @@ components:
     service:
       type: NodePort
       nodePort: 30080
+
+  # the two jvm services sat at 85 to 99% of their 300Mi limit on a calm cluster. ad runs with a
+  # 200m heap, and with the jvm's own memory on top that doesn't fit in 300Mi, so it got OOMKilled
+  # as soon as anything filled its heap. a calm cluster should be calm, so they get room
+  ad:
+    resources:
+      limits:
+        memory: 400Mi
+  fraud-detection:
+    resources:
+      limits:
+        memory: 400Mi
 
 opensearch:
   enabled: false
@@ -60,16 +73,18 @@ prometheus:
               annotations:
                 summary: "{{ $labels.service_name }} fails {{ $value | humanizePercentage }} of the requests it serves"
 
-            # one operation failing most of the time, even when the service as a whole looks fine
+            # one operation failing most of the time, even when the service as a whole looks fine.
+            # flagd's EventStream isn't a request: it's a stream every flag client keeps open, and
+            # it ends with an error status every 10 minutes and whenever the flags change
             - alert: OperationFailing
               expr: |
                 (
-                  sum by (service_name, span_name) (rate(traces_span_metrics_calls_total{span_kind="SPAN_KIND_SERVER", status_code="STATUS_CODE_ERROR"}[5m]))
+                  sum by (service_name, span_name) (rate(traces_span_metrics_calls_total{span_kind="SPAN_KIND_SERVER", status_code="STATUS_CODE_ERROR", span_name!~".*EventStream"}[5m]))
                   /
-                  sum by (service_name, span_name) (rate(traces_span_metrics_calls_total{span_kind="SPAN_KIND_SERVER"}[5m]))
+                  sum by (service_name, span_name) (rate(traces_span_metrics_calls_total{span_kind="SPAN_KIND_SERVER", span_name!~".*EventStream"}[5m]))
                 ) > 0.5
                 and
-                sum by (service_name, span_name) (rate(traces_span_metrics_calls_total{span_kind="SPAN_KIND_SERVER"}[5m])) > 0.005
+                sum by (service_name, span_name) (rate(traces_span_metrics_calls_total{span_kind="SPAN_KIND_SERVER", span_name!~".*EventStream"}[5m])) > 0.005
               for: 1m
               labels:
                 severity: page
@@ -110,17 +125,20 @@ prometheus:
               annotations:
                 summary: "{{ $labels.service_name }} p95 latency is {{ $value | humanize }}ms, more than 4 times what it was 15 minutes ago"
 
+            # by operation, because a flood usually hits one endpoint. the load generator plays only
+            # 5 users, and when they flooded the home page the frontend as a whole never got 3
+            # times busier in 8 minutes
             - alert: TrafficSpike
               expr: |
-                sum by (service_name) (rate(traces_span_metrics_calls_total{span_kind="SPAN_KIND_SERVER"}[2m]))
-                > 3 * sum by (service_name) (rate(traces_span_metrics_calls_total{span_kind="SPAN_KIND_SERVER"}[10m] offset 15m))
+                sum by (service_name, span_name) (rate(traces_span_metrics_calls_total{span_kind="SPAN_KIND_SERVER", span_name!~".*EventStream"}[2m]))
+                > 3 * sum by (service_name, span_name) (rate(traces_span_metrics_calls_total{span_kind="SPAN_KIND_SERVER", span_name!~".*EventStream"}[10m] offset 15m))
                 and
-                sum by (service_name) (rate(traces_span_metrics_calls_total{span_kind="SPAN_KIND_SERVER"}[2m])) > 5
+                sum by (service_name, span_name) (rate(traces_span_metrics_calls_total{span_kind="SPAN_KIND_SERVER", span_name!~".*EventStream"}[2m])) > 5
               for: 1m
               labels:
                 severity: page
               annotations:
-                summary: "{{ $labels.service_name }} gets {{ $value | humanize }} requests a second, more than 3 times its usual"
+                summary: "{{ $labels.span_name }} on {{ $labels.service_name }} gets {{ $value | humanize }} requests a second, more than 3 times its usual"
 
             - alert: KafkaConsumerLagHigh
               expr: sum by (group, topic) (kafka_consumer_group_lag_ratio) > 200
@@ -153,7 +171,7 @@ prometheus:
               expr: |
                 max by (namespace, pod, container) (container_memory_working_set_bytes{container!="", container!="POD"})
                 / max by (namespace, pod, container) (container_spec_memory_limit_bytes{container!="", container!="POD"} > 0)
-                > 0.85
+                > 0.9
               for: 1m
               labels:
                 severity: page

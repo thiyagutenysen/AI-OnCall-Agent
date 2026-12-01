@@ -1,7 +1,7 @@
 # the eval harness. for every scenario in scenarios.yaml:
 #   1. wait till no alert is firing, so every incident starts from a calm cluster
 #   2. turn one of the demo's feature flags on, that's the known root cause
-#   3. wait for prometheus to fire an alert, then a bit longer so related alerts join in
+#   3. wait for prometheus to fire a new alert, then a bit longer so related alerts join in
 #   4. let the agent investigate, a few times side by side on the same live incident
 #   5. score every answer against the flag: the right service, the right kind of fault
 #   6. turn the flag off, restart what a leak left behind, and wait for calm again
@@ -17,7 +17,7 @@ from pathlib import Path
 
 import yaml
 
-from oncall import agent, alerts, fixes, flags, models, settings
+from oncall import agent, alerts, doctor, fixes, flags, models, settings
 from oncall.mcp_client import McpTools
 from oncall.runbooks import RunbookIndex
 
@@ -180,7 +180,9 @@ async def run_scenario(scenario: dict, repeats: int, mcp, index) -> dict:
     }
     logger.info("scenario %s: waiting for a calm cluster", scenario["id"])
     record["calm_before"] = await wait_until_quiet()
-    ignore = {alerts.fingerprint(a) for a in await firing()}
+    # what was already firing or pending before the flag isn't the incident, even if it fires later
+    record["active_before"] = await firing(include_pending=True)
+    ignore = {alerts.fingerprint(a) for a in record["active_before"]}
     await asyncio.to_thread(flags.set_flag, scenario["flag"], scenario["variant"])
     try:
         logger.info(
@@ -192,6 +194,9 @@ async def run_scenario(scenario: dict, repeats: int, mcp, index) -> dict:
         found, detect_seconds = await wait_for_alerts(scenario.get("wait", ALERT_TIMEOUT_S), ignore)
         record["detect_seconds"] = detect_seconds
         record["alerts"] = found
+        # how the cluster looked when the alert fired, or when the wait ran out without one.
+        # that's what tells you which threshold a missed fault didn't reach
+        record["signals"] = await asyncio.to_thread(doctor.signals)
         record["runs"] = []
         if found:
             names = ", ".join(sorted({a["name"] for a in found}))

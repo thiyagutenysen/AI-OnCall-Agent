@@ -40,13 +40,13 @@ flowchart LR
 
 ## The eval
 
-The OpenTelemetry Demo is a shop of about twenty services in eight languages, with Kafka, Postgres and Valkey behind them, and a load generator playing customers all the time. It has feature flags that break it in specific ways: payment starts failing charges, the ad service burns CPU, fraud-detection stops reading its Kafka topic. So the root cause of every incident is known before the agent starts.
+The OpenTelemetry Demo is a shop of about twenty services in eight languages, with Kafka, Postgres and Valkey behind them, and a load generator playing customers all the time. It has feature flags that break it in specific ways: payment starts failing charges, the ad service burns CPU, fraud-detection falls behind on its Kafka topic. So the root cause of every incident is known before the agent starts.
 
 For every scenario in `scenarios.yaml` the harness (`evals.py`):
 
 0. waits until no alert is firing, so every incident starts calm
 1. turns one flag on
-2. waits for Prometheus to fire an alert, then a bit longer so related alerts join in, like Alertmanager does
+2. waits for Prometheus to fire a new alert, then a bit longer so related alerts join in, like Alertmanager does. It keeps a snapshot of the cluster's numbers from that moment, or from the end of the wait when nothing fired
 3. lets the agent investigate, three times side by side on the same live incident
 4. scores each answer: the right root cause service, and the right kind of fault
 5. turns the flag off, restarts what a leak left behind, and waits for calm again
@@ -63,9 +63,10 @@ A scenario looks like this:
 
 There are 14, from plain errors to memory leaks, a readiness probe that fails, lock contention in a database, a slow Kafka consumer and a flood of traffic.
 
-Two things keep it honest:
+Three things keep it honest:
 
 - **The alerts are symptoms.** The rules in `deploy/demo-values.yaml` are the usual ones: error rate, a failing operation, latency, a jump in latency, traffic, consumer lag, pods not ready, restarts, memory, CPU and garbage collection. None of them know about flags. When payment breaks, checkout and the frontend fail too, and the agent has to work out which one started it.
+- **The rules are tested.** The first full eval run found two rules that went off on a calm cluster, and one that missed a flood. `deploy/alert-tests.yaml` keeps those cases as promtool unit tests, and CI runs them: a rule has to fire on the made-up incident and stay quiet on the calm one.
 - **The blindfold.** The demo writes its flag names into its own logs and metrics ("Feature Flag adManualGc enabled ..."). Reading the answer off a flag isn't investigating, so in the eval every tool answer has the flag names hidden (`hide` in `scenarios.yaml`).
 
 The whole eval runs on GitHub's runners (`.github/workflows/eval.yml`), split over as many machines as you like, each with its own kind cluster and the whole demo on it. It's started by hand, because it calls a real LLM.
@@ -169,7 +170,7 @@ oncall/
 prompts/             the agent's prompt
 runbooks/            what the agent knows about this cluster
 scenarios.yaml       the eval's faults and their right answers
-deploy/              kind, helm values with the alert rules, loki, rbac
+deploy/              kind, helm values with the alert rules and their tests, loki, rbac
 scripts/             cluster up and down, the agent's kubeconfig
 cassettes/           recorded incidents, replayed by the tests
 results/             eval results

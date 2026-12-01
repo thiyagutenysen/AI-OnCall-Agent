@@ -14,8 +14,8 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install "black>=26.10" "ruff>=0.17"
-      - run: ruff check oncall tests
-      - run: black --check oncall tests
+      - run: ruff check .
+      - run: black --check .
 
   tests:
     # no cluster and no api key: the tools are tested against fakes, the mcp servers start for
@@ -70,6 +70,8 @@ jobs:
         run: |
           python3 -c "import yaml; v = yaml.safe_load(open('deploy/demo-values.yaml')); yaml.safe_dump(v['prometheus']['serverFiles']['alerting_rules.yml'], open('rules.yml', 'w'))"
           docker run --rm -v "$PWD:/work" --entrypoint promtool prom/prometheus:v3.16.0 check rules /work/rules.yml
+      - name: the alert rules fire on made-up incidents, and stay quiet on a calm cluster
+        run: docker run --rm -v "$PWD:/work" --entrypoint promtool prom/prometheus:v3.16.0 test rules /work/deploy/alert-tests.yaml
       - name: the kubernetes files are valid
         run: |
           docker run --rm -v "$PWD:/work" ghcr.io/yannh/kubeconform:v0.8.0 -strict -summary /work/deploy/rbac.yaml /work/deploy/loki.yaml

@@ -7,7 +7,9 @@ import sys
 import yaml
 
 rendered = [d for d in yaml.safe_load_all(open(sys.argv[1])) if d]
-config = next(d for d in rendered if d["kind"] == "ConfigMap" and d["metadata"]["name"] == "flagd-config")
+config = next(
+    d for d in rendered if d["kind"] == "ConfigMap" and d["metadata"]["name"] == "flagd-config"
+)
 flags = json.loads(config["data"]["demo.flagd.json"])["flags"]
 missing = []
 for scenario in yaml.safe_load(open("scenarios.yaml"))["scenarios"]:

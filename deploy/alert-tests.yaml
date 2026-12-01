@@ -1,0 +1,93 @@
+# unit tests for the alert rules in demo-values.yaml, on made-up series. ci runs them, and so can you:
+#   python3 -c "import yaml; v = yaml.safe_load(open('deploy/demo-values.yaml')); yaml.safe_dump(v['prometheus']['serverFiles']['alerting_rules.yml'], open('rules.yml', 'w'))"
+#   docker run --rm -v "$PWD:/work" --entrypoint promtool prom/prometheus:v3.16.0 test rules /work/deploy/alert-tests.yaml
+# the first ones are the false alarms of the first full eval run, a calm cluster should stay quiet
+
+rule_files:
+  - ../rules.yml
+
+evaluation_interval: 15s
+
+tests:
+  - name: flagd's EventStream ending with errors isn't a failing operation
+    interval: 15s
+    input_series:
+      - series: 'traces_span_metrics_calls_total{service_name="flagd", span_name="flagd.evaluation.v2.Service/EventStream", span_kind="SPAN_KIND_SERVER", status_code="STATUS_CODE_ERROR"}'
+        values: "0+1x80"
+      - series: 'traces_span_metrics_calls_total{service_name="flagd", span_name="resolveBoolean", span_kind="SPAN_KIND_SERVER", status_code="STATUS_CODE_UNSET"}'
+        values: "0+135x80"
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: OperationFailing
+        exp_alerts: []
+
+  - name: one failing operation fires OperationFailing while the service as a whole stays under 5%
+    interval: 15s
+    input_series:
+      - series: 'traces_span_metrics_calls_total{service_name="cart", span_name="oteldemo.CartService/EmptyCart", span_kind="SPAN_KIND_SERVER", status_code="STATUS_CODE_ERROR"}'
+        values: "0+1x80"
+      - series: 'traces_span_metrics_calls_total{service_name="cart", span_name="oteldemo.CartService/GetCart", span_kind="SPAN_KIND_SERVER", status_code="STATUS_CODE_UNSET"}'
+        values: "0+15x80"
+      - series: 'traces_span_metrics_calls_total{service_name="cart", span_name="oteldemo.CartService/AddItem", span_kind="SPAN_KIND_SERVER", status_code="STATUS_CODE_UNSET"}'
+        values: "0+5x80"
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: OperationFailing
+        exp_alerts:
+          - exp_labels:
+              severity: page
+              service_name: cart
+              span_name: oteldemo.CartService/EmptyCart
+            exp_annotations:
+              summary: "oteldemo.CartService/EmptyCart on cart fails 100% of the time"
+      - eval_time: 10m
+        alertname: HighErrorRate
+        exp_alerts: []
+
+  # the home page goes from 0.2 to 10 requests a second at 30m, the proxy in front of everything
+  # from 17 to 29, and a busy product page stays at 10
+  - name: a flood on one endpoint fires TrafficSpike for that endpoint only
+    interval: 15s
+    input_series:
+      - series: 'traces_span_metrics_calls_total{service_name="frontend", span_name="GET /", span_kind="SPAN_KIND_SERVER", status_code="STATUS_CODE_UNSET"}'
+        values: "0+3x120 510+150x30"
+      - series: 'traces_span_metrics_calls_total{service_name="frontend-proxy", span_name="GET", span_kind="SPAN_KIND_SERVER", status_code="STATUS_CODE_UNSET"}'
+        values: "0+255x120 31035+435x30"
+      - series: 'traces_span_metrics_calls_total{service_name="frontend", span_name="GET /api/products/[productId]/index", span_kind="SPAN_KIND_SERVER", status_code="STATUS_CODE_UNSET"}'
+        values: "0+150x150"
+    alert_rule_test:
+      - eval_time: 29m
+        alertname: TrafficSpike
+        exp_alerts: []
+      - eval_time: 35m
+        alertname: TrafficSpike
+        exp_alerts:
+          - exp_labels:
+              severity: page
+              service_name: frontend
+              span_name: GET /
+            exp_annotations:
+              summary: "GET / on frontend gets 10 requests a second, more than 3 times its usual"
+
+  - name: a jvm high and flat at 88% stays quiet, a container at 95% of its limit doesn't
+    interval: 15s
+    input_series:
+      - series: 'container_memory_working_set_bytes{namespace="otel-demo", pod="fraud-detection-1", container="fraud-detection"}'
+        values: "369098752x40"
+      - series: 'container_spec_memory_limit_bytes{namespace="otel-demo", pod="fraud-detection-1", container="fraud-detection"}'
+        values: "419430400x40"
+      - series: 'container_memory_working_set_bytes{namespace="otel-demo", pod="email-1", container="email"}'
+        values: "99614720x40"
+      - series: 'container_spec_memory_limit_bytes{namespace="otel-demo", pod="email-1", container="email"}'
+        values: "104857600x40"
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: ContainerMemoryHigh
+        exp_alerts:
+          - exp_labels:
+              severity: page
+              namespace: otel-demo
+              pod: email-1
+              container: email
+            exp_annotations:
+              summary: "email in email-1 uses 95% of its memory limit"

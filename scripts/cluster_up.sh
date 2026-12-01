@@ -20,10 +20,17 @@ kubectl config use-context "kind-$CLUSTER"
 kubectl apply -f deploy/rbac.yaml
 kubectl apply -f deploy/loki.yaml
 
-# the demo, with our values on top
+# the demo, with our values on top. the chart comes from github releases, which now and then
+# answers with an error, so it's fetched first with a few tries
 helm repo add open-telemetry https://open-telemetry.github.io/opentelemetry-helm-charts >/dev/null
 helm repo update open-telemetry >/dev/null
-if ! helm upgrade --install demo open-telemetry/opentelemetry-demo --version "$DEMO_CHART_VERSION" \
+charts=$(mktemp -d)
+for try in 1 2 3 4 5; do
+  helm pull open-telemetry/opentelemetry-demo --version "$DEMO_CHART_VERSION" -d "$charts" && break
+  if [ "$try" = 5 ]; then exit 1; fi
+  sleep $((try * 10))
+done
+if ! helm upgrade --install demo "$charts/opentelemetry-demo-$DEMO_CHART_VERSION.tgz" \
   --namespace "$NAMESPACE" --create-namespace -f deploy/demo-values.yaml --wait --timeout 20m; then
   # show what didn't come up, and why, before giving up
   kubectl -n "$NAMESPACE" get pods

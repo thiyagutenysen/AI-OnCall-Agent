@@ -191,6 +191,45 @@ async def test_no_alert_in_time(monkeypatch):
     assert await evals.wait_for_alerts(0.05, ignore=set()) == ([], None)
 
 
+async def test_an_alert_pending_before_the_flag_is_not_the_incident(monkeypatch):
+    monkeypatch.setattr(evals, "POLL_S", 0)
+    monkeypatch.setattr(evals, "GROUP_WAIT_S", 0)
+    noisy = {"name": "ContainerMemoryHigh", "state": "pending", "labels": {"container": "ad"}}
+    real = {"name": "HighErrorRate", "state": "firing", "labels": {"service_name": "payment"}}
+    flag_calls = []
+
+    async def not_calm():
+        return False
+
+    async def firing(include_pending=False):
+        # the noisy one is pending before the flag goes on and fires after, next to the real one
+        if not flag_calls:
+            return [noisy] if include_pending else []
+        return [{**noisy, "state": "firing"}, real]
+
+    async def investigate(scenario, found, repeat, mcp, index):
+        return {"repeat": repeat, "alerts": found}
+
+    monkeypatch.setattr(evals, "wait_until_quiet", not_calm)
+    monkeypatch.setattr(evals, "firing", firing)
+    monkeypatch.setattr(evals.flags, "set_flag", lambda flag, variant: flag_calls.append(variant))
+    monkeypatch.setattr(evals.doctor, "signals", lambda: {"requests a second": []})
+    monkeypatch.setattr(evals, "investigate_once", investigate)
+    scenario = {
+        "id": "payment_failure",
+        "flag": "paymentFailure",
+        "variant": "50%",
+        "expect": {"service": "payment", "fault": "errors"},
+    }
+    record = await evals.run_scenario(scenario, 2, mcp=None, index=None)
+    assert record["calm_before"] is False
+    assert record["active_before"] == [noisy]
+    assert record["alerts"] == [real]
+    assert [run["alerts"] for run in record["runs"]] == [[real], [real]]
+    assert record["signals"] == {"requests a second": []}
+    assert flag_calls == ["50%", "off"]
+
+
 @respx.mock
 def test_set_flag_changes_only_that_flag():
     current = {

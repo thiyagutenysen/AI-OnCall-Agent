@@ -1,7 +1,7 @@
 # HighErrorRate
 
 alerts: HighErrorRate, OperationFailing
-HighErrorRate: a service fails more than 5% of the requests it serves, from its server spans over 2 minutes. OperationFailing: one operation (span_name) of a service fails more than half the time, even if the service as a whole looks fine.
+HighErrorRate: a service fails more than 5% of the requests it serves, from its server spans over 2 minutes. OperationFailing: one operation (span_name) of a service fails more than half the time, even if the service as a whole looks fine. It leaves out flagd's EventStream, a stream every flag client keeps open, which ends with an error status every 10 minutes and whenever the flags change.
 
 ## What it means
 The service named in the alert answers with errors. For OperationFailing it's one operation, so a caller that uses only that operation is hit, and others aren't. It might be broken itself, or it might only be passing on errors from a service it calls. Errors travel up: when payment fails, checkout and the frontend fail with it, and each of them can fire this alert.

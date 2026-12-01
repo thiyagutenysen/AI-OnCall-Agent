@@ -96,4 +96,7 @@ scenarios:
     flag: intlShippingSlowdown
     variant: "10sec"
     expect: {service: shipping, fault: latency}
-    note: shipping takes 10 seconds to answer for addresses outside the us
+    # one of the load generator's 9 people lives in canada, so an order from outside the us comes
+    # about every 3 minutes, and 8 minutes can go by without one
+    wait: 900
+    note: shipping takes 10 seconds to ship an order to an address outside the us

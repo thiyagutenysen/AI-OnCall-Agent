@@ -1,10 +1,10 @@
 # ContainerMemoryHigh
 
 alerts: ContainerMemoryHigh
-A container uses more than 85% of its memory limit.
+A container uses more than 90% of its memory limit.
 
 ## What it means
-At 100% the kernel kills it (OOMKilled). Memory that climbs steadily and never comes down is a leak. Memory that is high but flat is a limit that's too small.
+At 100% the kernel kills it (OOMKilled). Memory that climbs steadily and never comes down is a leak. Memory that is high but flat is a limit that's too small. A java service keeps the memory its heap once used, so high and flat is normal for it, as long as the heap (`-Xmx`) plus the jvm's own memory fits the limit.
 
 ## Check
 1. Memory over time: `range_query` for `container_memory_working_set_bytes{namespace="otel-demo", pod=~"SERVICE-.*", container!=""}` over 30 to 60 minutes. A line going up the whole time is a leak. A container that was OOMKilled shows up twice, the old one and the new one.
