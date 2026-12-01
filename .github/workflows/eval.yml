@@ -70,16 +70,15 @@ jobs:
       - name: the demo, loki, the alert rules and the agent's read-only account
         run: scripts/cluster_up.sh
 
-      - name: let the demo run a while, so every service has a normal to compare with
-        run: sleep 600
-
       - name: check the setup
         run: python -m oncall doctor
 
-      - name: what normal looks like
+      # the metrics and log streams the agent will find. the eval itself waits till the demo is
+      # 30 minutes old before the first fault, so the rules have a normal to compare with
+      - name: the signals right after setup
         run: |
           mkdir -p reports
-          python -m oncall signals | tee reports/signals-before.txt
+          python -m oncall signals | tee reports/signals-after-setup.txt
 
       - name: break things and score the agent
         run: |

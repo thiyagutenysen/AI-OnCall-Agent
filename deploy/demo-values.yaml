@@ -3,7 +3,7 @@
 #   - logs go to loki instead of opensearch, the agent reads them from there
 #   - prometheus gets the alert rules that wake the agent, and checks them every 15s
 #   - prometheus and the frontend-proxy are node ports, so kind maps them to localhost
-#   - ad and fraud-detection get more memory, see below
+#   - ad and fraud-detection get more memory, and the go services read flags without a cache
 # cart also gets a grpc readiness probe, in scripts/cluster_up.sh because the chart only allows
 # http probes and cart only speaks grpc
 
@@ -24,6 +24,17 @@ components:
     resources:
       limits:
         memory: 400Mi
+
+  # checkout and product-catalog are go, and their flagd provider answers from a cache. in two eval
+  # runs the faults their flags start never showed up, so they ask flagd every time instead
+  checkout:
+    envOverrides:
+      - name: FLAGD_CACHE
+        value: disabled
+  product-catalog:
+    envOverrides:
+      - name: FLAGD_CACHE
+        value: disabled
 
 opensearch:
   enabled: false

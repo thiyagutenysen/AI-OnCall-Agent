@@ -91,7 +91,7 @@ The whole eval runs on GitHub's runners (`.github/workflows/eval.yml`), split ov
    scripts/cluster_up.sh
    python -m oncall doctor
    ```
-4. Break something, and wait a few minutes for the alert
+4. Give the demo half an hour of normal traffic first, two of the alert rules compare with 15 to 25 minutes ago. Then break something, and wait a few minutes for the alert
    ```bash
    python -m oncall flags --set paymentFailure 50%
    ```
@@ -105,7 +105,7 @@ The whole eval runs on GitHub's runners (`.github/workflows/eval.yml`), split ov
    python -m oncall flags --off
    python -m oncall watch
    ```
-7. Run the eval yourself, one scenario or all of them
+7. Run the eval yourself, one scenario or all of them. It waits for that half hour by itself
    ```bash
    python -m oncall eval --scenario payment_failure --repeats 1
    python -m oncall eval

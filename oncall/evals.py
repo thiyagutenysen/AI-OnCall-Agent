@@ -15,6 +15,7 @@ import time
 from datetime import UTC, datetime
 from pathlib import Path
 
+import httpx
 import yaml
 
 from oncall import agent, alerts, doctor, fixes, flags, models, settings
@@ -22,6 +23,7 @@ from oncall.mcp_client import McpTools
 from oncall.runbooks import RunbookIndex
 
 # constants
+HISTORY_S = 30 * 60
 QUIET_SETTLE_S = 60
 QUIET_TIMEOUT_S = 600
 ALERT_TIMEOUT_S = 480
@@ -120,6 +122,37 @@ async def wait_until_quiet(
     names = sorted({a["name"] for a in await firing(include_pending=True)})
     logger.warning("not calm after %ds, still active: %s", timeout, ", ".join(names))
     return False
+
+
+def demo_age() -> float | None:
+    # seconds since the youngest container in the demo started, from cadvisor
+    promql = (
+        "time() - max(container_start_time_seconds"
+        f'{{namespace="{settings.DEMO_NAMESPACE}", container!="", container!="POD"}})'
+    )
+    try:
+        response = httpx.get(
+            f"{settings.PROMETHEUS_URL}/api/v1/query", params={"query": promql}, timeout=20
+        )
+        result = response.json()["data"]["result"]
+    except (httpx.HTTPError, KeyError, ValueError):
+        return None
+    return float(result[0]["value"][1]) if result else None
+
+
+async def wait_for_history(needed: float = HISTORY_S) -> float:
+    # LatencyJump and TrafficSpike compare the last minutes with 15 to 25 minutes ago. on a younger
+    # demo that's its start, when there was hardly any traffic yet, and the second eval run got
+    # TrafficSpike on a steady frontend in half its scenarios. so the first fault waits for history
+    age = await asyncio.to_thread(demo_age)
+    if age is None:
+        logger.warning("can't tell how old the demo is, starting anyway")
+        return 0.0
+    wait = max(0.0, needed - age)
+    if wait:
+        logger.info("the demo is %d minutes old, waiting %d more", age // 60, wait // 60 + 1)
+        await asyncio.sleep(wait)
+    return wait
 
 
 async def wait_for_alerts(timeout: float, ignore: set[str]) -> tuple[list[dict], float | None]:
@@ -305,6 +338,7 @@ async def run_eval(
     index = RunbookIndex()
     async with McpTools() as mcp:
         logger.info("turned off before starting: %s", await asyncio.to_thread(flags.all_off))
+        await wait_for_history()
         for scenario in chosen:
             record = await run_scenario(scenario, repeats, mcp, index)
             results["scenarios"].append(record)

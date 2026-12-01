@@ -27,8 +27,8 @@ scenarios:
   - id: cart_failure
     flag: cartFailure
     variant: "100%"
-    expect: {service: cart, fault: errors}
-    note: cart fails every EmptyCart call, checkout ignores that error so only cart shows it
+    expect: {service: cart, fault: [errors, unreachable]}
+    note: cart empties carts through a valkey at badhost:1234, which doesn't exist, so every EmptyCart fails. checkout ignores that error so only cart shows it
 
   - id: cart_not_ready
     flag: failedReadinessProbe

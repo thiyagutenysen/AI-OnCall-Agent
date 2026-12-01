@@ -6,6 +6,8 @@ HighLatency: a service's p95 latency is over 1.5 seconds, from its server spans 
 ## What it means
 Requests get answered, but slowly. Slowness travels up like errors do: a slow shipping makes checkout slow, and a slow checkout makes the frontend slow. Find the deepest service that is slow by itself.
 
+LatencyJump compares with 15 minutes ago, so on a service younger than about half an hour it compares with its start.
+
 ## Check
 1. p95 per service:
    `histogram_quantile(0.95, sum by (service_name, le) (rate(traces_span_metrics_duration_milliseconds_bucket{span_kind="SPAN_KIND_SERVER"}[5m])))`

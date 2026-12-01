@@ -27,6 +27,30 @@ def write_flags(flags: dict, demo_url: str | None = None):
     response.raise_for_status()
 
 
+def rule_of(flag: dict) -> list | None:
+    # a flag with a targeting rule answers from the rule, not from its default. the demo has one,
+    # productCatalogFailure: {"if": [product_id is OLJCESPC7Z, "off", "off"]}, and turning it on
+    # means the product it targets gets the variant, so setting only the default does nothing
+    rule = (flag.get("targeting") or {}).get("if")
+    if isinstance(rule, list) and len(rule) >= 2 and isinstance(rule[1], str):
+        return rule
+    return None
+
+
+def set_variant(flag: dict, variant: str):
+    flag["defaultVariant"] = variant
+    rule = rule_of(flag)
+    if rule:
+        rule[1] = variant
+
+
+def variant_of(flag: dict) -> str:
+    rule = rule_of(flag)
+    if rule and rule[1] != "off":
+        return rule[1]
+    return flag["defaultVariant"]
+
+
 def set_flag(name: str, variant: str, demo_url: str | None = None) -> dict:
     flags = read_flags(demo_url)
     if name not in flags:
@@ -34,7 +58,7 @@ def set_flag(name: str, variant: str, demo_url: str | None = None) -> dict:
     if variant not in flags[name]["variants"]:
         choices = ", ".join(flags[name]["variants"])
         raise KeyError(f"{name} has no variant {variant!r}, it has {choices}")
-    flags[name]["defaultVariant"] = variant
+    set_variant(flags[name], variant)
     write_flags(flags, demo_url)
     logger.info("flag %s is now %s", name, variant)
     return flags
@@ -45,8 +69,8 @@ def all_off(demo_url: str | None = None) -> list[str]:
     flags = read_flags(demo_url)
     changed = []
     for name, flag in flags.items():
-        if "off" in flag["variants"] and flag["defaultVariant"] != "off":
-            flag["defaultVariant"] = "off"
+        if "off" in flag["variants"] and variant_of(flag) != "off":
+            set_variant(flag, "off")
             changed.append(name)
     if changed:
         write_flags(flags, demo_url)
@@ -56,7 +80,7 @@ def all_off(demo_url: str | None = None) -> list[str]:
 
 def turned_on(demo_url: str | None = None) -> dict:
     return {
-        name: flag["defaultVariant"]
+        name: variant_of(flag)
         for name, flag in read_flags(demo_url).items()
-        if flag["defaultVariant"] != "off"
+        if variant_of(flag) != "off"
     }

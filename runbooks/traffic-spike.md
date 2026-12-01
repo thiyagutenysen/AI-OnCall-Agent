@@ -6,6 +6,8 @@ One operation (span_name) of a service gets more than 3 times the requests it go
 ## What it means
 Something sends a lot more traffic than usual. It might be real users, a retry storm from a caller, or a client gone wrong. Find where the extra requests come from before scaling anything.
 
+On a cluster or a service younger than about half an hour, 15 minutes ago is its start, when there was hardly any traffic yet, and a normal rate looks like a spike. Check how old the pods are and whether the rate has been flat since they started.
+
 ## Check
 1. Request rate per operation now and 15 minutes ago:
    `sum by (service_name, span_name) (rate(traces_span_metrics_calls_total{span_kind="SPAN_KIND_SERVER"}[2m]))` and the same with `offset 15m`

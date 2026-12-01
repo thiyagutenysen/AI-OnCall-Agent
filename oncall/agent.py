@@ -74,7 +74,8 @@ class Proposal(BaseModel):
         "traffic_spike",
         "other",
     ] = Field(
-        description="the kind of problem: " + "; ".join(f"{k}: {v}" for k, v in FAULTS.items())
+        description="the kind of problem, by what it does to the service, whatever caused it: "
+        + "; ".join(f"{k}: {v}" for k, v in FAULTS.items())
     )
     summary: str = Field(
         description="what broke and how it led to the alert, two or three sentences"

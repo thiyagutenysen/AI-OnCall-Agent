@@ -191,6 +191,15 @@ async def test_no_alert_in_time(monkeypatch):
     assert await evals.wait_for_alerts(0.05, ignore=set()) == ([], None)
 
 
+async def test_a_young_demo_gets_time_to_build_history(monkeypatch):
+    monkeypatch.setattr(evals, "demo_age", lambda: 0.0)
+    assert await evals.wait_for_history(needed=0.05) == pytest.approx(0.05)
+    monkeypatch.setattr(evals, "demo_age", lambda: 3600.0)
+    assert await evals.wait_for_history(needed=1800) == 0
+    monkeypatch.setattr(evals, "demo_age", lambda: None)
+    assert await evals.wait_for_history(needed=1800) == 0
+
+
 async def test_an_alert_pending_before_the_flag_is_not_the_incident(monkeypatch):
     monkeypatch.setattr(evals, "POLL_S", 0)
     monkeypatch.setattr(evals, "GROUP_WAIT_S", 0)
@@ -255,3 +264,31 @@ def test_set_flag_changes_only_that_flag():
     assert sent["$schema"] == flags.SCHEMA
     with pytest.raises(KeyError, match="no variant"):
         flags.set_flag("paymentFailure", "99%")
+
+
+@respx.mock
+def test_a_flag_with_a_targeting_rule_is_set_in_the_rule():
+    # productCatalogFailure answers from its rule, "off" for every product until it's turned on
+    rule = {"if": [{"==": [{"var": "product_id"}, "OLJCESPC7Z"]}, "off", "off"]}
+    current = {
+        "productCatalogFailure": {
+            "defaultVariant": "off",
+            "variants": {"off": False, "on": True},
+            "state": "ENABLED",
+            "targeting": rule,
+        }
+    }
+    respx.get(f"{DEMO}/feature/api/read").mock(
+        side_effect=lambda request: httpx.Response(200, json={"flags": current})
+    )
+    write = respx.post(f"{DEMO}/feature/api/write").mock(return_value=httpx.Response(200, json={}))
+    flags.set_flag("productCatalogFailure", "on", DEMO)
+    sent = json.loads(write.calls[0].request.content)["data"]["flags"]["productCatalogFailure"]
+    assert sent["targeting"]["if"][1:] == ["on", "off"]
+    assert flags.variant_of(sent) == "on"
+    current["productCatalogFailure"] = sent
+    assert flags.turned_on(DEMO) == {"productCatalogFailure": "on"}
+    assert flags.all_off(DEMO) == ["productCatalogFailure"]
+    sent = json.loads(write.calls[1].request.content)["data"]["flags"]["productCatalogFailure"]
+    assert sent["targeting"]["if"][1:] == ["off", "off"]
+    assert sent["defaultVariant"] == "off"
